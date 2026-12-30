@@ -293,7 +293,12 @@ class _TapePainter extends CustomPainter {
         -_cassetteViewBox.top * scaleY,
       )
       ..scale(scaleX, scaleY)
-      ..clipRRect(_window);
+      // Stop at the inner edge of the 2-unit outline drawn by the composite
+      // SVG, so the packs never eat into the window border.
+      ..clipRRect(_window.deflate(1.0))
+      // Wipe the composite's baked-in reels; the progress-driven packs replace
+      // them and must be free to shrink below the baked radii.
+      ..drawRRect(_window, Paint()..color = palette.window);
 
     _drawPack(canvas, _leftHub, 1 - progress);
     _drawPack(canvas, _rightHub, progress);
