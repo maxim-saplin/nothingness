@@ -148,16 +148,18 @@ class CassetteTdkVariant extends StatelessWidget {
                         clipper: _WindowClipper(s),
                         child: Stack(
                           children: [
+                            pack(_leftHub, lp),
+                            pack(_rightHub, rp),
                             Positioned.fill(
                               child: CustomPaint(
                                 painter: _TapeBeltPainter(
                                   angle: angle,
                                   dark: isDark,
+                                  leftRadius: lp,
+                                  rightRadius: rp,
                                 ),
                               ),
                             ),
-                            pack(_leftHub, lp),
-                            pack(_rightHub, rp),
                           ],
                         ),
                       ),
@@ -246,53 +248,69 @@ class _WindowClipper extends CustomClipper<Path> {
 
 
 class _TapeBeltPainter extends CustomPainter {
-  const _TapeBeltPainter({required this.angle, required this.dark});
+  const _TapeBeltPainter({
+    required this.angle,
+    required this.dark,
+    required this.leftRadius,
+    required this.rightRadius,
+  });
 
   final double angle;
   final bool dark;
-
-  static final Path _belt = Path()
-    ..moveTo(306, 366)
-    ..cubicTo(384, 393, 545, 393, 624, 369);
+  final double leftRadius;
+  final double rightRadius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width / 928.0;
     canvas.save();
     canvas.scale(k);
-    final base = Paint()
+
+    // The ribbon leaves the bottom of the left pack and enters the bottom of
+    // the right pack; it is clipped by the window like the physical tape path.
+    final yL = (leftRadius * 0.82 + _leftHub.dy).clamp(0.0, 394.0);
+    final yR = (rightRadius * 0.82 + _rightHub.dy).clamp(0.0, 394.0);
+    final xL = _leftHub.dx + leftRadius * 0.5;
+    final xR = _rightHub.dx - rightRadius * 0.5;
+    final path = Path()
+      ..moveTo(xL, yL)
+      ..cubicTo(xL + 70, 401, xR - 70, 401, xR, yR);
+
+    final shadow = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 14
-      ..strokeCap = StrokeCap.round
-      ..color = dark ? const Color(0xff5a514b) : const Color(0xff2d2724);
-    canvas.drawPath(_belt, base);
-    final edge = Paint()
+      ..strokeWidth = 15
+      ..strokeCap = StrokeCap.butt
+      ..color = const Color(0x33000000);
+    canvas.drawPath(path.shift(const Offset(0, 2.2)), shadow);
+
+    final tape = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round
-      ..color = dark
-          ? const Color(0x66d9cfc3)
-          : const Color(0x4dbfb2a6);
-    canvas.drawPath(_belt.shift(const Offset(0, -4.5)), edge);
-    final metrics = _belt.computeMetrics();
-    final dash = Paint()
+      ..strokeWidth = 11
+      ..strokeCap = StrokeCap.butt
+      ..color = dark ? const Color(0xff6b5a4d) : const Color(0xff3a2c22);
+    canvas.drawPath(path, tape);
+
+    final sheen = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round
-      ..color = dark
-          ? const Color(0xcc201b18)
-          : const Color(0xff100d0b);
-    for (final metric in metrics) {
-      const period = 26.0;
-      const seg = 9.0;
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.butt
+      ..color = dark ? const Color(0x66e2d2ba) : const Color(0x4dbaa283);
+    canvas.drawPath(path.shift(const Offset(0, -3.5)), sheen);
+
+    for (final metric in path.computeMetrics()) {
+      const period = 30.0;
+      const seg = 12.0;
       final phase = (angle / (2 * 3.141592653589793)) * period;
+      final mark = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6.5
+        ..strokeCap = StrokeCap.butt
+        ..color = dark ? const Color(0xaa2f241d) : const Color(0x66c7b08f);
       for (var x = -period; x < metric.length; x += period) {
         final start = ((x + phase) % period + period) % period - period;
         final a = start.clamp(0.0, metric.length);
         final b = (start + seg).clamp(0.0, metric.length);
-        if (b > a) {
-          canvas.drawPath(metric.extractPath(a, b), dash);
-        }
+        if (b > a) canvas.drawPath(metric.extractPath(a, b), mark);
       }
     }
     canvas.restore();
@@ -300,5 +318,8 @@ class _TapeBeltPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TapeBeltPainter old) =>
-      old.angle != angle || old.dark != dark;
+      old.angle != angle ||
+      old.dark != dark ||
+      old.leftRadius != leftRadius ||
+      old.rightRadius != rightRadius;
 }
