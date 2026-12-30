@@ -46,6 +46,8 @@ class CassetteTdkVariant extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = Theme.of(context).extension<AppPalette>()!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final base = isDark ? 'assets/cassette/tdk/dark' : 'assets/cassette/tdk';
     final progress = tapeProgress(ctx.positionMs, ctx.durationMs);
 
     final cassette = LayoutBuilder(
@@ -63,7 +65,7 @@ class CassetteTdkVariant extends StatelessWidget {
               width: radius * 2 * s,
               height: radius * 2 * s,
               child: SvgPicture.asset(
-                'assets/cassette/tdk/pack.svg',
+                '$base/pack.svg',
                 fit: BoxFit.fill,
                 excludeFromSemantics: true,
               ),
@@ -79,7 +81,7 @@ class CassetteTdkVariant extends StatelessWidget {
             child: Transform.rotate(
               angle: angle,
               child: SvgPicture.asset(
-                'assets/cassette/tdk/hub.svg',
+                '$base/hub.svg',
                 fit: BoxFit.fill,
                 excludeFromSemantics: true,
               ),
@@ -96,7 +98,7 @@ class CassetteTdkVariant extends StatelessWidget {
             width: d,
             height: d,
             child: SvgPicture.asset(
-              'assets/cassette/tdk/hub_light.svg',
+              '$base/hub_light.svg',
               fit: BoxFit.fill,
               excludeFromSemantics: true,
             ),
@@ -128,17 +130,17 @@ class CassetteTdkVariant extends StatelessWidget {
                     fit: StackFit.expand,
                     children: [
                       SvgPicture.asset(
-                        'assets/cassette/tdk/layers/shell.svg',
+                        '$base/layers/shell.svg',
                         fit: BoxFit.fill,
                         excludeFromSemantics: true,
                       ),
                       SvgPicture.asset(
-                        'assets/cassette/tdk/layers/shell_enh.svg',
+                        '$base/layers/shell_enh.svg',
                         fit: BoxFit.fill,
                         excludeFromSemantics: true,
                       ),
                       SvgPicture.asset(
-                        'assets/cassette/tdk/layers/bay_detail.svg',
+                        '$base/layers/bay_detail.svg',
                         fit: BoxFit.fill,
                         excludeFromSemantics: true,
                       ),
@@ -146,18 +148,26 @@ class CassetteTdkVariant extends StatelessWidget {
                         clipper: _WindowClipper(s),
                         child: Stack(
                           children: [
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _TapeBeltPainter(
+                                  angle: angle,
+                                  dark: isDark,
+                                ),
+                              ),
+                            ),
                             pack(_leftHub, lp),
                             pack(_rightHub, rp),
                           ],
                         ),
                       ),
                       SvgPicture.asset(
-                        'assets/cassette/tdk/layers/labels.svg',
+                        '$base/layers/labels.svg',
                         fit: BoxFit.fill,
                         excludeFromSemantics: true,
                       ),
                       SvgPicture.asset(
-                        'assets/cassette/tdk/layers/grain.svg',
+                        '$base/layers/grain.svg',
                         fit: BoxFit.fill,
                         excludeFromSemantics: true,
                       ),
@@ -198,7 +208,7 @@ class CassetteTdkVariant extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 56, 14, 14),
+                padding: const EdgeInsets.fromLTRB(24, 56, 24, 14),
                 child: vertical
                     ? RotatedBox(quarterTurns: 3, child: cassette)
                     : cassette,
@@ -232,4 +242,63 @@ class _WindowClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_WindowClipper old) => old.scale != scale;
+}
+
+
+class _TapeBeltPainter extends CustomPainter {
+  const _TapeBeltPainter({required this.angle, required this.dark});
+
+  final double angle;
+  final bool dark;
+
+  static final Path _belt = Path()
+    ..moveTo(306, 366)
+    ..cubicTo(384, 393, 545, 393, 624, 369);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / 928.0;
+    canvas.save();
+    canvas.scale(k);
+    final base = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 14
+      ..strokeCap = StrokeCap.round
+      ..color = dark ? const Color(0xff5a514b) : const Color(0xff2d2724);
+    canvas.drawPath(_belt, base);
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..color = dark
+          ? const Color(0x66d9cfc3)
+          : const Color(0x4dbfb2a6);
+    canvas.drawPath(_belt.shift(const Offset(0, -4.5)), edge);
+    final metrics = _belt.computeMetrics();
+    final dash = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round
+      ..color = dark
+          ? const Color(0xcc201b18)
+          : const Color(0xff100d0b);
+    for (final metric in metrics) {
+      const period = 26.0;
+      const seg = 9.0;
+      final phase = (angle / (2 * 3.141592653589793)) * period;
+      for (var x = -period; x < metric.length; x += period) {
+        final start = ((x + phase) % period + period) % period - period;
+        final a = start.clamp(0.0, metric.length);
+        final b = (start + seg).clamp(0.0, metric.length);
+        if (b > a) {
+          canvas.drawPath(metric.extractPath(a, b), dash);
+        }
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_TapeBeltPainter old) =>
+      old.angle != angle || old.dark != dark;
 }
