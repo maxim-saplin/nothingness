@@ -337,13 +337,14 @@ void main() {
     });
 
     group('CassetteScreenConfig', () {
-      test('keeps stable v1..v5 variants and distinct labels', () {
+      test('keeps stable v1..v6 variants and distinct labels', () {
         expect(CassetteVariant.values, [
           CassetteVariant.v1,
           CassetteVariant.v2,
           CassetteVariant.v3,
           CassetteVariant.v4,
           CassetteVariant.v5,
+          CassetteVariant.v6,
         ]);
         expect(cassetteVariantMeta[CassetteVariant.v1]!.label, 'Tape · Mono');
         expect(cassetteVariantMeta[CassetteVariant.v2]!.label, 'Tape · Copper');
@@ -356,6 +357,7 @@ void main() {
           cassetteVariantMeta[CassetteVariant.v5]!.label,
           'Tape · Poolside',
         );
+        expect(cassetteVariantMeta[CassetteVariant.v6]!.label, 'Tape · TDK');
       });
 
       test('round-trips the new v5 variant', () {

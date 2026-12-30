@@ -279,7 +279,7 @@ class PoloScreenConfig extends ScreenConfig {
 // Cassette screen
 // ---------------------------------------------------------------------------
 
-enum CassetteVariant { v1, v2, v3, v4, v5 }
+enum CassetteVariant { v1, v2, v3, v4, v5, v6 }
 
 /// Pure-data metadata for each variant.
 const cassetteVariantMeta = <CassetteVariant,
@@ -306,6 +306,11 @@ const cassetteVariantMeta = <CassetteVariant,
   ),
   CassetteVariant.v5: (
     label: 'Tape · Poolside',
+    hostsOwnTransport: false,
+    usesVisualizer: false,
+  ),
+  CassetteVariant.v6: (
+    label: 'Tape · TDK',
     hostsOwnTransport: false,
     usesVisualizer: false,
   ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../models/screen_config.dart';
 import 'cassette_image_variant.dart';
 import 'cassette_shared.dart';
+import 'cassette_tdk_variant.dart';
 import 'variant_7.dart';
 
 /// Single wiring file: maps each [CassetteVariant] to its builder.
@@ -18,4 +19,5 @@ cassetteVariantBuilders = {
   CassetteVariant.v4: (ctx) => CassetteVariant7(ctx),
   CassetteVariant.v5: (ctx) =>
       CassetteImageVariant(ctx, look: CassetteLook.poolside),
+  CassetteVariant.v6: (ctx) => CassetteTdkVariant(ctx),
 };

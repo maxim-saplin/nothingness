@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+<radialGradient id="glass" gradientUnits="userSpaceOnUse" cx="58" cy="50" r="98">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+<stop offset="0.45" stop-color="#ffffff" stop-opacity="0.035"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="shade" x1="0.12" y1="0.05" x2="0.88" y2="0.95">
+<stop offset="0" stop-color="#000000" stop-opacity="0"/>
+<stop offset="0.55" stop-color="#000000" stop-opacity="0.04"/>
+<stop offset="1" stop-color="#000000" stop-opacity="0.18"/>
+</linearGradient>
+<radialGradient id="edgeShade" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="100">
+<stop offset="0.86" stop-color="#04060a" stop-opacity="0"/>
+<stop offset="0.955" stop-color="#04060a" stop-opacity="0.12"/>
+<stop offset="1" stop-color="#04060a" stop-opacity="0.40"/>
+</radialGradient>
+<radialGradient id="glint" gradientUnits="userSpaceOnUse" cx="81" cy="80" r="23">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="rim"><circle cx="100" cy="100" r="99"/></clipPath>
+</defs>
+<circle cx="100" cy="100" r="99" fill="url(#glass)"/>
+<circle cx="100" cy="100" r="99" fill="url(#shade)"/>
+<circle cx="100" cy="100" r="99" fill="url(#edgeShade)"/>
+<circle cx="100" cy="100" r="99" fill="url(#glint)"/>
+<g clip-path="url(#rim)">
+<path d="M197.42 124.29A100.40 100.40 0 0 1 43.86 183.24" fill="none" stroke="#020408" stroke-opacity="0.52" stroke-width="5.2"/>
+<path d="M195.33 116.81A96.80 96.80 0 0 1 35.23 171.94" fill="none" stroke="#020408" stroke-opacity="0.20" stroke-width="5.6"/>
+</g>
+<path d="M35.24 102.26A64.80 64.80 0 0 1 73.64 40.80" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="5.2" stroke-linecap="round"/><path d="M35.24 102.26A64.80 64.80 0 0 1 73.64 40.80" fill="none" stroke="#ffffff" stroke-opacity="0.47" stroke-width="1.9" stroke-linecap="round"/><path d="M122.16 39.11A64.80 64.80 0 0 1 148.16 56.64" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.3" stroke-linecap="round"/><path d="M42.95 85.77A58.80 58.80 0 0 1 59.15 57.70" fill="none" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.2" stroke-linecap="round"/><path d="M53.11 96.72A47.00 47.00 0 0 1 76.50 59.30" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="4.4" stroke-linecap="round"/><path d="M53.11 96.72A47.00 47.00 0 0 1 76.50 59.30" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.7" stroke-linecap="round"/><path d="M143.39 117.53A46.80 46.80 0 0 1 128.81 136.88" fill="none" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.2" stroke-linecap="round"/><path d="M58.67 89.69A42.60 42.60 0 0 1 76.18 64.68" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.2" stroke-linecap="round"/><path d="M66.24 89.03A35.50 35.50 0 0 1 84.44 68.09" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="7.0" stroke-linecap="round"/><path d="M137.57 118.32A41.80 41.80 0 0 1 69.93 129.04" fill="none" stroke="#0a0c12" stroke-opacity="0.16" stroke-width="4.4" stroke-linecap="round"/><path d="M10.54 67.44A95.20 95.20 0 0 1 67.44 10.54" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="3.8" stroke-linecap="round"/><path d="M6.08 73.07A97.70 97.70 0 0 1 69.81 7.08" fill="none" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1.2" stroke-linecap="round"/><path d="M133.42 8.19A97.70 97.70 0 0 1 180.03 43.96" fill="none" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.0" stroke-linecap="round"/><path d="M168.03 124.76A72.40 72.40 0 0 1 53.46 155.46" fill="none" stroke="#04060a" stroke-opacity="0.16" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="100" cy="100" r="99" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.8"/>
+</svg>
