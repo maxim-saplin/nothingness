@@ -266,32 +266,55 @@ class _TapeBeltPainter extends CustomPainter {
     canvas.save();
     canvas.scale(k);
 
-    // Real cassette tape path: peels off the bottom of the left pack, runs
-    // down into the transport bay, passes through the central head/pressure
-    // pad opening, then returns up to the right pack.
-    final start = Offset(
-      _leftHub.dx + leftRadius * 0.52,
-      _leftHub.dy + leftRadius * 0.86,
+    // Real cassette tape path: reel -> guide drum (top/bottom right in the
+    // portrait view) -> down through the central head opening -> other guide
+    // drum -> other reel.  Drums are the two circular transport wheels.
+    const leftDrum = Offset(91, 511);
+    const rightDrum = Offset(823, 511);
+    const drumR = 39.0;
+    final leftAttach = Offset(
+      _leftHub.dx - leftRadius * 0.55,
+      _leftHub.dy + leftRadius * 0.84,
     );
-    final end = Offset(
-      _rightHub.dx - rightRadius * 0.52,
-      _rightHub.dy + rightRadius * 0.86,
+    final rightAttach = Offset(
+      _rightHub.dx + rightRadius * 0.55,
+      _rightHub.dy + rightRadius * 0.84,
     );
-    const guideL = Offset(330, 499);
-    const headL = Offset(386, 512);
-    const headR = Offset(556, 512);
-    const guideR = Offset(612, 499);
     final path = Path()
-      ..moveTo(start.dx, start.dy)
-      ..cubicTo(start.dx + 12, start.dy + 55, guideL.dx - 12, guideL.dy - 30,
-          guideL.dx, guideL.dy)
-      ..cubicTo(guideL.dx + 12, guideL.dy + 28, headL.dx - 22, headL.dy,
-          headL.dx, headL.dy)
-      ..lineTo(headR.dx, headR.dy)
-      ..cubicTo(headR.dx + 22, headR.dy, guideR.dx - 12, guideR.dy + 28,
-          guideR.dx, guideR.dy)
-      ..cubicTo(guideR.dx + 12, guideR.dy - 30, end.dx - 12, end.dy + 55,
-          end.dx, end.dy);
+      ..moveTo(leftAttach.dx, leftAttach.dy)
+      ..cubicTo(
+        leftAttach.dx - 25, leftAttach.dy + 35,
+        leftDrum.dx + 25, leftDrum.dy - 78,
+        leftDrum.dx, leftDrum.dy - drumR,
+      )
+      ..arcTo(
+        Rect.fromCircle(center: leftDrum, radius: drumR),
+        -3.141592653589793 / 2,
+        -3.141592653589793,
+        false,
+      )
+      ..cubicTo(
+        leftDrum.dx + 70, leftDrum.dy + 58,
+        372, 524,
+        416, 512,
+      )
+      ..lineTo(512, 512)
+      ..cubicTo(
+        556, 524,
+        rightDrum.dx - 70, rightDrum.dy + 58,
+        rightDrum.dx, rightDrum.dy + drumR,
+      )
+      ..arcTo(
+        Rect.fromCircle(center: rightDrum, radius: drumR),
+        3.141592653589793 / 2,
+        -3.141592653589793,
+        false,
+      )
+      ..cubicTo(
+        rightDrum.dx - 25, rightDrum.dy - 78,
+        rightAttach.dx + 25, rightAttach.dy + 35,
+        rightAttach.dx, rightAttach.dy,
+      );
 
     final shadow = Paint()
       ..style = PaintingStyle.stroke
