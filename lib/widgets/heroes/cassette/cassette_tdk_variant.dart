@@ -266,9 +266,8 @@ class _TapeBeltPainter extends CustomPainter {
     canvas.save();
     canvas.scale(k);
 
-    // Real cassette tape path: reel -> guide drum (top/bottom right in the
-    // portrait view) -> down through the central head opening -> other guide
-    // drum -> other reel.  Drums are the two circular transport wheels.
+    // Taut, thin tape: straight tangent runs around the two guide drums and
+    // through the central head opening (vertical in the portrait layout).
     const leftDrum = Offset(91, 511);
     const rightDrum = Offset(823, 511);
     const drumR = 39.0;
@@ -282,70 +281,57 @@ class _TapeBeltPainter extends CustomPainter {
     );
     final path = Path()
       ..moveTo(leftAttach.dx, leftAttach.dy)
-      ..cubicTo(
-        leftAttach.dx - 25, leftAttach.dy + 35,
-        leftDrum.dx + 25, leftDrum.dy - 78,
-        leftDrum.dx, leftDrum.dy - drumR,
-      )
+      ..lineTo(leftDrum.dx, leftDrum.dy - drumR)
       ..arcTo(
         Rect.fromCircle(center: leftDrum, radius: drumR),
         -3.141592653589793 / 2,
         -3.141592653589793,
         false,
       )
-      ..cubicTo(
-        leftDrum.dx + 70, leftDrum.dy + 58,
-        372, 524,
-        416, 512,
-      )
-      ..lineTo(512, 512)
-      ..cubicTo(
-        556, 524,
-        rightDrum.dx - 70, rightDrum.dy + 58,
-        rightDrum.dx, rightDrum.dy + drumR,
-      )
+      ..lineTo(404, 512)
+      ..lineTo(524, 512)
+      ..lineTo(rightDrum.dx, rightDrum.dy + drumR)
       ..arcTo(
         Rect.fromCircle(center: rightDrum, radius: drumR),
         3.141592653589793 / 2,
         -3.141592653589793,
         false,
       )
-      ..cubicTo(
-        rightDrum.dx - 25, rightDrum.dy - 78,
-        rightAttach.dx + 25, rightAttach.dy + 35,
-        rightAttach.dx, rightAttach.dy,
-      );
+      ..lineTo(rightAttach.dx, rightAttach.dy);
 
-    final shadow = Paint()
+    final outline = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 16
+      ..strokeWidth = 7.2
       ..strokeCap = StrokeCap.butt
-      ..color = const Color(0x55000000);
-    canvas.drawPath(path.shift(const Offset(0, 2.4)), shadow);
+      ..strokeJoin = StrokeJoin.round
+      ..color = const Color(0x66000000);
+    canvas.drawPath(path, outline);
 
     final tape = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 11.5
+      ..strokeWidth = 5.2
       ..strokeCap = StrokeCap.butt
-      ..color = dark ? const Color(0xff6b5a4d) : const Color(0xff3a2c22);
+      ..strokeJoin = StrokeJoin.round
+      ..color = dark ? const Color(0xff7a6758) : const Color(0xff46352a);
     canvas.drawPath(path, tape);
 
     final sheen = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
+      ..strokeWidth = 1.0
       ..strokeCap = StrokeCap.butt
-      ..color = dark ? const Color(0x77e2d2ba) : const Color(0x55baa283);
-    canvas.drawPath(path.shift(const Offset(0, -3.8)), sheen);
+      ..strokeJoin = StrokeJoin.round
+      ..color = dark ? const Color(0x88e2d2ba) : const Color(0x66baa283);
+    canvas.drawPath(path.shift(const Offset(0, -1.4)), sheen);
 
     for (final metric in path.computeMetrics()) {
-      const period = 30.0;
-      const seg = 12.0;
+      const period = 26.0;
+      const seg = 9.0;
       final phase = (angle / (2 * 3.141592653589793)) * period;
       final mark = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 6.5
+        ..strokeWidth = 2.6
         ..strokeCap = StrokeCap.butt
-        ..color = dark ? const Color(0xaa2f241d) : const Color(0x66c7b08f);
+        ..color = dark ? const Color(0xaa3b2e25) : const Color(0x44c7b08f);
       for (var x = -period; x < metric.length; x += period) {
         final start = ((x + phase) % period + period) % period - period;
         final a = start.clamp(0.0, metric.length);
