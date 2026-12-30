@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -266,45 +268,57 @@ class _TapeBeltPainter extends CustomPainter {
     canvas.save();
     canvas.scale(k);
 
-    // Taut, thin tape: straight tangent runs around the two guide drums and
-    // through the central head opening (vertical in the portrait layout).
+    // Taut ribbon, tangent to both reels and wrapped around the two guide
+    // drums, then straight through the central head opening (vertical in the
+    // portrait layout).  Geometry is recomputed for the current pack radii.
     const leftDrum = Offset(91, 511);
     const rightDrum = Offset(823, 511);
     const drumR = 39.0;
-    final leftAttach = Offset(
-      _leftHub.dx - leftRadius * 0.55,
-      _leftHub.dy + leftRadius * 0.84,
-    );
-    final rightAttach = Offset(
-      _rightHub.dx + rightRadius * 0.55,
-      _rightHub.dy + rightRadius * 0.84,
-    );
-    final path = Path()
-      ..moveTo(leftAttach.dx, leftAttach.dy)
-      ..lineTo(leftDrum.dx, leftDrum.dy - drumR)
-      ..arcTo(
-        Rect.fromCircle(center: leftDrum, radius: drumR),
-        -3.141592653589793 / 2,
-        -3.141592653589793,
-        false,
-      )
-      ..lineTo(404, 512)
-      ..lineTo(524, 512)
-      ..lineTo(rightDrum.dx, rightDrum.dy + drumR)
-      ..arcTo(
-        Rect.fromCircle(center: rightDrum, radius: drumR),
-        3.141592653589793 / 2,
-        -3.141592653589793,
-        false,
-      )
-      ..lineTo(rightAttach.dx, rightAttach.dy);
+
+    Offset tangentNormal(Offset pack, double packR, Offset drum) {
+      final v = drum - pack;
+      final d = v.distance;
+      final u = v / d;
+      final perp = Offset(-u.dy, u.dx);
+      final c = ((packR - drumR) / d).clamp(-1.0, 1.0);
+      final sn = math.sqrt(1.0 - c * c);
+      return pack.dx < drum.dx
+          ? u * c - perp * sn
+          : u * c + perp * sn;
+    }
+
+    final nL = tangentNormal(_leftHub, leftRadius, leftDrum);
+    final nR = tangentNormal(_rightHub, rightRadius, rightDrum);
+    final attachL = _leftHub + nL * leftRadius;
+    final attachR = _rightHub + nR * rightRadius;
+    final touchL = leftDrum + nL * drumR;
+    final angleL = math.atan2(nL.dy, nL.dx);
+    final angleR = math.atan2(nR.dy, nR.dx);
+    final wrapL = 1.5 * math.pi - angleL;
+    final wrapR = angleR + 0.5 * math.pi;
+
+    final path = Path()..moveTo(attachL.dx, attachL.dy);
+    path.lineTo(touchL.dx, touchL.dy);
+    void addArc(Offset center, double radius, double from, double sweep) {
+      const steps = 48;
+      for (var i = 1; i <= steps; i++) {
+        final a = from + sweep * i / steps;
+        final p = center + Offset(math.cos(a), math.sin(a)) * radius;
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+
+    addArc(leftDrum, drumR, angleL, wrapL);
+    path.lineTo(rightDrum.dx, rightDrum.dy - drumR);
+    addArc(rightDrum, drumR, -math.pi / 2, wrapR);
+    path.lineTo(attachR.dx, attachR.dy);
 
     final outline = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 7.2
       ..strokeCap = StrokeCap.butt
       ..strokeJoin = StrokeJoin.round
-      ..color = const Color(0x66000000);
+      ..color = const Color(0x99000000);
     canvas.drawPath(path, outline);
 
     final tape = Paint()
@@ -312,7 +326,7 @@ class _TapeBeltPainter extends CustomPainter {
       ..strokeWidth = 5.2
       ..strokeCap = StrokeCap.butt
       ..strokeJoin = StrokeJoin.round
-      ..color = dark ? const Color(0xff7a6758) : const Color(0xff46352a);
+      ..color = dark ? const Color(0xff7b8190) : const Color(0xff606575);
     canvas.drawPath(path, tape);
 
     final sheen = Paint()
@@ -320,7 +334,7 @@ class _TapeBeltPainter extends CustomPainter {
       ..strokeWidth = 1.0
       ..strokeCap = StrokeCap.butt
       ..strokeJoin = StrokeJoin.round
-      ..color = dark ? const Color(0x88e2d2ba) : const Color(0x66baa283);
+      ..color = const Color(0xbbdfe6f4);
     canvas.drawPath(path.shift(const Offset(0, -1.4)), sheen);
 
     for (final metric in path.computeMetrics()) {
@@ -331,7 +345,7 @@ class _TapeBeltPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.6
         ..strokeCap = StrokeCap.butt
-        ..color = dark ? const Color(0xaa3b2e25) : const Color(0x44c7b08f);
+        ..color = dark ? const Color(0xaa646a78) : const Color(0x553a3d48);
       for (var x = -period; x < metric.length; x += period) {
         final start = ((x + phase) % period + period) % period - period;
         final a = start.clamp(0.0, metric.length);
