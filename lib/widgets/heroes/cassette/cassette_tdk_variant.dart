@@ -144,22 +144,22 @@ class CassetteTdkVariant extends StatelessWidget {
                         fit: BoxFit.fill,
                         excludeFromSemantics: true,
                       ),
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _TapeBeltPainter(
+                            angle: angle,
+                            dark: isDark,
+                            leftRadius: lp,
+                            rightRadius: rp,
+                          ),
+                        ),
+                      ),
                       ClipPath(
                         clipper: _WindowClipper(s),
                         child: Stack(
                           children: [
                             pack(_leftHub, lp),
                             pack(_rightHub, rp),
-                            Positioned.fill(
-                              child: CustomPaint(
-                                painter: _TapeBeltPainter(
-                                  angle: angle,
-                                  dark: isDark,
-                                  leftRadius: lp,
-                                  rightRadius: rp,
-                                ),
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -266,36 +266,53 @@ class _TapeBeltPainter extends CustomPainter {
     canvas.save();
     canvas.scale(k);
 
-    // The ribbon leaves the bottom of the left pack and enters the bottom of
-    // the right pack; it is clipped by the window like the physical tape path.
-    final yL = (leftRadius * 0.82 + _leftHub.dy).clamp(0.0, 394.0);
-    final yR = (rightRadius * 0.82 + _rightHub.dy).clamp(0.0, 394.0);
-    final xL = _leftHub.dx + leftRadius * 0.5;
-    final xR = _rightHub.dx - rightRadius * 0.5;
+    // Real cassette tape path: peels off the bottom of the left pack, runs
+    // down into the transport bay, passes through the central head/pressure
+    // pad opening, then returns up to the right pack.
+    final start = Offset(
+      _leftHub.dx + leftRadius * 0.52,
+      _leftHub.dy + leftRadius * 0.86,
+    );
+    final end = Offset(
+      _rightHub.dx - rightRadius * 0.52,
+      _rightHub.dy + rightRadius * 0.86,
+    );
+    const guideL = Offset(330, 499);
+    const headL = Offset(386, 512);
+    const headR = Offset(556, 512);
+    const guideR = Offset(612, 499);
     final path = Path()
-      ..moveTo(xL, yL)
-      ..cubicTo(xL + 70, 401, xR - 70, 401, xR, yR);
+      ..moveTo(start.dx, start.dy)
+      ..cubicTo(start.dx + 12, start.dy + 55, guideL.dx - 12, guideL.dy - 30,
+          guideL.dx, guideL.dy)
+      ..cubicTo(guideL.dx + 12, guideL.dy + 28, headL.dx - 22, headL.dy,
+          headL.dx, headL.dy)
+      ..lineTo(headR.dx, headR.dy)
+      ..cubicTo(headR.dx + 22, headR.dy, guideR.dx - 12, guideR.dy + 28,
+          guideR.dx, guideR.dy)
+      ..cubicTo(guideR.dx + 12, guideR.dy - 30, end.dx - 12, end.dy + 55,
+          end.dx, end.dy);
 
     final shadow = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 15
+      ..strokeWidth = 16
       ..strokeCap = StrokeCap.butt
-      ..color = const Color(0x33000000);
-    canvas.drawPath(path.shift(const Offset(0, 2.2)), shadow);
+      ..color = const Color(0x55000000);
+    canvas.drawPath(path.shift(const Offset(0, 2.4)), shadow);
 
     final tape = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 11
+      ..strokeWidth = 11.5
       ..strokeCap = StrokeCap.butt
       ..color = dark ? const Color(0xff6b5a4d) : const Color(0xff3a2c22);
     canvas.drawPath(path, tape);
 
     final sheen = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.butt
-      ..color = dark ? const Color(0x66e2d2ba) : const Color(0x4dbaa283);
-    canvas.drawPath(path.shift(const Offset(0, -3.5)), sheen);
+      ..color = dark ? const Color(0x77e2d2ba) : const Color(0x55baa283);
+    canvas.drawPath(path.shift(const Offset(0, -3.8)), sheen);
 
     for (final metric in path.computeMetrics()) {
       const period = 30.0;
