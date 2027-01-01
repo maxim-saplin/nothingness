@@ -73,11 +73,15 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           CI_EMULATOR_ABI: x86_64
+          # Emulator 37.3+ rejects `-accel off` unless TCG is explicitly enabled.
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 33
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: |
             flutter build apk --debug --target-platform android-x64
             adb install -r build/app/outputs/flutter-apk/app-debug.apk
