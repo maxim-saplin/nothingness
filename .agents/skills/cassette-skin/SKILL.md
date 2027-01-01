@@ -65,6 +65,15 @@ Keep the art in a Python generator under `tool/cassette/`, built on `art.py`: it
 3. Every new asset folder in `pubspec.yaml`, including subfolders.
 4. Expected values in `test/models/screen_config_test.dart`, and the variant in `test/widgets/cassette_skin_variant_test.dart`.
 
+## Players
+
+A player is the machine drawn behind any tape (`cassette_players.dart`). It is authored upright as photographed, in tape units (928 = 100.4 mm), with keys and knobs left off.
+
+- `assets/cassette/players/<name>/`: `body.svg` (the empty player), `spindle.svg` (`viewBox 0 0 200 200`, drawn at radius 31 and rotated), and `lid.svg` only for lettering that sits over the tape.
+- `CassettePlayerArt` gives its size, the tape's `bay` (set by the spindle positions) and its turn on screen.
+- Generator: `tool/cassette/generate_player_<name>.py`.
+- Capture with `CAP_PLAYER=<name>`.
+
 ## 6. Verify
 
 - Render states: copy [assets/capture_test.dart](assets/capture_test.dart) into `test/`, run it with `CAP_VARIANTS=v7 flutter test test/capture_test.dart`, look at `.tmp/integration/`, delete the copy.

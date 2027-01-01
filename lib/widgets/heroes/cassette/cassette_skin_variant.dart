@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vector_graphics/vector_graphics_compat.dart'
     show RenderingStrategy;
 
-import '../../../theme/app_palette.dart';
+import 'cassette_players.dart';
 import 'cassette_shared.dart';
 import 'cassette_skins.dart';
 
@@ -20,7 +20,8 @@ const _tapeSheen = Color(0x40c9b2a4);
 const _tapeMark = Color(0x66705247);
 
 /// A cassette composed from SVG layers, with progress-driven tape packs, a
-/// moving tape, rotating hubs and a track name sticker.
+/// moving tape, rotating hubs and a track name sticker. Drawn lying flat; the
+/// caller turns it.
 class CassetteSkinVariant extends StatelessWidget {
   const CassetteSkinVariant(this.ctx, {required this.skin, super.key});
 
@@ -29,10 +30,9 @@ class CassetteSkinVariant extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final progress = tapeProgress(ctx.positionMs, ctx.durationMs);
 
-    final cassette = LayoutBuilder(
+    return LayoutBuilder(
       builder: (context, box) {
         final width = math.min(box.maxWidth, box.maxHeight * _size.aspectRatio);
         final s = width / _size.width;
@@ -61,6 +61,9 @@ class CassetteSkinVariant extends StatelessWidget {
         final leftHub = svg(skin.leftHubArt);
         final rightHub = svg(skin.rightHubArt);
         final hubLight = svg('hub_light');
+        final spindle = ctx.config.showPlayer
+            ? cassetteSpindle(ctx.config.player)
+            : null;
         final sticker = Positioned.fromRect(
           rect: Rect.fromPoints(
             skin.sticker.topLeft * s,
@@ -146,6 +149,18 @@ class CassetteSkinVariant extends StatelessWidget {
                       disc(skin.leftHub, skin.leftHubRadius, hubLight),
                       disc(skin.rightHub, skin.rightHubRadius, hubLight),
                       ...overHubs,
+                      if (spindle != null) ...[
+                        disc(
+                          skin.leftHub,
+                          spindleRadius,
+                          Transform.rotate(angle: -angles[0], child: spindle),
+                        ),
+                        disc(
+                          skin.rightHub,
+                          spindleRadius,
+                          Transform.rotate(angle: -angles[1], child: spindle),
+                        ),
+                      ],
                       sticker,
                     ],
                   ),
@@ -155,16 +170,6 @@ class CassetteSkinVariant extends StatelessWidget {
           ),
         );
       },
-    );
-
-    return ColoredBox(
-      color: theme.extension<AppPalette>()!.background,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 56, 24, 14),
-          child: RotatedBox(quarterTurns: 3, child: cassette),
-        ),
-      ),
     );
   }
 }

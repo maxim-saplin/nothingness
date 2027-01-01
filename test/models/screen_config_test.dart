@@ -365,6 +365,21 @@ void main() {
         expect(restored.variant, CassetteVariant.v11);
       });
 
+      test('the player is off by default and round-trips', () {
+        final unsaved = CassetteScreenConfig.fromJson({});
+        expect(unsaved.showPlayer, isFalse);
+        expect(unsaved.player, CassettePlayer.wm504);
+
+        const config = CassetteScreenConfig(
+          showPlayer: true,
+          player: CassettePlayer.cp13,
+        );
+        final restored =
+            ScreenConfig.fromJson(config.toJson()) as CassetteScreenConfig;
+        expect(restored.showPlayer, isTrue);
+        expect(restored.player, CassettePlayer.cp13);
+      });
+
       test('a saved variant that was removed opens on TDK', () {
         for (final name in ['v2', 'v3', 'v4', 'v5', 'v6']) {
           expect(

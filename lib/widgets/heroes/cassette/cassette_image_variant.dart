@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../theme/app_palette.dart';
+import 'cassette_players.dart';
 import 'cassette_shared.dart';
 
 const _cassetteViewBox = Rect.fromLTWH(44, 119, 418, 257);
@@ -17,24 +18,37 @@ final _window = RRect.fromRectAndRadius(
 );
 const _titleRegion = Rect.fromLTWH(112, 151, 279, 24);
 
+/// The drawn cassette in theme colours, lying flat; the caller turns it.
 class CassetteImageVariant extends StatelessWidget {
-  const CassetteImageVariant(this.ctx, {this.vertical = true, super.key});
+  const CassetteImageVariant(this.ctx, {super.key});
 
   final CassetteVariantContext ctx;
-  final bool vertical;
 
   @override
   Widget build(BuildContext context) {
     final palette = _palette(Theme.of(context).extension<AppPalette>()!);
     final progress = tapeProgress(ctx.positionMs, ctx.durationMs);
 
-    final cassette = LayoutBuilder(
+    return LayoutBuilder(
       builder: (context, box) {
         var width = box.maxWidth;
         if (width / _cassetteAspect > box.maxHeight) {
           width = box.maxHeight * _cassetteAspect;
         }
         final size = Size(width, width / _cassetteAspect);
+        final spindle = ctx.config.showPlayer
+            ? cassetteSpindle(ctx.config.player)
+            : null;
+        final unit = width / _cassetteViewBox.width;
+        // [spindleRadius] is in 928-wide tape units.
+        final spindleR = spindleRadius * width / 928;
+        Widget drive(Offset hub, double angle) => Positioned.fromRect(
+          rect: Rect.fromCircle(
+            center: (hub - _cassetteViewBox.topLeft) * unit,
+            radius: spindleR,
+          ),
+          child: Transform.rotate(angle: angle, child: spindle),
+        );
         return Center(
           child: RepaintBoundary(
             child: ReelSpin(
@@ -58,6 +72,10 @@ class CassetteImageVariant extends StatelessWidget {
                     ),
                     _rotatingHub('05-hub-left', palette, _leftHub, angles[0]),
                     _rotatingHub('06-hub-right', palette, _rightHub, angles[1]),
+                    if (spindle != null) ...[
+                      drive(_leftHub, angles[0]),
+                      drive(_rightHub, angles[1]),
+                    ],
                     CustomPaint(
                       painter: _TitlePainter(
                         title: (ctx.title ?? '').trim(),
@@ -73,24 +91,6 @@ class CassetteImageVariant extends StatelessWidget {
           ),
         );
       },
-    );
-
-    return ColoredBox(
-      color: palette.background,
-      child: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 56, 14, 14),
-                child: vertical
-                    ? RotatedBox(quarterTurns: 3, child: cassette)
-                    : cassette,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

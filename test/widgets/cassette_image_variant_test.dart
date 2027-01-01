@@ -38,7 +38,7 @@ void main() {
             child: SizedBox(
               width: 418,
               height: 257,
-              child: CassetteImageVariant(context, vertical: false),
+              child: CassetteImageVariant(context),
             ),
           ),
         ),
@@ -68,7 +68,7 @@ void main() {
           child: SizedBox(
             width: 418,
             height: 257,
-            child: CassetteImageVariant(context, vertical: false),
+            child: CassetteImageVariant(context),
           ),
         ),
       );

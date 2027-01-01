@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../../models/screen_config.dart';
 import '../../../services/playback_controller.dart';
+import '../../../theme/app_palette.dart';
 import '../base_hero_container.dart';
+import 'cassette_players.dart';
 import 'cassette_registry.dart';
 import 'cassette_shared.dart';
 
@@ -20,16 +22,21 @@ class CassetteHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = context.select<PlaybackController, ({String? title, String? artist, int positionMs, int durationMs})>(
-      (playback) => (
-        title: playback.songInfo?.title,
-        artist: playback.songInfo?.artist,
-        positionMs: playback.songInfo?.position ?? 0,
-        durationMs: playback.songInfo?.duration ?? 0,
-      ),
+    final info = context
+        .select<
+          PlaybackController,
+          ({String? title, String? artist, int positionMs, int durationMs})
+        >(
+          (playback) => (
+            title: playback.songInfo?.title,
+            artist: playback.songInfo?.artist,
+            positionMs: playback.songInfo?.position ?? 0,
+            durationMs: playback.songInfo?.duration ?? 0,
+          ),
+        );
+    final isPlaying = context.select<PlaybackController, bool>(
+      (playback) => playback.isPlaying,
     );
-    final isPlaying =
-        context.select<PlaybackController, bool>((playback) => playback.isPlaying);
 
     final ctx = CassetteVariantContext(
       config: config,
@@ -41,9 +48,30 @@ class CassetteHero extends StatelessWidget {
       scrubbing: scrubMs != null,
     );
 
+    final cassette = cassetteVariantBuilders[config.variant]!(ctx);
+    // The drawn Mono tape has more air around it in its own art.
+    final side = config.showPlayer
+        ? 12.0
+        : (config.variant == CassetteVariant.v1 ? 14.0 : 24.0);
+    final playback = context.read<PlaybackController>();
+
     return BaseHeroContainer(
-      alignment: Alignment.center,
-      child: cassetteVariantBuilders[config.variant]!(ctx),
+      child: ColoredBox(
+        color: Theme.of(context).extension<AppPalette>()!.background,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(side, 56, side, 14),
+            child: config.showPlayer
+                ? CassettePlayerFrame(
+                    player: config.player,
+                    cassette: cassette,
+                    spectrum: playback.spectrumListenable,
+                    spectrumData: () => playback.spectrumData,
+                  )
+                : RotatedBox(quarterTurns: 3, child: cassette),
+          ),
+        ),
+      ),
     );
   }
 }

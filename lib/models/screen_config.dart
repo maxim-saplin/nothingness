@@ -297,14 +297,27 @@ const cassetteVariantLabels = <CassetteVariant, String>{
   CassetteVariant.v16: 'Tape · TDK MA-R Bare',
 };
 
+/// The player that can be drawn behind the cassette.
+enum CassettePlayer { wm504, coolgeek, cp13 }
+
+const cassettePlayerLabels = <CassettePlayer, String>{
+  CassettePlayer.wm504: 'Sony WM-504',
+  CassettePlayer.coolgeek: 'Coolgeek',
+  CassettePlayer.cp13: 'CP13',
+};
+
 class CassetteScreenConfig extends ScreenConfig {
   final CassetteVariant variant;
+  final bool showPlayer;
+  final CassettePlayer player;
 
   /// Typography multiplier for track info. Range 0.5..1.5.
   final double textScale;
 
   const CassetteScreenConfig({
     this.variant = CassetteVariant.v7,
+    this.showPlayer = false,
+    this.player = CassettePlayer.wm504,
     this.textScale = 1.0,
   }) : super(type: ScreenType.cassette, name: 'Cassette');
 
@@ -316,6 +329,8 @@ class CassetteScreenConfig extends ScreenConfig {
         'type': type.name,
         'name': name,
         'variant': variant.name,
+        'showPlayer': showPlayer,
+        'player': player.name,
         'textScale': textScale,
       };
 
@@ -326,15 +341,24 @@ class CassetteScreenConfig extends ScreenConfig {
           (v) => v.name == (json['variant'] as String?),
           orElse: () => CassetteVariant.v7,
         ),
+        showPlayer: json['showPlayer'] as bool? ?? false,
+        player: CassettePlayer.values.firstWhere(
+          (v) => v.name == (json['player'] as String?),
+          orElse: () => CassettePlayer.wm504,
+        ),
         textScale: _d(json['textScale'], 1.0),
       );
 
   CassetteScreenConfig copyWith({
     CassetteVariant? variant,
+    bool? showPlayer,
+    CassettePlayer? player,
     double? textScale,
   }) =>
       CassetteScreenConfig(
         variant: variant ?? this.variant,
+        showPlayer: showPlayer ?? this.showPlayer,
+        player: player ?? this.player,
         textScale: textScale ?? this.textScale,
       );
 }

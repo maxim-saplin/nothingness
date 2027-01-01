@@ -244,6 +244,31 @@ void main() {
       expect(saved(), CassetteVariant.v8);
       expect(byK('void-settings-cassette-variant-v8'), findsNothing);
     });
+
+    testWidgets('show player reveals a row that cycles the players',
+        (tester) async {
+      SettingsService().operatingModeNotifier.value = OperatingMode.own;
+      await SettingsService().saveScreenConfig(const CassetteScreenConfig());
+
+      await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
+
+      final player = find.byKey(const ValueKey('void-settings-cassette-player'));
+      CassetteScreenConfig saved() =>
+          SettingsService().screenConfigNotifier.value as CassetteScreenConfig;
+      expect(player, findsNothing);
+
+      await tester.tap(
+        find.byKey(const ValueKey('void-settings-cassette-show-player')),
+      );
+      await tester.pump();
+      expect(saved().showPlayer, isTrue);
+
+      for (final next in ['Coolgeek', 'CP13', 'Sony WM-504']) {
+        await tester.tap(player);
+        await tester.pump();
+        expect(find.text(next), findsOneWidget);
+      }
+    });
   });
 
   group('VoidSettingsSheet — row interactions persist', () {
