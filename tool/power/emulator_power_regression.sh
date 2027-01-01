@@ -112,6 +112,11 @@ if ! adb -s "$DEVICE" shell pm path "$PKG" | grep -q '^package:'; then
   exit 2
 fi
 
+# Bluetooth AVRCP browses MediaBrowserService apps and can keep launching the
+# app process during the force-stopped control window on the emulator.
+adb -s "$DEVICE" shell svc bluetooth disable >/dev/null 2>&1 || true
+adb -s "$DEVICE" shell cmd bluetooth_manager disable >/dev/null 2>&1 || true
+
 RUN_ID="$(date +%Y%m%d_%H%M%S)"
 OUT_DIR=".tmp/power/${RUN_ID}-auto-regression"
 mkdir -p "$OUT_DIR"
