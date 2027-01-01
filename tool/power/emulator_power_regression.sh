@@ -318,7 +318,7 @@ adb -s "$DEVICE" shell input keyevent KEYCODE_HOME
 # Let the backgrounding/teardown transition (audio hibernation, final frames,
 # any remaining cold-start work) fully settle before measuring true idle; this
 # is slow on CI emulators, so wait longer than a fast device would need.
-sleep 5
+sleep 20
 
 # Measure only the post-pause idle window. Resetting here removes historical
 # batterystats entries from earlier runs and excludes the expected play/pause
