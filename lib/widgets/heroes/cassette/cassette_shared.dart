@@ -10,28 +10,32 @@ import '../../../models/screen_config.dart';
 // ReelSpin
 // ---------------------------------------------------------------------------
 
-/// Animates a cassette reel while playing, easing to a stop when paused.
+/// Animates cassette reels while playing; they hold their position when paused.
 ///
 /// PERF CONTRACT (spectrum rebuild storm lesson, 3.9.1+63):
 /// This widget drives a LOCAL AnimationController — it NEVER calls
 /// PlaybackController.notifyListeners and never triggers a tree-wide rebuild.
-/// The [builder] receives the radian angle and MUST be wrapped in a
+/// The [builder] receives one radian angle per reel and MUST be wrapped in a
 /// RepaintBoundary by the caller so reel rotation stays in its own layer and
 /// does not invalidate surrounding widgets on every 60fps tick.
 class ReelSpin extends StatefulWidget {
   const ReelSpin({
     super.key,
     required this.isPlaying,
+    required this.speeds,
     required this.builder,
     this.rpm = 1.8,
   });
 
   final bool isPlaying;
 
-  /// Called with the current angle in radians (0 .. 2π).
-  final Widget Function(BuildContext context, double angleRad) builder;
+  /// Turns each reel makes per base revolution.
+  final List<double> speeds;
 
-  /// Rotation speed in revolutions per minute when playing.
+  /// Called with each reel's angle in radians (0 .. 2π), in [speeds] order.
+  final Widget Function(BuildContext context, List<double> angles) builder;
+
+  /// Base revolutions per minute when playing.
   final double rpm;
 
   @override
@@ -41,7 +45,8 @@ class ReelSpin extends StatefulWidget {
 class _ReelSpinState extends State<ReelSpin>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
-  double _angleRad = 0;
+  late final List<double> _angles = List.filled(widget.speeds.length, 0);
+  double _last = 0;
 
   @override
   void initState() {
@@ -56,22 +61,25 @@ class _ReelSpinState extends State<ReelSpin>
     if (widget.isPlaying) _ctrl.repeat();
   }
 
+  // Integrated per reel: scaling one wrapped angle would snap a reel back on
+  // every wrap and jump whenever its speed changes.
   void _onTick() {
-    setState(() => _angleRad = _ctrl.value * 2 * 3.141592653589793);
+    final turn = (_ctrl.value - _last) % 1.0;
+    _last = _ctrl.value;
+    setState(() {
+      for (var i = 0; i < _angles.length; i++) {
+        _angles[i] =
+            (_angles[i] + turn * widget.speeds[i] * 2 * math.pi) %
+            (2 * math.pi);
+      }
+    });
   }
 
   @override
   void didUpdateWidget(ReelSpin old) {
     super.didUpdateWidget(old);
     if (widget.isPlaying != old.isPlaying) {
-      if (widget.isPlaying) {
-        // Resume from current angle without a jump.
-        _ctrl
-          ..value = _angleRad / (2 * 3.141592653589793)
-          ..repeat();
-      } else {
-        _ctrl.stop();
-      }
+      widget.isPlaying ? _ctrl.repeat() : _ctrl.stop();
     }
   }
 
@@ -85,7 +93,7 @@ class _ReelSpinState extends State<ReelSpin>
 
   @override
   Widget build(BuildContext context) =>
-      widget.builder(context, _angleRad);
+      widget.builder(context, _angles);
 }
 
 // ---------------------------------------------------------------------------
@@ -97,6 +105,21 @@ class _ReelSpinState extends State<ReelSpin>
 double tapeProgress(int positionMs, int durationMs) {
   if (durationMs <= 0) return 0;
   return (positionMs / durationMs).clamp(0.0, 1.0);
+}
+
+// ---------------------------------------------------------------------------
+// formatCassetteLabel
+// ---------------------------------------------------------------------------
+
+/// The text written on a tape: "Artist - Title", or whichever half is known.
+String formatCassetteLabel({String? artist, String? title}) {
+  final cleanArtist = artist?.trim() ?? '';
+  final cleanTitle = title?.trim() ?? '';
+  if (cleanArtist.isEmpty) {
+    return cleanTitle.isEmpty ? 'NO TAPE LOADED' : cleanTitle;
+  }
+  if (cleanTitle.isEmpty) return cleanArtist;
+  return '$cleanArtist - $cleanTitle';
 }
 
 // ---------------------------------------------------------------------------

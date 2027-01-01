@@ -5,14 +5,10 @@ All coordinates are authored in the 928x586 reference space. Text is converted
 from selected typefaces to outlines and placed manually.
 """
 import json, math, random, os
-from fontTools.ttLib import TTFont
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.misc.transform import Transform
+from svg_util import lin, rad, text_path
 
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 OUT=os.path.join(ROOT,'assets','cassette','tdk')
-FONTS='/System/Library/Fonts/Supplemental/'
 os.makedirs(os.path.join(OUT,'layers'),exist_ok=True)
 
 # ---------------- geometry ----------------
@@ -28,34 +24,10 @@ geometry={
 json.dump(geometry,open(os.path.join(OUT,'geometry.json'),'w'),indent=2)
 
 # ---------------- helpers ----------------
-_c={}
-def text_path(text, font_file, size):
-    if font_file not in _c:
-        f=TTFont(FONTS+font_file)
-        _c[font_file]=(f.getBestCmap(), f.getGlyphSet(), f['hmtx'], f['head'].unitsPerEm)
-    cmap,gs,hmtx,upem=_c[font_file]
-    sc=size/upem; x=0.0; ds=[]
-    for ch in text:
-        gn=cmap.get(ord(ch))
-        if gn is None:
-            x+=size*0.28; continue
-        pen=SVGPathPen(gs)
-        tpen=TransformPen(pen, Transform().translate(x,0).scale(sc,-sc))
-        gs[gn].draw(tpen)
-        d=pen.getCommands()
-        if d: ds.append(d)
-        x+=hmtx[gn][0]*sc
-    return ' '.join(ds)
 def text_el(text,font,size,x,y,angle,fill,extra='',sx=1.0):
     d=text_path(text,font,size)
     sc=f' scale({sx},1)' if sx!=1.0 else ''
     return f'<g transform="translate({x} {y}) rotate({angle}){sc}"><path d="{d}" fill="{fill}" {extra}/></g>'
-def lin(id,stops,x1=0,y1=0,x2=0,y2=1):
-    s=''.join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o,c,a in stops)
-    return f'<linearGradient id="{id}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{s}</linearGradient>'
-def rad(id,stops,cx='0.5',cy='0.5',r='0.5'):
-    s=''.join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o,c,a in stops)
-    return f'<radialGradient id="{id}" cx="{cx}" cy="{cy}" r="{r}">{s}</radialGradient>'
 
 DEFS=(
  lin('shellV',[(0,'#5e6679',1),(0.12,'#363d4e',1),(0.42,'#202531',1),(0.76,'#171a24',1),(1,'#0c0e14',1)],0,0,0.32,1)

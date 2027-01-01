@@ -15,6 +15,7 @@ dependencies:
 
   cupertino_icons: ^2.0.0
   flutter_svg: ^2.5.0
+  vector_graphics: ^1.3.1
   logging: ^1.2.0
   hive: ^2.2.3
   hive_flutter: ^1.1.0
@@ -70,6 +71,7 @@ flutter:
     - assets/cassette/tdk/layers/
     - assets/cassette/tdk/dark/
     - assets/cassette/tdk/dark/layers/
+    - assets/cassette/tdk_photo/
   fonts:
     - family: Press Start 2P
       fonts:

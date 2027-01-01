@@ -19,16 +19,6 @@ final _window = RRect.fromRectAndRadius(
 );
 const _titleRegion = Rect.fromLTWH(112, 151, 279, 24);
 
-String formatCassetteLabel({String? artist, String? title}) {
-  final cleanArtist = artist?.trim() ?? '';
-  final cleanTitle = title?.trim() ?? '';
-  if (cleanArtist.isEmpty) {
-    return cleanTitle.isEmpty ? 'NO TAPE LOADED' : cleanTitle;
-  }
-  if (cleanTitle.isEmpty) return cleanArtist;
-  return '$cleanArtist - $cleanTitle';
-}
-
 class CassetteImageVariant extends StatelessWidget {
   const CassetteImageVariant(
     this.ctx, {
@@ -58,7 +48,11 @@ class CassetteImageVariant extends StatelessWidget {
             child: ReelSpin(
               isPlaying: ctx.isPlaying,
               rpm: 7,
-              builder: (context, angle) => SizedBox.fromSize(
+              speeds: [
+                _maxPackRadius / _packRadius(1 - progress),
+                _maxPackRadius / _packRadius(progress),
+              ],
+              builder: (context, angles) => SizedBox.fromSize(
                 size: size,
                 child: Stack(
                   fit: StackFit.expand,
@@ -77,13 +71,13 @@ class CassetteImageVariant extends StatelessWidget {
                       '05-hub-left',
                       palette,
                       _leftHub,
-                      angle * (_maxPackRadius / _packRadius(1 - progress)),
+                      angles[0],
                     ),
                     _rotatingHub(
                       '06-hub-right',
                       palette,
                       _rightHub,
-                      angle * (_maxPackRadius / _packRadius(progress)),
+                      angles[1],
                     ),
                     CustomPaint(
                       painter: _TitlePainter(

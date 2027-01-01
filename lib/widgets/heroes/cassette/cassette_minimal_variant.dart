@@ -5,15 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/app_palette.dart';
 import 'cassette_shared.dart';
 
-/// VARIANT 7 (minimal) — "Minimal Flat Reels (theme-native)".
-///
-/// The stripped-back, Dieter-Rams reading of a cassette: two stacked hubs drawn
-/// as thin concentric-stroke reels in the theme palette, joined by a taut tape
-/// line whose wound/unwound balance reflects progress. The hubs reuse the real
-/// cassette sprocket sprite (`cassette_hub.png`) so the centres match the
-/// asset-based variants.
-class CassetteVariant7 extends StatelessWidget {
-  const CassetteVariant7(this.ctx, {super.key});
+/// A flat cassette in theme colours: two stacked reels drawn as thin concentric
+/// strokes, joined by a taut tape line whose balance reflects progress.
+class CassetteMinimalVariant extends StatelessWidget {
+  const CassetteMinimalVariant(this.ctx, {super.key});
 
   final CassetteVariantContext ctx;
 
@@ -65,7 +60,8 @@ class CassetteVariant7 extends StatelessWidget {
                     child: ReelSpin(
                       isPlaying: ctx.isPlaying,
                       rpm: 8,
-                      builder: (context, angle) => Stack(
+                      speeds: [1 / topFill, 1 / bottomFill],
+                      builder: (context, angles) => Stack(
                         children: [
                           Positioned.fill(
                             child: CustomPaint(
@@ -79,8 +75,8 @@ class CassetteVariant7 extends StatelessWidget {
                               size: Size.infinite,
                             ),
                           ),
-                          _hub(top, hubD, angle / topFill, p.fgPrimary),
-                          _hub(bottom, hubD, angle / bottomFill, p.fgPrimary),
+                          _hub(top, hubD, angles[0], p.fgPrimary),
+                          _hub(bottom, hubD, angles[1], p.fgPrimary),
                         ],
                       ),
                     ),
@@ -122,8 +118,8 @@ class CassetteVariant7 extends StatelessWidget {
 }
 
 /// Two stacked reels joined by a taut tape line; supply (top) feeds the take-up
-/// (bottom) reel as progress grows. Thin strokes only; the hubs are drawn as
-/// sprite widgets on top (see [CassetteVariant7._hub]).
+/// (bottom) reel as progress grows. Thin strokes only; the hubs are separate
+/// widgets on top (see [CassetteMinimalVariant._hub]).
 class _FlatReelsPainter extends CustomPainter {
   _FlatReelsPainter({
     required this.progress,
