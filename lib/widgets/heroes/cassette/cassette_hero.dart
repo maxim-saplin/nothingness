@@ -44,8 +44,7 @@ class CassetteHero extends StatelessWidget {
       haptics: CassetteHaptics(enabled: config.hapticsEnabled),
     );
 
-    final builder = cassetteVariantBuilders[config.variant] ??
-        cassetteVariantBuilders[CassetteVariant.v1]!;
+    final builder = cassetteVariantBuilders[config.variant]!;
 
     return BaseHeroContainer(
       alignment: Alignment.center,

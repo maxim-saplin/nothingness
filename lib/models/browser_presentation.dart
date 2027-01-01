@@ -24,13 +24,8 @@ extension BrowserPresentationX on BrowserPresentation {
     }
   }
 
-  static BrowserPresentation fromStorageKey(String? key) {
-    switch (key) {
-      case 'swipe_up':
-        return BrowserPresentation.swipeUp;
-      case 'fixed':
-      default:
-        return BrowserPresentation.fixed;
-    }
-  }
+  /// Anything but an explicit "fixed" is the default, swipe-up.
+  static BrowserPresentation fromStorageKey(String? key) => key == 'fixed'
+      ? BrowserPresentation.fixed
+      : BrowserPresentation.swipeUp;
 }

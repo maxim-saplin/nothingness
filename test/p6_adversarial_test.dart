@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nothingness/models/operating_mode.dart';
 import 'package:nothingness/models/theme_id.dart';
 import 'package:nothingness/models/theme_variant.dart';
+import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/services/settings_service.dart';
 import 'package:nothingness/theme/themes.dart';
 import 'package:nothingness/widgets/void_settings_sheet.dart';
@@ -44,6 +45,8 @@ void main() {
     final s = SettingsService();
     s.operatingModeNotifier.value = OperatingMode.own;
     s.themeVariantNotifier.value = ThemeVariant.dark;
+    // The SOUND group only shows for a screen with a visualizer.
+    s.screenConfigNotifier.value = const SpectrumScreenConfig();
   });
 
   group('P6 adversarial — themed surface', () {

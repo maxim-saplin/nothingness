@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/models/browser_presentation.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/models/spectrum_settings.dart';
 import 'package:nothingness/services/settings_service.dart';
@@ -39,6 +40,17 @@ void main() {
       expect(settings.barCount, SettingsService.defaultBarCount);
       expect(settings.colorScheme, SettingsService.defaultColorScheme);
       expect(service.uiScaleNotifier.value, SettingsService.defaultUiScale);
+    });
+
+    test('a fresh install opens on the TDK photo tape, browser swipe-up', () async {
+      await service.loadSettings();
+
+      final screen = service.screenConfigNotifier.value as CassetteScreenConfig;
+      expect(screen.variant, CassetteVariant.v7);
+      expect(
+        service.browserPresentationNotifier.value,
+        BrowserPresentation.swipeUp,
+      );
     });
 
     test('saveSettings persists data correctly', () async {

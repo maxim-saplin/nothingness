@@ -331,7 +331,7 @@ class CassetteScreenConfig extends ScreenConfig {
   final bool hapticsEnabled;
 
   const CassetteScreenConfig({
-    this.variant = CassetteVariant.v1,
+    this.variant = CassetteVariant.v7,
     this.textScale = 1.0,
     this.hapticsEnabled = true,
   }) : super(type: ScreenType.cassette, name: 'Cassette');
@@ -357,7 +357,7 @@ class CassetteScreenConfig extends ScreenConfig {
       CassetteScreenConfig(
         variant: CassetteVariant.values.firstWhere(
           (v) => v.name == (json['variant'] as String?),
-          orElse: () => CassetteVariant.v1,
+          orElse: () => CassetteVariant.v7,
         ),
         textScale: _d(json['textScale'], 1.0),
         hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,

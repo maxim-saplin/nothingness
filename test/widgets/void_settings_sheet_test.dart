@@ -204,7 +204,9 @@ void main() {
     testWidgets('cassette variant is directly below screen in LOOK',
         (tester) async {
       SettingsService().operatingModeNotifier.value = OperatingMode.own;
-      await SettingsService().saveScreenConfig(const CassetteScreenConfig());
+      await SettingsService().saveScreenConfig(
+        const CassetteScreenConfig(variant: CassetteVariant.v1),
+      );
 
       await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
 

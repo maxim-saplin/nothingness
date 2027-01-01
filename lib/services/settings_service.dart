@@ -50,7 +50,7 @@ class SettingsService {
   static const bool defaultFullScreen = false;
   static const Size? defaultPhoneFrame = null; // null = off (full window)
   static const bool defaultUseFilenameForMetadata = true;
-  static const ScreenConfig defaultScreenConfig = SpectrumScreenConfig();
+  static const ScreenConfig defaultScreenConfig = CassetteScreenConfig();
   static const ThemeId defaultThemeId = ThemeId.void_;
   static const ThemeVariant defaultThemeVariant = ThemeVariant.system;
   static const OperatingMode defaultOperatingMode = OperatingMode.own;
@@ -60,7 +60,7 @@ class SettingsService {
   static const TransportPosition defaultTransportPosition =
       TransportPosition.bottom;
   static const BrowserPresentation defaultBrowserPresentation =
-      BrowserPresentation.fixed;
+      BrowserPresentation.swipeUp;
 
   /// Automotive status-bar scrims (light/dark) drawn behind OEM icons.
   static const Color automotiveStatusBarScrimLight = Color(0xFFE8E8E8);
