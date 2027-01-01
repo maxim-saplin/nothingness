@@ -3,7 +3,7 @@ description: "Media controller with spectrum visualizer"
 
 publish_to: "none"
 
-version: 3.16.0+109
+version: 3.17.0+110
 
 environment:
   sdk: ^3.14.0

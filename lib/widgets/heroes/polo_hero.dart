@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../models/screen_config.dart';
 import '../../models/song_info.dart';
 import '../../services/playback_controller.dart';
+import '../haptics.dart';
 import '../retro_lcd_display.dart';
 import '../skin_layout.dart';
 import 'base_hero_container.dart';
@@ -57,7 +58,10 @@ class PoloHero extends StatelessWidget {
           SkinControlArea(
             rect: config.playPauseRect,
             shape: SkinControlShape.circle,
-            onTap: transport.playPause,
+            onTap: () {
+              playPauseHaptic();
+              transport.playPause();
+            },
             debugLabel: 'Play/Pause',
           ),
           SkinControlArea(

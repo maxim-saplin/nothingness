@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
+import 'haptics.dart';
 
 /// Drives the directional edge flash from outside the widget (replaces the old
 /// `GlobalKey<HeroFeedbackSurfaceState>.flashSwipe`). Each [flash] bumps a
@@ -119,6 +120,13 @@ class HeroFeedbackSurface extends HookWidget {
     final seekDurationMs = useRef<int>(0);
     final seekAccumDx = useRef<double>(0);
     final seekTargetMs = useState<int>(0);
+    final haptics = useMemoized(SeekHaptics.new);
+
+    void tickHaptics() {
+      if (seekDurationMs.value > 0) {
+        haptics.update(seekTargetMs.value / seekDurationMs.value);
+      }
+    }
 
     // Edge-glyph flash. Direction `>0` = rightward (`›`, next), `<0` = leftward
     // (`‹`, previous).
@@ -170,6 +178,7 @@ class HeroFeedbackSurface extends HookWidget {
       seekAccumDx.value = 0;
       seekTargetMs.value = seekStartMs.value;
       seeking.value = true;
+      tickHaptics();
       onSeekPreviewChanged?.call(
         active: true,
         targetMs: seekTargetMs.value,
@@ -184,6 +193,7 @@ class HeroFeedbackSurface extends HookWidget {
           (seekAccumDx.value / width.value) * seekDurationMs.value;
       seekTargetMs.value =
           raw.clamp(0, seekDurationMs.value.toDouble()).round();
+      tickHaptics();
       onSeekPreviewChanged?.call(
         active: true,
         targetMs: seekTargetMs.value,
@@ -201,6 +211,7 @@ class HeroFeedbackSurface extends HookWidget {
         durationMs: seekDurationMs.value,
       );
       if (hadDuration) {
+        haptics.commit();
         onSeek(Duration(milliseconds: target));
       }
     }

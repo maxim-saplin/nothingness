@@ -482,7 +482,16 @@ class PlaybackController extends ChangeNotifier {
   Future<void> seek(Duration position) async {
     _userActionGen++;
     _bloc.add(SeekTo(position, generation: _userActionGen));
-    _emitSongInfo();
+    // The transport reports the old position until it applies the seek, so
+    // publish the target now; the position timer reconciles.
+    final info = songInfoNotifier.value;
+    if (info == null) return;
+    songInfoNotifier.value = SongInfo(
+      track: info.track,
+      isPlaying: info.isPlaying,
+      position: position.inMilliseconds,
+      duration: info.duration,
+    );
   }
 
   Future<void> playFromQueueIndex(

@@ -9,16 +9,28 @@ import 'package:nothingness/widgets/heroes/cassette/cassette_registry.dart';
 import 'package:nothingness/widgets/heroes/cassette/cassette_shared.dart';
 import 'package:nothingness/widgets/heroes/cassette/cassette_skins.dart';
 
+CassetteVariantContext _context({
+  bool isPlaying = false,
+  int positionMs = 0,
+  bool scrubbing = false,
+}) => CassetteVariantContext(
+  config: const CassetteScreenConfig(),
+  isPlaying: isPlaying,
+  positionMs: positionMs,
+  durationMs: 100000,
+  scrubbing: scrubbing,
+);
+
 void main() {
   testWidgets('reels turn without snapping on wrap and hold while paused', (
     tester,
   ) async {
     var angle = 0.0;
     Widget reel(bool playing) => ReelSpin(
-      isPlaying: playing,
+      ctx: _context(isPlaying: playing),
       rpm: 60,
       speeds: const [1.6],
-      builder: (_, angles) {
+      builder: (_, angles, _) {
         angle = angles.single;
         return const SizedBox();
       },
@@ -41,6 +53,47 @@ void main() {
     await tester.pumpWidget(reel(true));
     await tester.pump();
     expect(await advance(), closeTo(step, 1e-6));
+  });
+
+  testWidgets('reels wind to a seek target while paused, then hold', (
+    tester,
+  ) async {
+    var angle = 0.0, progress = 0.0;
+    Widget reel(int positionMs, {bool scrubbing = false}) => ReelSpin(
+      ctx: _context(positionMs: positionMs, scrubbing: scrubbing),
+      speeds: const [1],
+      builder: (_, angles, shown) {
+        angle = angles.single;
+        progress = shown;
+        return const SizedBox();
+      },
+    );
+
+    await tester.pumpWidget(reel(20000));
+    expect(progress, 0.2);
+
+    // A tick of normal playback is drawn at once, without winding.
+    await tester.pumpWidget(reel(20300));
+    expect(progress, closeTo(0.203, 1e-9));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    // Forwards.
+    await tester.pumpWidget(reel(60000));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(progress, inExclusiveRange(0.203, 0.6));
+    expect(angle, inExclusiveRange(0, math.pi));
+    await tester.pumpAndSettle();
+    expect(progress, 0.6);
+
+    // Back: the reel turns the other way.
+    final forward = angle;
+    await tester.pumpWidget(reel(59500, scrubbing: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect((angle - forward) % (2 * math.pi), greaterThan(math.pi));
+    await tester.pumpAndSettle();
+    expect(progress, 0.595);
   });
 
   testWidgets('layered skins show the track name', (tester) async {

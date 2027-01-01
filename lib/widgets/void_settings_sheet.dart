@@ -64,6 +64,8 @@ class VoidSettingsSheet extends HookWidget {
       settings.themeVariantNotifier,
       settings.screenConfigNotifier,
       settings.immersiveNotifier,
+      settings.playPauseHapticsNotifier,
+      settings.seekHapticsNotifier,
       settings.transportPositionNotifier,
       settings.browserPresentationNotifier,
       settings.fullScreenNotifier,
@@ -448,6 +450,13 @@ class VoidSettingsSheet extends HookWidget {
             settings.fullScreenNotifier.value,
             () => settings.setFullScreen(!settings.fullScreenNotifier.value,
                 save: true)),
+        _Toggle('void-settings-haptics-play-pause', 'play/pause haptics',
+            settings.playPauseHapticsNotifier.value,
+            () => settings.setPlayPauseHaptics(
+                !settings.playPauseHapticsNotifier.value)),
+        _Toggle('void-settings-haptics-seek', 'seek haptics',
+            settings.seekHapticsNotifier.value,
+            () => settings.setSeekHaptics(!settings.seekHapticsNotifier.value)),
         _Slider('void-settings-ui-scale', 'ui scale', uiScaleLabel(), 0.75, 3.0, 9,
             settings.uiScaleNotifier.value < 0
                 ? effectiveAutoUiScale()

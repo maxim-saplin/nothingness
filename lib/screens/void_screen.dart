@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -17,6 +18,7 @@ import '../debug_hooks.dart';
 import '../theme/app_geometry.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
+import '../widgets/haptics.dart';
 import '../widgets/hero_feedback_surface.dart';
 import '../widgets/heroes/cassette/cassette_hero.dart';
 import '../widgets/heroes/dot_hero.dart';
@@ -34,13 +36,12 @@ import '../widgets/void_settings_sheet.dart';
 const double _crumbHeight = 56.0;
 const double _transportHeight = TransportRow.transportHeight;
 const double _swipeHintZoneHeight = 56.0;
+// With the browser closed, keeps buttons clear of the hairline's seek area.
+const double _seekClearance = 16.0;
 
 // hide-only debounce for the crumb's ⊙ jump glyph — filters one-frame
 // races where dirname(songInfo.path) briefly == currentPath on track changes.
 const Duration _jumpGlyphHideDebounce = Duration(milliseconds: 200);
-// Settle window after opening the browser so its first frame lays out before
-// we navigate + scroll; ~250 ms reads as one gesture.
-const Duration _browserOpenSettle = Duration(milliseconds: 250);
 // Keep seek preview visible briefly after drag-end so the target is readable.
 const Duration _seekPreviewHold = Duration(milliseconds: 1200);
 // Swipe-up hint text fades out this long after each foreground. Only the text
@@ -127,8 +128,6 @@ class VoidScreen extends HookWidget {
     );
     final browserExpanded = useState(false);
     final searchMode = useState(false);
-    // True when entering search auto-expanded a collapsed swipe-up browser.
-    final searchAutoExpandedBrowser = useState(false);
     final showHint = useState(false);
     final hintFaded = useState(false);
     final swipeHintFaded = useState(false);
@@ -141,6 +140,8 @@ class VoidScreen extends HookWidget {
     final seekPreviewClearTimer = useRef<Timer?>(null);
     final seekPreviewTargetMs = useState<int?>(null);
     final seekPreviewDurationMs = useState(0);
+    // True only while the finger is down; the preview itself lingers after.
+    final scrubbing = useState(false);
     // The latch is a ref (mutated during build, mirroring the old plain
     // field) so flipping it true never notifies mid-build; the hide-timer bumps
     // [rebuildTick] to force the one rebuild that drops the glyph.
@@ -160,16 +161,6 @@ class VoidScreen extends HookWidget {
           browserPresentation.value == BrowserPresentation.swipeUp ? 0.0 : 1.0;
     }
 
-    // --- setBrowserExpanded --------------------------------------------------
-
-    // Single entry point for flipping `browserExpanded`; keeps the slide
-    // controller in lockstep with the boolean.
-    void setBrowserExpanded(bool next) {
-      if (browserExpanded.value == next) return;
-      browserExpanded.value = next;
-      next ? browserSlideCtrl.forward() : browserSlideCtrl.reverse();
-    }
-
     // --- search --------------------------------------------------------------
 
     void endSearchSession() {
@@ -178,39 +169,25 @@ class VoidScreen extends HookWidget {
       unawaited(context.read<PlaybackController>().exitSearchSession());
     }
 
-    // Undo a search-driven browser expansion; no-op unless
-    // [enterSearchMode] auto-expanded a collapsed swipe-up browser.
-    void maybeRestoreBrowserAfterSearch() {
-      if (!searchAutoExpandedBrowser.value) return;
-      searchAutoExpandedBrowser.value = false;
-      if (browserPresentation.value == BrowserPresentation.swipeUp &&
-          browserExpanded.value) {
-        setBrowserExpanded(false);
-      }
-    }
-
     void exitSearchMode() {
       searchController.clear();
       searchFocusNode.unfocus();
       searchMode.value = false;
-      maybeRestoreBrowserAfterSearch();
       endSearchSession();
     }
 
-    void enterSearchMode() {
-      // Keyboard-flicker fix: mounting the autofocus field during the
-      // 280 ms slide makes Android cancel/hide the keyboard, so for a collapsed
-      // swipe-up browser expand first and mount the field once the slide settles.
-      if (browserPresentation.value == BrowserPresentation.swipeUp &&
-          !browserExpanded.value) {
-        searchAutoExpandedBrowser.value = true;
-        setBrowserExpanded(true);
-        browserSlideCtrl.forward().whenComplete(() {
-          if (isMounted()) searchMode.value = true;
-        });
-        return;
-      }
-      searchMode.value = true;
+    void enterSearchMode() => searchMode.value = true;
+
+    // --- setBrowserExpanded --------------------------------------------------
+
+    // Single entry point for flipping `browserExpanded`; keeps the slide
+    // controller in lockstep with the boolean.
+    void setBrowserExpanded(bool next) {
+      if (browserExpanded.value == next) return;
+      browserExpanded.value = next;
+      // The search field lives in the browser, so it can't outlive it.
+      if (!next && searchMode.value) exitSearchMode();
+      next ? browserSlideCtrl.forward() : browserSlideCtrl.reverse();
     }
 
     // --- swipe-up browser ----------------------------------------------------
@@ -274,17 +251,10 @@ class VoidScreen extends HookWidget {
       return true;
     }
 
-    // Open the swipe-up browser if dismissed, navigate to
-    // [playingPath]'s parent, centre the now-playing row.
+    // Navigate to [playingPath]'s parent and centre the now-playing row.
     Future<void> jumpToNowPlaying(String playingPath) async {
       final parent = libCtrl.parentPath(playingPath);
       if (parent.isEmpty) return;
-      if (browserPresentation.value == BrowserPresentation.swipeUp &&
-          !browserExpanded.value) {
-        setBrowserExpanded(true);
-        await Future<void>.delayed(_browserOpenSettle);
-        if (!isMounted()) return;
-      }
       if (libCtrl.currentPath != parent) {
         await libCtrl.loadFolder(parent);
       }
@@ -333,7 +303,6 @@ class VoidScreen extends HookWidget {
       if (!searchFocusNode.hasFocus && searchMode.value) {
         searchMode.value = false;
         searchController.clear();
-        maybeRestoreBrowserAfterSearch();
         endSearchSession();
       }
     }
@@ -513,7 +482,10 @@ class VoidScreen extends HookWidget {
         case ScreenType.dot:
           return DotHero(config: cfg as DotScreenConfig);
         case ScreenType.cassette:
-          return CassetteHero(config: cfg as CassetteScreenConfig);
+          return CassetteHero(
+            config: cfg as CassetteScreenConfig,
+            scrubMs: scrubbing.value ? seekPreviewTargetMs.value : null,
+          );
       }
     }
 
@@ -530,7 +502,10 @@ class VoidScreen extends HookWidget {
       return HeroFeedbackSurface(
         key: const ValueKey('void-hero-gesture-surface'),
         flashController: heroFlashController,
-        onPlayPause: () => player.playPause(),
+        onPlayPause: () {
+          playPauseHaptic();
+          player.playPause();
+        },
         onPrevious: () => player.previous(),
         onNext: () => player.next(),
         onSeek: (d) => player.seek(d),
@@ -543,6 +518,7 @@ class VoidScreen extends HookWidget {
               required int durationMs,
             }) {
               seekPreviewClearTimer.value?.cancel();
+              scrubbing.value = active;
               seekPreviewTargetMs.value = targetMs;
               seekPreviewDurationMs.value = durationMs;
               if (!active) {
@@ -618,6 +594,7 @@ class VoidScreen extends HookWidget {
       return Container(
         width: double.infinity,
         decoration: BoxDecoration(
+          color: palette.background,
           border: Border(
             top: BorderSide(
               color: palette.divider,
@@ -627,7 +604,9 @@ class VoidScreen extends HookWidget {
         ),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onLongPress: searchMode.value ? null : enterSearchMode,
+          onLongPress: searchMode.value || seekPreviewTargetMs.value != null
+              ? null
+              : enterSearchMode,
           child: Builder(
             builder: (context) {
               if (searchMode.value) {
@@ -822,13 +801,16 @@ class VoidScreen extends HookWidget {
           hostsTransport && transportPosition.value == TransportPosition.top;
       final isTransportBottom =
           hostsTransport && transportPosition.value == TransportPosition.bottom;
-      final browserBottom =
-          reservedBottom +
-          _crumbHeight +
-          (isTransportBottom ? _transportHeight : 0.0);
+      // The path strip belongs to the browser: it slides in with it, and shows
+      // on its own only for the seek time.
+      final crumbH =
+          _crumbHeight * (seekPreviewTargetMs.value != null ? 1.0 : s);
+      final transportH = isTransportBottom ? _transportHeight : 0.0;
+      final collapsedBottom = reservedBottom + _seekClearance + transportH;
+      final browserBottom = reservedBottom + _crumbHeight + transportH;
       final heroHCollapsed =
           availableH -
-          browserBottom -
+          collapsedBottom -
           _swipeHintZoneHeight -
           (isTransportTop ? _transportHeight : 0.0);
       // Cassette stays full-size and the browser slides up to OVERLAP it,
@@ -853,7 +835,10 @@ class VoidScreen extends HookWidget {
         showChildren: t < 0.999,
         isTransportTop: isTransportTop,
         isTransportBottom: isTransportBottom,
-        browserBottom: browserBottom,
+        crumbH: crumbH,
+        hintBottom: collapsedBottom,
+        transportBottom:
+            reservedBottom + math.max(_seekClearance, _crumbHeight * s),
         heroH: heroH,
         browserTop: availableH + (restingBrowserTop - availableH) * s,
         browserBottomAnimated:
@@ -915,7 +900,7 @@ class VoidScreen extends HookWidget {
               left: 0,
               right: 0,
               height: _swipeHintZoneHeight,
-              bottom: m.browserBottom,
+              bottom: m.hintBottom,
               child: IgnorePointer(
                 ignoring: browserExpanded.value,
                 child: Opacity(
@@ -931,20 +916,25 @@ class VoidScreen extends HookWidget {
               left: 0,
               right: 0,
               top: m.isTransportTop ? m.heroH : null,
-              bottom: m.isTransportBottom
-                  ? m.reservedBottom + _crumbHeight
-                  : null,
+              bottom: m.isTransportBottom ? m.transportBottom : null,
               height: _transportHeight,
               child: const TransportRow(),
             ),
-          // Crumb — anchored above the gesture-nav bar.
-          if (m.showChildren)
+          // Crumb — anchored above the gesture-nav bar, rising from its edge.
+          if (m.showChildren && m.crumbH > 0)
             Positioned(
               left: 0,
               right: 0,
               bottom: m.reservedBottom,
-              height: _crumbHeight,
-              child: buildCrumb(),
+              height: m.crumbH,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minHeight: _crumbHeight,
+                  maxHeight: _crumbHeight,
+                  child: buildCrumb(),
+                ),
+              ),
             ),
           // Settings button — top-right, kept in immersive: it is the only way
           // back out of immersive mode.
@@ -1007,7 +997,9 @@ class _Layout {
     required this.showChildren,
     required this.isTransportTop,
     required this.isTransportBottom,
-    required this.browserBottom,
+    required this.crumbH,
+    required this.hintBottom,
+    required this.transportBottom,
     required this.heroH,
     required this.browserTop,
     required this.browserBottomAnimated,
@@ -1020,7 +1012,9 @@ class _Layout {
   final bool showChildren;
   final bool isTransportTop;
   final bool isTransportBottom;
-  final double browserBottom;
+  final double crumbH;
+  final double hintBottom;
+  final double transportBottom;
   final double heroH;
   final double browserTop;
   final double browserBottomAnimated;

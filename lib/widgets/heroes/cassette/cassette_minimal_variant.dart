@@ -58,15 +58,15 @@ class CassetteMinimalVariant extends StatelessWidget {
 
                   return RepaintBoundary(
                     child: ReelSpin(
-                      isPlaying: ctx.isPlaying,
+                      ctx: ctx,
                       rpm: 8,
                       speeds: [1 / topFill, 1 / bottomFill],
-                      builder: (context, angles) => Stack(
+                      builder: (context, angles, shown) => Stack(
                         children: [
                           Positioned.fill(
                             child: CustomPaint(
                               painter: _FlatReelsPainter(
-                                progress: progress,
+                                progress: shown,
                                 ink: p.fgPrimary,
                                 hairline: p.divider,
                                 accent: p.accent,

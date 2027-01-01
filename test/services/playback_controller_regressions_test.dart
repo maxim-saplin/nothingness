@@ -82,6 +82,16 @@ void main() {
     expect(transport.seekCalls, contains(Duration.zero));
   });
 
+  test('seek() publishes the target before the transport applies it', () async {
+    await controller.setQueue(createTracks(2), startIndex: 0);
+    await pumpUntil(() => controller.songInfoNotifier.value != null);
+
+    const target = Duration(seconds: 42);
+    final done = controller.seek(target);
+    expect(controller.songInfoNotifier.value?.position, target.inMilliseconds);
+    await done;
+  });
+
   test('shuffleQueue() keeps current track playing without restart', () async {
     final tracks = createTracks(5);
     await controller.setQueue(tracks, startIndex: 0);

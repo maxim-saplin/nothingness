@@ -46,13 +46,13 @@ class CassetteImageVariant extends StatelessWidget {
         return Center(
           child: RepaintBoundary(
             child: ReelSpin(
-              isPlaying: ctx.isPlaying,
+              ctx: ctx,
               rpm: 7,
               speeds: [
                 _maxPackRadius / _packRadius(1 - progress),
                 _maxPackRadius / _packRadius(progress),
               ],
-              builder: (context, angles) => SizedBox.fromSize(
+              builder: (context, angles, shown) => SizedBox.fromSize(
                 size: size,
                 child: Stack(
                   fit: StackFit.expand,
@@ -64,7 +64,7 @@ class CassetteImageVariant extends StatelessWidget {
                     CustomPaint(
                       painter: _TapePainter(
                         palette: palette,
-                        progress: progress,
+                        progress: shown,
                       ),
                     ),
                     _rotatingHub(

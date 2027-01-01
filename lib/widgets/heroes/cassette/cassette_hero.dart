@@ -11,9 +11,12 @@ import 'cassette_shared.dart';
 /// Provider, assembles a [CassetteVariantContext], and delegates to the
 /// variant builder from [cassetteVariantBuilders].
 class CassetteHero extends StatelessWidget {
-  const CassetteHero({super.key, required this.config});
+  const CassetteHero({super.key, required this.config, this.scrubMs});
 
   final CassetteScreenConfig config;
+
+  /// Where a swipe-seek in progress points; the tape follows it.
+  final int? scrubMs;
 
   @override
   Widget build(BuildContext context) {
@@ -33,8 +36,9 @@ class CassetteHero extends StatelessWidget {
       title: info.title,
       artist: info.artist,
       isPlaying: isPlaying,
-      positionMs: info.positionMs,
+      positionMs: scrubMs ?? info.positionMs,
       durationMs: info.durationMs,
+      scrubbing: scrubMs != null,
     );
 
     return BaseHeroContainer(

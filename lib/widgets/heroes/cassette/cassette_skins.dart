@@ -21,7 +21,7 @@ enum CassetteSkin {
     leftDrum: Offset(91, 511),
     rightDrum: Offset(823, 511),
     drumRadius: 44,
-    tapeWidth: 7,
+    tapeWidth: 5,
     sticker: _writeOnStrip,
     ink: (
       tape: Color(0xff343741),
@@ -231,7 +231,7 @@ enum CassetteSkin {
     required this.leftDrum,
     required this.rightDrum,
     required this.drumRadius,
-    this.tapeWidth = 5,
+    this.tapeWidth = 3.5,
     required this.sticker,
     this.onLabel = false,
     this.ink = _brownTape,

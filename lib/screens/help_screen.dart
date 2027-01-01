@@ -37,7 +37,7 @@ class HelpScreen extends StatelessWidget {
             _entry('< ..', 'go up one folder (bottom of the list)', palette, typography, geometry),
             _entry('back button', 'go up one folder; exits at root', palette, typography, geometry),
             _group('CRUMB', palette, typography),
-            _entry('long-press crumb', 'enter search across the whole library', palette, typography, geometry),
+            _entry('long-press path', 'in the open browser: search the whole library', palette, typography, geometry),
             _entry('tap a result', 'play it; the rest of the results queue up', palette, typography, geometry),
             _entry('× in search', 'leave search; original queue is restored', palette, typography, geometry),
             _group('TRANSPORT', palette, typography),

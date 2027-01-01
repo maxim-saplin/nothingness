@@ -40,14 +40,15 @@ Out of the box it opens on a TDK cassette whose reels follow the track, with the
     -   **Polo**: Skeuomorphic retro car dashboard with LCD font.
     -   **Dot**: Minimalist, fluctuating dot interface with an optional song-info overlay (toggle in settings).
     -   **Void**: Text-driven minimalist home with an integrated sliding library browser and full-name recursive search.
-    -   **Cassette** (default): A vertical compact cassette with tape packs that grow and shrink as the track plays and spinning hubs. Settings → variant lists colour schemes, a minimal drawing, a clip-art TDK and ten photo-real tapes (TDK, Sony, BASF, Philips, Svema) that carry the track name on a sticker or handwritten on their own label.
+    -   **Cassette** (default): A vertical compact cassette with tape packs that grow and shrink as the track plays and spinning hubs that wind to the new place on a seek. Settings → variant lists colour schemes, a minimal drawing, a clip-art TDK and ten photo-real tapes (TDK, Sony, BASF, Philips, Svema) that carry the track name on a sticker or handwritten on their own label.
 -   **Unified Chrome**: All skins are pluggable "heroes" hosted by a single shell (`VoidScreen`); skin switching no longer changes the navigation surface. Each hero declares whether it hosts the chrome transport row (Spectrum / Dot / Void / Cassette) or is bespoke (Polo).
 -   **Theming**: Dark / light / auto theme variant, light/dark palettes under `lib/theme/palettes/`.
 -   **Configurable Transport**: Prev/play/next row position (top/bottom/off) plus horizontal swipe gestures (distance OR velocity threshold) on the hero.
+-   **Haptics**: Optional vibration for play/pause and seek, each with its own settings toggle (off by default).
 -   **UI Scaling**: "Smart Scale" automatically adjusts button sizes and text for automotive head units and high-DPI displays.
 -   **Full Screen Mode**: Settings-driven immersive mode hiding system bars.
 -   **Universal Press Feedback**: Every tappable surface — rows, buttons, glyphs, toggles — responds to touch-down with a perceptible opacity dip (calibrated for real-device visibility, 120 ms in / 200 ms out).
--   **Browser Presentation**: Two modes — *swipe-up* (default, hidden until pulled up) or *fixed* (always visible alongside the hero). In swipe-up mode the open browser sports a drag handle and dismisses on a downward drag of the header band (back button still works).
+-   **Browser Presentation**: Two modes — *swipe-up* (default, hidden until pulled up) or *fixed* (always visible alongside the hero). In swipe-up mode the open browser sports a drag handle and dismisses on a downward drag of the header band (back button still works). The path strip at the bottom is part of that browser, so a closed one leaves only the hero and transport.
 -   **Tail-Preserving Text**: Long folder paths and track titles head-truncate (`…/Music/Russian Rock`, `…ечный ангел`) so the meaningful end stays on-screen at any UI scale; RTL-aware.
 -   **At-a-Glance Settings Status**: Settings sheet opens with a pinned strip showing queue size and a live shuffle toggle above the rest of the groups.
 

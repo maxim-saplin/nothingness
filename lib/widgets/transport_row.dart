@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../services/playback_controller.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
+import 'haptics.dart';
 import 'retro_lcd_display.dart';
 import 'press_feedback.dart';
 
@@ -89,18 +90,21 @@ class _TransportSeekBarState extends State<TransportSeekBar> {
   double? _dragFraction;
   double? _pointerDownFraction;
   bool _dragMoved = false;
+  var _haptics = SeekHaptics();
 
   void _startGesture(int pointer, double fraction) {
     _activePointer = pointer;
     _pointerDownFraction = fraction;
     _dragFraction = fraction;
     _dragMoved = false;
+    _haptics = SeekHaptics()..update(fraction);
   }
 
   void _updateGesture(int pointer, double fraction) {
     if (_activePointer != pointer) return;
     _dragMoved = true;
     if (_dragFraction == fraction) return;
+    _haptics.update(fraction);
     setState(() {
       _dragFraction = fraction;
     });
@@ -119,7 +123,10 @@ class _TransportSeekBarState extends State<TransportSeekBar> {
         _dragFraction = null;
       });
     }
-    if (targetFraction != null) commit(targetFraction);
+    if (targetFraction != null) {
+      _haptics.commit();
+      commit(targetFraction);
+    }
   }
 
   void _cancelGesture(int pointer) {
@@ -281,7 +288,10 @@ class _IconRow extends StatelessWidget {
         button(
           TransportRow.playKey,
           isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-          player.playPause,
+          () {
+            playPauseHaptic();
+            player.playPause();
+          },
           isPlaying ? 'pause' : 'play',
         ),
         button(

@@ -170,7 +170,7 @@ def _inner(doc):
 
 
 def build(name, layers, *, hubs, hub_r, pack_max, window, drums, drum_r, label, on_label,
-          pack_min=None, below=('shell',), under_hubs=(), over_hubs=('front',), tape_width=5,
+          pack_min=None, below=('shell',), under_hubs=(), over_hubs=('front',), tape_width=3.5,
           left_fill=1.0, tag='', hub_art=('hub', 'hub')):
     """Write the skin's layers, its geometry and a composed preview.
 

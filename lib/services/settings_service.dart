@@ -38,6 +38,8 @@ class SettingsService {
   static const String _transportPositionKey = 'transport_position';
   static const String _browserPresentationKey = 'browser_presentation';
   static const String _lastLibraryPathKey = 'last_library_path';
+  static const String _playPauseHapticsKey = 'haptics_play_pause';
+  static const String _seekHapticsKey = 'haptics_seek';
 
   // App defaults (single source of truth).
   static const double defaultNoiseGateDb = -35.0;
@@ -91,6 +93,10 @@ class SettingsService {
   /// Immersive Void chrome: hides browser, crumb, transport, settings glyph and
   /// progress hairline so the hero fills the screen. Driven by the LOOK row.
   final ValueNotifier<bool> immersiveNotifier = ValueNotifier(defaultImmersive);
+
+  /// Vibrate on play/pause and while seeking.
+  final ValueNotifier<bool> playPauseHapticsNotifier = ValueNotifier(false);
+  final ValueNotifier<bool> seekHapticsNotifier = ValueNotifier(false);
 
   /// Transport strip anchor (bottom / top / off). Migrated on first load from
   /// the legacy bool `transport_visible` pref.
@@ -187,6 +193,9 @@ class SettingsService {
     smartFoldersPresentationNotifier.value =
         prefs.getBool(_smartFoldersPresentationKey) ?? defaultSmartFoldersPresentation;
     immersiveNotifier.value = prefs.getBool(_immersiveKey) ?? defaultImmersive;
+    playPauseHapticsNotifier.value =
+        prefs.getBool(_playPauseHapticsKey) ?? false;
+    seekHapticsNotifier.value = prefs.getBool(_seekHapticsKey) ?? false;
 
     // Transport position; one-shot migration from legacy 'transport_visible'
     // bool (true → bottom, false → off) when the new key is unset.
@@ -272,6 +281,12 @@ class SettingsService {
   /// Sets the Void-chrome immersive toggle. Persists across launches.
   Future<void> setImmersive(bool enable) =>
       _saveBool(_immersiveKey, enable, immersiveNotifier);
+
+  Future<void> setPlayPauseHaptics(bool enable) =>
+      _saveBool(_playPauseHapticsKey, enable, playPauseHapticsNotifier);
+
+  Future<void> setSeekHaptics(bool enable) =>
+      _saveBool(_seekHapticsKey, enable, seekHapticsNotifier);
 
   /// Sets the transport-strip anchor (top / bottom / off).
   Future<void> setTransportPosition(TransportPosition pos) => _saveStorageKey(

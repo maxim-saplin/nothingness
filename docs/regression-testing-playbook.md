@@ -112,9 +112,9 @@ any change touching the linked area.
 | LB-03 | A | MediaStore scan | scan-on-startup | tracks populated from MediaStore | core |
 | LB-04 | B | search is global (not currentPath) | enter search, query | results span whole library | **B-009** |
 | LB-05 | B | search results = sub-queue, queue restored on exit | tap result, exit search | original queue restored; playing track continues | **B-014** |
-| LB-06 | B | jump-to-now-playing glyph | play track in other folder | ⊙ glyph appears (debounced); tap opens browser + scrolls to row | B-015/B-031 |
+| LB-06 | B | jump-to-now-playing glyph | play track in other folder | with the browser open, ⊙ glyph appears (debounced); tap scrolls to row | B-015/B-031 |
 | LB-07 | L | swipe-up browser open/close animation | browserPresentation=swipe_up | 280ms easeOutCubic; drag handle; drag-down closes | B-032/B-033 |
-| LB-08 | B | search raises collapsed browser | swipe_up collapsed, enter search | browser auto-expands (see B-043) | **B-043** |
+| LB-08 | B | path strip belongs to swipe-up browser | swipe_up: closed, open, close during search | strip only while open (or during a swipe-seek); closing ends search | B-043 |
 | LB-09 | B | head-truncation keeps tail | long folder/file names | MidEllipsis keeps meaningful end | B-019 |
 | LB-10 | B | Android Back order | back at various depths | collapse browser → exit search → up → pop app | B-007 |
 

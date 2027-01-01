@@ -27,8 +27,6 @@ class CassetteSkinVariant extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final root = isDark ? skin.darkRoot : skin.root;
     final progress = tapeProgress(ctx.positionMs, ctx.durationMs);
-    final leftPack = skin.packRadius(1 - progress);
-    final rightPack = skin.packRadius(progress);
 
     final cassette = LayoutBuilder(
       builder: (context, box) {
@@ -54,15 +52,6 @@ class CassetteSkinVariant extends StatelessWidget {
             );
 
         final below = [for (final name in skin.below) still(name)];
-        final packs = ClipRRect(
-          clipper: _WindowClipper(skin.window, s),
-          child: Stack(
-            children: [
-              disc(skin.leftHub, leftPack, svg('pack')),
-              disc(skin.rightHub, rightPack, svg('pack')),
-            ],
-          ),
-        );
         final underHubs = [for (final name in skin.underHubs) still(name)];
         final overHubs = [for (final name in skin.overHubs) still(name)];
         final leftHub = svg(skin.leftHubArt);
@@ -85,11 +74,15 @@ class CassetteSkinVariant extends StatelessWidget {
         return Center(
           child: RepaintBoundary(
             child: ReelSpin(
-              isPlaying: ctx.isPlaying,
+              ctx: ctx,
               rpm: 7,
               // A smaller pack turns faster; the third entry drives the tape.
-              speeds: [skin.maxPack / leftPack, skin.maxPack / rightPack, 6],
-              builder: (context, angles) => SizedBox(
+              speeds: [
+                skin.maxPack / skin.packRadius(1 - progress),
+                skin.maxPack / skin.packRadius(progress),
+                6,
+              ],
+              builder: (context, angles, shown) => SizedBox(
                 width: width,
                 height: width / _size.aspectRatio,
                 child: DecoratedBox(
@@ -112,11 +105,27 @@ class CassetteSkinVariant extends StatelessWidget {
                           skin: skin,
                           ink: isDark ? skin.darkInk : skin.ink,
                           phase: angles[2] / (2 * math.pi),
-                          leftRadius: leftPack,
-                          rightRadius: rightPack,
+                          leftRadius: skin.packRadius(1 - shown),
+                          rightRadius: skin.packRadius(shown),
                         ),
                       ),
-                      packs,
+                      ClipRRect(
+                        clipper: _WindowClipper(skin.window, s),
+                        child: Stack(
+                          children: [
+                            disc(
+                              skin.leftHub,
+                              skin.packRadius(1 - shown),
+                              svg('pack'),
+                            ),
+                            disc(
+                              skin.rightHub,
+                              skin.packRadius(shown),
+                              svg('pack'),
+                            ),
+                          ],
+                        ),
+                      ),
                       ...underHubs,
                       // Counter-clockwise: tape leaves the left reel along the
                       // bottom and winds onto the right one.
@@ -308,17 +317,28 @@ class _TapeBeltPainter extends CustomPainter {
       return pack.dx < drum.dx ? u * c - perp * sn : u * c + perp * sn;
     }
 
-    final nL = tangentNormal(skin.leftHub, leftRadius, skin.leftDrum);
-    final nR = tangentNormal(skin.rightHub, rightRadius, skin.rightDrum);
-    final start = skin.leftHub + nL * leftRadius;
-    final end = skin.rightHub + nR * rightRadius;
+    // The ribbon's outer edge meets the pack's rim, and a short lead around
+    // each reel hides its ends under the pack.
+    final lapL = leftRadius - skin.tapeWidth / 2;
+    final lapR = rightRadius - skin.tapeWidth / 2;
+    const lead = 0.35;
+    final nL = tangentNormal(skin.leftHub, lapL, skin.leftDrum);
+    final nR = tangentNormal(skin.rightHub, lapR, skin.rightDrum);
+    final start = skin.leftHub + nL * lapL;
+    final end = skin.rightHub + nR * lapR;
     final touch = skin.leftDrum + nL * drumR;
     // In 0..2π, so the wrap stays the short way when the tape passes 180°.
     final angleL = math.atan2(nL.dy, nL.dx) % (2 * math.pi);
     final angleR = math.atan2(nR.dy, nR.dx);
 
     final path = Path()
-      ..moveTo(start.dx, start.dy)
+      ..arcTo(
+        Rect.fromCircle(center: skin.leftHub, radius: lapL),
+        angleL - lead,
+        lead,
+        true,
+      )
+      ..lineTo(start.dx, start.dy)
       ..lineTo(touch.dx, touch.dy)
       ..arcTo(
         Rect.fromCircle(center: skin.leftDrum, radius: drumR),
@@ -333,7 +353,13 @@ class _TapeBeltPainter extends CustomPainter {
         angleR - math.pi / 2,
         false,
       )
-      ..lineTo(end.dx, end.dy);
+      ..lineTo(end.dx, end.dy)
+      ..arcTo(
+        Rect.fromCircle(center: skin.rightHub, radius: lapR),
+        angleR,
+        -lead,
+        false,
+      );
 
     Paint stroke(Color color, double width) => Paint()
       ..style = PaintingStyle.stroke
@@ -342,9 +368,13 @@ class _TapeBeltPainter extends CustomPainter {
       ..color = color;
 
     canvas
-      ..drawPath(path, stroke(const Color(0x99000000), skin.tapeWidth + 2))
+      ..drawPath(path, stroke(const Color(0x40000000), skin.tapeWidth + 0.8))
       ..drawPath(path, stroke(ink.tape, skin.tapeWidth))
-      ..drawPath(path.shift(const Offset(0, -1.4)), stroke(ink.sheen, 1));
+      // Centred: an offset highlight reads as a second stripe.
+      ..drawPath(
+        path,
+        stroke(ink.sheen.withValues(alpha: ink.sheen.a / 2), 0.8),
+      );
 
     const period = 26.0;
     const dash = 9.0;

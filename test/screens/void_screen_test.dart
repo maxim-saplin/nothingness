@@ -48,6 +48,10 @@ Future<void> _pump(
   await tester.pump();
 }
 
+/// Keeps the path strip on screen without opening a swipe-up browser first.
+void _fixedBrowser() => SettingsService().browserPresentationNotifier.value =
+    BrowserPresentation.fixed;
+
 /// Test seam for a LibraryController that publishes a preset
 /// `currentPath` + `tracks` without touching the real filesystem, and
 /// records calls to `loadFolder`.
@@ -139,6 +143,8 @@ void main() {
   });
 
   group('VoidScreen search crumb', () {
+    setUp(_fixedBrowser);
+
     // Helper: enter search mode by long-pressing the crumb.
     Future<void> openSearch(WidgetTester tester) async {
       // Long-press by tap-down + hold + release. We target the path readout
@@ -318,6 +324,7 @@ void main() {
   });
 
   group('crumb jump-to-now-playing glyph', () {
+    setUp(_fixedBrowser);
     const glyphKey = ValueKey('void-crumb-jump-to-playing');
 
     testWidgets('hidden when nothing is playing', (tester) async {
@@ -501,26 +508,24 @@ void main() {
       expect(provider.previousCalls, 0);
     });
 
-    testWidgets('hero drag replaces crumb path with seek preview strip',
+    testWidgets('a seek shows the time strip over a closed browser, briefly',
         (tester) async {
       final provider = _RecordingTransportProvider()..setSongInfo(song());
       await _pump(tester, const SpectrumScreenConfig(), provider: provider);
-
-      expect(find.text('~'), findsOneWidget);
+      const preview = ValueKey('void-crumb-seek-preview');
 
       final gesture = await tester.startGesture(const Offset(400, 80));
       await gesture.moveBy(const Offset(140, 0));
       await tester.pump();
 
-      expect(find.byKey(const ValueKey('void-crumb-seek-preview')), findsOneWidget);
-      expect(find.text('~'), findsNothing);
+      expect(find.byKey(preview), findsOneWidget);
       expect(find.textContaining(' / 1:00'), findsOneWidget);
 
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 1300));
 
-      expect(find.byKey(const ValueKey('void-crumb-seek-preview')), findsNothing);
-      expect(find.text('~'), findsOneWidget);
+      expect(find.byKey(preview), findsNothing);
+      expect(find.text('~'), findsNothing);
     });
   });
 
@@ -687,6 +692,7 @@ class _B031Controller extends _RecordingLibraryController {
 
 void _b031Tests() {
   group('jump-to-now-playing reliability', () {
+    setUp(_fixedBrowser);
     const glyphKey = ValueKey('void-crumb-jump-to-playing');
 
     testWidgets(
@@ -771,101 +777,6 @@ void _b031Tests() {
               'past ~200ms.');
     });
 
-    testWidgets(
-      'tap on glyph opens the swipe-up browser when it is dismissed',
-      (tester) async {
-        SettingsService().browserPresentationNotifier.value =
-            BrowserPresentation.swipeUp;
-        addTearDown(() {
-          SettingsService().browserPresentationNotifier.value =
-              SettingsService.defaultBrowserPresentation;
-        });
-
-        final controller = _B031Controller(
-          currentPath: '/lib/Music',
-          tracks: const <AudioTrack>[
-            AudioTrack(
-                path: '/lib/Music/Indie/wake_up.mp3', title: 'Wake Up'),
-          ],
-        );
-        final provider = FakeAudioPlayerProvider(
-          songInfo: SongInfo(
-            track: const AudioTrack(
-              path: '/lib/Music/Indie/wake_up.mp3',
-              title: 'Wake Up',
-            ),
-            isPlaying: true,
-            position: 0,
-            duration: 1000,
-          ),
-        );
-        await _pump(tester, const SpectrumScreenConfig(),
-            provider: provider, libraryController: controller);
-
-        // Browser is collapsed in swipe-up presentation by default — the
-        // hint band is rendered, the VoidBrowser is NOT mounted.
-        expect(find.text('↑ swipe to browse'), findsOneWidget,
-            reason: 'precondition — browser is in swipe-up dismissed '
-                'state at the start of the test.');
-
-        await tester.tap(find.byKey(glyphKey));
-        // Pump through the open animation (~250ms) and any subsequent
-        // loadFolder / scroll work.
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.pumpAndSettle();
-
-        // After the jump, the browser must be visible (open path triggered)
-        // — the hint band is replaced by the VoidBrowser.
-        expect(find.text('↑ swipe to browse'), findsNothing,
-            reason: 'tapping the glyph while the swipe-up browser is '
-                'dismissed must trigger the open path.');
-      },
-    );
-
-    testWidgets(
-      'tap on glyph does NOT toggle browser state when it is already visible',
-      (tester) async {
-        // Fixed presentation — browser is always visible, no open/close
-        // state to flip. The jump action must NOT change presentation state.
-        SettingsService().browserPresentationNotifier.value =
-            BrowserPresentation.fixed;
-
-        final controller = _B031Controller(
-          currentPath: '/lib/Music',
-          tracks: const <AudioTrack>[
-            AudioTrack(
-                path: '/lib/Music/Indie/wake_up.mp3', title: 'Wake Up'),
-          ],
-        );
-        final provider = FakeAudioPlayerProvider(
-          songInfo: SongInfo(
-            track: const AudioTrack(
-              path: '/lib/Music/Indie/wake_up.mp3',
-              title: 'Wake Up',
-            ),
-            isPlaying: true,
-            position: 0,
-            duration: 1000,
-          ),
-        );
-        await _pump(tester, const SpectrumScreenConfig(),
-            provider: provider, libraryController: controller);
-
-        // The swipe-up hint band MUST not be present in fixed presentation.
-        expect(find.text('↑ swipe to browse'), findsNothing,
-            reason: 'precondition — fixed presentation never paints '
-                'the swipe-up hint.');
-
-        await tester.tap(find.byKey(glyphKey));
-        await tester.pumpAndSettle();
-
-        // After the jump the browser must STILL be visible (no spurious
-        // collapse) and the swipe-up hint band must STILL be absent.
-        expect(find.text('↑ swipe to browse'), findsNothing,
-            reason: 'tap on glyph in fixed presentation must not '
-                'toggle browser state.');
-      },
-    );
   });
 }
 
@@ -1120,6 +1031,7 @@ void _b033Tests() {
   });
 
   group('jump-to-now-playing glyph visibility bump', () {
+    setUp(_fixedBrowser);
     const glyphKey = ValueKey('void-crumb-jump-to-playing');
 
     testWidgets('glyph renders at typography.rowSize in palette.fgPrimary',
@@ -1167,69 +1079,66 @@ void _b033Tests() {
 }
 
 // ---------------------------------------------------------------------------
-// Entering search auto-expands a collapsed swipe-up browser.
+// The path strip is part of the swipe-up browser.
 // ---------------------------------------------------------------------------
 
 void _b043Tests() {
-  group('search auto-expands a collapsed swipe-up browser', () {
-    setUp(() {
-      SettingsService().browserPresentationNotifier.value =
-          BrowserPresentation.swipeUp;
-    });
-    tearDown(() {
-      SettingsService().browserPresentationNotifier.value =
-          SettingsService.defaultBrowserPresentation;
-    });
-
-    testWidgets(
-        'entering search expands the collapsed browser; exiting re-collapses',
-        (tester) async {
-      await _pump(tester, const SpectrumScreenConfig());
-
-      // Collapsed swipe-up: hint band visible, browser parked offscreen.
-      expect(find.text('↑ swipe to browse'), findsOneWidget,
-          reason: 'precondition — browser collapsed before search.');
-
-      // Enter search by long-pressing the crumb path readout.
-      await tester.longPress(find.text('~'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(TextField), findsOneWidget,
-          reason: 'search input must be up.');
-      expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'entering search must auto-expand the collapsed '
-              'swipe-up browser so results are visible.');
-
-      // Close search via the × glyph.
-      await tester.tap(find.byKey(const ValueKey('void-search-close')));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(TextField), findsNothing);
-      expect(find.text('↑ swipe to browse'), findsOneWidget,
-          reason: 'exiting search must re-collapse the browser that '
-              'search opened.');
-    });
-
-    testWidgets(
-        'does NOT re-collapse a browser the user opened before searching',
-        (tester) async {
-      await _pump(tester, const SpectrumScreenConfig());
-
-      // User opens the browser themselves first.
+  group('path strip belongs to the swipe-up browser', () {
+    Future<void> open(WidgetTester tester) async {
       await tester.tap(find.text('↑ swipe to browse'));
       await tester.pumpAndSettle();
-      expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'precondition — user-opened browser is expanded.');
+    }
 
-      // Enter then exit search.
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('closed: no path, transport just above the hairline',
+        (tester) async {
+      await _pump(tester, const SpectrumScreenConfig());
+      expect(find.text('~'), findsNothing);
+      expect(tester.getBottomLeft(find.byType(TransportRow)).dy, 1600 - 16);
+
+      await open(tester);
+      expect(find.text('~'), findsOneWidget);
+      expect(tester.getBottomLeft(find.byType(TransportRow)).dy, 1600 - 56);
+
+      await back(tester);
+      expect(find.text('~'), findsNothing);
+    });
+
+    testWidgets('closed: the foot of the play button plays, not seeks',
+        (tester) async {
+      final provider = _RecordingTransportProvider()
+        ..setSongInfo(SongInfo(
+          track: const AudioTrack(path: '/x.wav', title: 'x'),
+          isPlaying: true,
+          position: 0,
+          duration: 60000,
+        ));
+      await _pump(tester, const SpectrumScreenConfig(), provider: provider);
+
+      final play = tester.getRect(find.byKey(TransportRow.playKey));
+      await tester.tapAt(play.bottomCenter - const Offset(0, 2));
+      await tester.pumpAndSettle();
+
+      expect(provider.playPauseCalls, 1);
+      expect(provider.seeks, isEmpty);
+    });
+
+    testWidgets('closing the browser ends search', (tester) async {
+      await _pump(tester, const SpectrumScreenConfig());
+      await open(tester);
       await tester.longPress(find.text('~'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('void-search-close')));
-      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
 
-      expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'search must NOT collapse a browser the user opened '
-              'themselves — only the one search auto-expanded.');
+      await back(tester);
+      expect(find.byType(TextField), findsNothing);
+
+      await open(tester);
+      expect(find.text('~'), findsOneWidget);
     });
   });
 }
