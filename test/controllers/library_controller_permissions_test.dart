@@ -1,37 +1,26 @@
-// Coverage for OWN-mode permission gate must depend ONLY on the audio
-// permission. Mic and storage must not appear in the request list, and a denied
-// mic must NOT block library access.
+// The OWN-mode permission gate asks for library access only: a denied mic must
+// NOT block it, and Android 10-12 must be able to grant it through storage.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothingness/controllers/library_controller.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 void main() {
   group('LibraryController OWN-mode permission gate', () {
-    test(
-      'ownModePermissionList does NOT include microphone or storage',
-      () {
-        final permissions = LibraryController.ownModePermissionList;
+    test('requests audio and storage, never the microphone', () {
+      expect(LibraryController.ownModePermissionList, [
+        Permission.audio,
+        Permission.storage,
+      ]);
+    });
 
-        expect(
-          permissions.contains(Permission.microphone),
-          isFalse,
-          reason: 'Mic is a BACKGROUND-mode dependency, not OWN-mode.',
-        );
-        expect(
-          permissions.contains(Permission.storage),
-          isFalse,
-          reason:
-              'Permission.audio covers READ_MEDIA_AUDIO (33+) and is mapped '
-              'to READ_EXTERNAL_STORAGE on 29-32 internally by '
-              'permission_handler — minSdk is now 29.',
-        );
-        expect(
-          permissions.contains(Permission.audio),
-          isTrue,
-          reason: 'Audio is the only permission required for OWN-mode library.',
-        );
-      },
-    );
+    // permission_handler reports audio as denied below Android 13.
+    test('hasPermission is true when only storage is granted', () {
+      final hasPermission = LibraryController.computeOwnModeHasPermission({
+        Permission.audio: PermissionStatus.denied,
+        Permission.storage: PermissionStatus.granted,
+      });
+      expect(hasPermission, isTrue);
+    });
 
     test('hasPermission is true when audio is granted regardless of mic', () {
       final hasPermission = LibraryController.computeOwnModeHasPermission({

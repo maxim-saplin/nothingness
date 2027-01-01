@@ -85,19 +85,19 @@ class LibraryController extends ChangeNotifier {
 
   bool get isAndroid => _isAndroidOverride ?? Platform.isAndroid;
 
-  /// OWN-mode library gate permissions: audio only — mic is a
-  /// separately-requested BACKGROUND-mode dependency, kept out so denying it
-  /// doesn't block the library.
-  @visibleForTesting
-  static const List<Permission> ownModePermissionList = [Permission.audio];
+  /// OWN-mode library gate: audio access only. Mic is a BACKGROUND-mode
+  /// dependency, kept out so denying it doesn't block the library.
+  /// `permission_handler` implements [Permission.audio] on Android 13+ only;
+  /// [Permission.storage] covers Android 10-12.
+  static const List<Permission> ownModePermissionList = [
+    Permission.audio,
+    Permission.storage,
+  ];
 
-  /// OWN-mode `hasPermission` from a `permission_handler` status map:
-  /// gated on audio only.
-  @visibleForTesting
+  /// Either grant opens the library; each Android version offers one of them.
   static bool computeOwnModeHasPermission(
     Map<Permission, PermissionStatus> statuses,
-  ) =>
-      statuses[Permission.audio]?.isGranted ?? false;
+  ) => ownModePermissionList.any((p) => statuses[p]?.isGranted ?? false);
 
   /// All MediaStore songs cached this session (Android only; empty elsewhere or
   /// before [_ensureAndroidSongsLoaded]). Used by Void search to cover
@@ -179,7 +179,6 @@ class LibraryController extends ChangeNotifier {
     error = null;
     _safeNotifyListeners();
     try {
-      // OWN-mode gate requests audio only (see ownModePermissionList).
       hasPermission =
           computeOwnModeHasPermission(await ownModePermissionList.request());
       if (hasPermission) {

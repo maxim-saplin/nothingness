@@ -17,7 +17,6 @@ import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/models/transport_position.dart';
 import 'package:nothingness/services/playback_controller.dart';
 import 'package:nothingness/services/settings_service.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../dev/agent_service.dart';
@@ -73,26 +72,6 @@ void main() {
       expect(DebugHooks.onAppReady, isNotNull);
       // Firing it (as the app does) must not throw with no provider attached.
       DebugHooks.onAppReady!.call(Object());
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // requestLibraryPermission must mirror the production OWN-mode
-  // gate (audio only). Mic + storage in the side-channel produced
-  // misleading 3-permission dialogs in QA.
-  // ---------------------------------------------------------------------------
-  group('requestLibraryPermissionList', () {
-    test('contains only Permission.audio (no mic, no storage)', () {
-      expect(AgentService.requestLibraryPermissionList,
-          equals(const <Permission>[Permission.audio]));
-      expect(
-        AgentService.requestLibraryPermissionList,
-        isNot(contains(Permission.microphone)),
-      );
-      expect(
-        AgentService.requestLibraryPermissionList,
-        isNot(contains(Permission.storage)),
-      );
     });
   });
 

@@ -1014,25 +1014,19 @@ class AgentService {
     return _ok({'cleared': key});
   }
 
-  /// Permissions requested by the QA-only library-permission probe.
-  @visibleForTesting
-  static const List<Permission> requestLibraryPermissionList = <Permission>[
-    Permission.audio,
-  ];
-
   static _R _requestLibraryPermission(
     String method,
     Map<String, String> params,
   ) async {
     try {
-      final results = await requestLibraryPermissionList.request();
-      final granted = results[Permission.audio]?.isGranted ?? false;
+      final results = await LibraryController.ownModePermissionList.request();
+      final granted = LibraryController.computeOwnModeHasPermission(results);
       // Also drive the controller so its state updates.
       await (DebugHooks.libraryController as LibraryController?)
           ?.requestPermission();
       return _ok({
         'granted': granted,
-        'audio': results[Permission.audio]?.name,
+        for (final e in results.entries) '${e.key}': e.value.name,
       });
     } catch (e) {
       return _error('requestLibraryPermission failed: $e');
