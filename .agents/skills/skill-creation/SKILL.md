@@ -51,10 +51,6 @@ Skills are loaded in stages to conserve context:
 
 Keep `SKILL.md` under **500 lines**. Move detailed reference material to separate files using relative paths (one level deep).
 
-## Registration
-
-Skills must be registered in `AGENTS.md` under the Rules Index table so agents know when to consult them.
-
 ## Best Practices
 
 1. **Focus**: One topic per skill (e.g., "Testing", "Styling").
