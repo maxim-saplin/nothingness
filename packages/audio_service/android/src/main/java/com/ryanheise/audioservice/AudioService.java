@@ -713,6 +713,7 @@ public class AudioService extends MediaBrowserServiceCompat {
     }
 
     private void exitPlayingState() {
+        releaseWakeLock();
         if (config.androidStopForegroundOnPause) {
             exitForegroundState();
         }
