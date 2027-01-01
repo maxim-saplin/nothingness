@@ -2,7 +2,7 @@
 
 ## Architecture
 
-This project uses GitHub Actions for CI/CD with a reusable workflow architecture. All build logic is centralized in `.github/workflows/build-android.yml`, which is called by both CI and Release workflows.
+This project uses GitHub Actions. All build logic is centralized in `.github/workflows/build-android.yml`, which the Release workflow calls.
 
 ### Reusable Workflow (`.github/workflows/build-android.yml`)
 
@@ -10,10 +10,9 @@ The reusable workflow contains all common build steps and optimizations:
 
 - **Setup**:
   - Java 17 (Zulu distribution)
-  - Android SDK Platform 33, NDK 27.0.12077973, CMake 3.22.1 (pre-installed)
+  - Android SDK platform 37.1; Gradle installs the matching NDK and CMake
   - Flutter (stable channel)
-  - Android SDK caching (`~/.android`, `/usr/local/lib/android/sdk`)
-  - Gradle caching (`~/.gradle/caches`, `~/.gradle/wrapper`)
+  - Gradle caching via `setup-java`
 - **Build Process**:
   - Decodes Android keystore from GitHub Secrets
   - Runs `flutter pub get`
@@ -28,24 +27,21 @@ The reusable workflow contains all common build steps and optimizations:
 - `upload-artifact`: Upload APK as artifact (boolean)
 - `create-release`: Create GitHub release (boolean)
 - `release-tag`: Tag name for release (string, e.g., `v1.0.0`)
-- `release-version`: Version string for release (string)
 
 **Outputs**:
-- `apk-path`: Path to the built APK
 - `version`: Extracted version from `pubspec.yaml`
 
 ## Pipelines
 
 ### 1. CI (`.github/workflows/ci.yml`)
-- **Trigger**: Runs on every push and pull request to `main`, or manual dispatch.
-- **Job**: Calls `build-android.yml` with `upload-artifact: true`.
-- **Result**: Uploads the APK artifact (`nothingness-android-<version>.apk`, ~20MB, arm64-only) with 1-day retention.
+- **Trigger**: Every push and pull request to `main`, or manual dispatch.
+- **Job**: `flutter test` and `flutter analyze`. No APK is built.
 
 ### 2. Release (`.github/workflows/release.yml`)
 - **Trigger**: Manual dispatch (`workflow_dispatch`).
 - **Jobs**:
   1. `check-release`: Extracts version from `pubspec.yaml`, checks if release tag already exists.
-  2. `release`: Calls `build-android.yml` with `create-release: true` and the extracted tag/version.
+  2. `release`: Calls `build-android.yml` with `create-release: true` and the extracted tag.
 - **Result**: Creates a GitHub Release with the tag `v<version>` and uploads the APK asset.
 - **Contract**: The in-app updater ([Android Self-Update](architecture/android-self-update.md)) depends on the tag `v<semver>+<build>`, the asset name `nothingness-android-*.apk`, and `versionCode == build`. Renaming any of these, or adding `--split-per-abi`, silently breaks update detection.
 
@@ -54,8 +50,8 @@ The reusable workflow contains all common build steps and optimizations:
 - **Nightly behavior**: Scheduled runs execute only when the repository has commits within the last 24 hours; otherwise the workflow skips the heavy emulator job.
 - **Job**:
   - boots Android emulator (API 33)
-  - builds + installs debug APK
-  - runs `tool/power/emulator_power_regression.sh --ci --window-sec 120 --sample-sec 5`
+  - builds + installs an x86_64 debug APK
+  - runs `tool/power/emulator_power_regression.sh --ci --window-sec 120 --sample-sec 5 --seed-audio <file>`
   - uploads `.tmp/power/` artifacts
 - **Result**: Provides a threshold-based signal for idle background CPU/churn regressions before they become user-visible battery issues.
 
@@ -64,7 +60,7 @@ The reusable workflow contains all common build steps and optimizations:
 The regression script captures two windows and compares them:
 
 - **S0 control window**: app is force-stopped and device is idle on home screen.
-- **S1 idle-background window**: app is launched, then sent to home screen, then measured while idle in background.
+- **S1 idle-background window**: app restores a seeded track, plays and pauses it, is sent to the home screen, then measured while idle.
 
 The evaluator (`tool/power/evaluate_power_capture.py`) writes a `summary.json` artifact and, in CI strict mode (`--ci`), fails the job when violations are detected.
 
@@ -76,8 +72,8 @@ The run fails if any of these are true:
 - `s1_p95 > 2.5`
 - `s1_max_consecutive_gt4 >= 3`
 - `log_churn_count > 10`
-
-`active_wakelock` is currently warning-level only (reported, but not fail by itself).
+- an app-attributed `AudioMix` or `audio_service` wakelock in batterystats
+- an active partial wakelock for the app or audio service
 
 #### How to read and treat results
 

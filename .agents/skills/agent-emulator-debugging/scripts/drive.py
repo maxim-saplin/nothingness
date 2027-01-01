@@ -1731,12 +1731,10 @@ def build_parser() -> argparse.ArgumentParser:
         "resumes in a finally; NEVER run concurrently with another driver.")
     sp.add_argument(
         "--uri",
-        default="package:nothingness/services/playback_controller.dart",
+        default="package:nothingness/services/playback/playback_bloc.dart",
         help="script URI to break in")
     sp.add_argument(
-        "--line", type=int, default=692,
-        help="line to break on (default 692: the `await _loadTrack(track)` "
-        "call inside _playWithAutoAdvance)")
+        "--line", type=int, required=True, help="line to break on")
     sp.add_argument("--watch", default="",
                     help="comma-separated expressions to evaluate in frame 0")
     sp.add_argument("--trigger", choices=["next", "prev", "none"],

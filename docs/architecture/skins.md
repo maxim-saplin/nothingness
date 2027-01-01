@@ -1,13 +1,15 @@
 # Skins & Screen System
 
-Nothingness supports four skins. All skins share a single shell (`VoidScreen`) and are implemented as **hero widgets** (`HookWidget`s) under `lib/widgets/heroes/`. `ScreenConfig` (a `sealed class` in `lib/models/screen_config.dart`) selects which hero is active; the surrounding chrome, browser, transport row, and settings sheet are owned by `VoidScreen` regardless of the active skin.
+Nothingness supports five skins. All skins share a single shell (`VoidScreen`) and are implemented as **hero widgets** (`HookWidget`s) under `lib/widgets/heroes/`. `ScreenConfig` (a `sealed class` in `lib/models/screen_config.dart`) selects which hero is active; the surrounding chrome, browser, transport row, and settings sheet are owned by `VoidScreen` regardless of the active skin.
 
 ## Heroes
 
--   **Spectrum** (`lib/widgets/heroes/spectrum_hero.dart`) — the default, modern visualization with dynamic bars driven by the SoLoud FFT.
+-   **Spectrum** (`lib/widgets/heroes/spectrum_hero.dart`) — dynamic bars driven by the SoLoud FFT.
 -   **Polo** (`lib/widgets/heroes/polo_hero.dart`) — a skeuomorphic design mimicking a car head unit, using a static background image and a retro LCD font. See "The Polo Skin" below for coordinate handling.
 -   **Dot** (`lib/widgets/heroes/dot_hero.dart`) — a minimalist, single-dot visualization that pulses with playback.
 -   **Void** (`lib/widgets/heroes/void_hero.dart`) — a text-driven minimalist hero that pairs with the integrated `VoidBrowser` and the settings sheet. The Void hero is the visual identity of the shell itself; the name "Void" applies to both the hero and the chrome that hosts the other heroes.
+
+-   **Cassette** (`lib/widgets/heroes/cassette/`) — the default. A compact cassette whose tape packs follow playback, with several variants, two of which carry the track name on a sticker. To add one, use the [`cassette-skin` skill](../../.agents/skills/cassette-skin/SKILL.md).
 
 ## The Polo Skin
 
@@ -39,11 +41,11 @@ Example:
 this.lcdRect = const Rect.fromLTWH(0.31, 0.38, 0.37, 0.14),
 ```
 
-### Debug Mode (macOS Only)
+### Debug Mode
 
 To facilitate finding the correct coordinates for new skins:
 
-1.  Run the app on **macOS**.
+1.  Run a debug build (or the macOS app).
 2.  Open **Settings** -> Select **Polo**.
 3.  Toggle **Debug Layout** to **On**.
 4.  A red box will appear showing the current `lcdRect` and its coordinates.

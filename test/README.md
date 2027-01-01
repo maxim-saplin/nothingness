@@ -6,10 +6,15 @@ This directory contains the test harness for the Nothingness project. We use a s
 
 We mirror the `lib/` directory structure to make tests easy to locate:
 
-*   **`models/`**: Unit tests for data models (e.g., `SongInfo`). Focuses on JSON serialization/deserialization and data logic.
+*   **`models/`**: Unit tests for data models (e.g., `ScreenConfig`). Focuses on JSON serialization/deserialization and data logic.
 *   **`services/`**: Unit tests for services (e.g., `SettingsService`). We use mocking for external dependencies like `SharedPreferences` or Platform Channels.
 *   **`widgets/`**: Widget tests for individual, reusable UI components.
-*   **`screens/`**: Widget tests for full screens/pages. Focuses on verify page layout, navigation, and high-level user interactions.
+*   **`screens/`**: Widget tests for full screens/pages: layout, navigation and high-level user interactions.
+*   **`controllers/`**: Tests for `LibraryController`.
+*   **`testing/`**: Tests for the debug harness (`dev/`) and its fake transport.
+*   **`support/`**: Shared test helpers.
+
+`adversarial_test.dart` and `main_bootstrap_test.dart` sit at the top level.
 
 ## Running Tests
 

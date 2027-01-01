@@ -52,7 +52,7 @@ Extensions are **only active in debug mode** (`kDebugMode` guard) and are comple
 
 For most workflows, drive the app via `drive.py` rather than raw `curl`. It auto-discovers the VM service WebSocket (scanning logcat + `/tmp/flutter_run.log`), caches it in a tmp-sidecar file (`/tmp/drive_vm_ws*.txt` by default, overrideable via `DRIVE_WS_CACHE`), resolves the main isolate, wraps every `ext.nothingness.*` extension as a typed subcommand, and offers screenshot, hot-reload, hot-restart, and clear-data conveniences.
 
-**The operational entry point — `drive.py preflight`/`contract`, the full command surface, the "which lens when" guide, hazards, and per-target launch recipes — lives in `.claude/skills/agent-emulator-debugging/SKILL.md`.** Run `drive.py preflight` first; it detects the host (WSL?), flutter devices, adb, and any live `flutter run`, and recommends the next command. This doc holds the **per-extension reference** (params/returns) and the architecture; the skill holds the command-line workflow. Don't restate the command list here.
+**The operational entry point — `drive.py preflight`/`contract`, the full command surface, the "which lens when" guide, hazards, and per-target launch recipes — lives in `.agents/skills/agent-emulator-debugging/SKILL.md`.** Run `drive.py preflight` first; it detects the host (WSL?), flutter devices, adb, and any live `flutter run`, and recommends the next command. This doc holds the **per-extension reference** (params/returns) and the architecture; the skill holds the command-line workflow. Don't restate the command list here.
 
 The script is managed by `uv`: it carries a PEP 723 inline metadata block and a `#!/usr/bin/env -S uv run --script` shebang, so `./drive.py …` works directly with no setup. For a stable project venv (useful for IDE completion), run `uv sync` once after checkout.
 
@@ -63,14 +63,13 @@ For extensions drive.py doesn't yet wrap, `drive.py call ext.nothingness.<name> 
 ```bash
 drive.py screen cassette            # activate cassette hero
 drive.py cassettevariant N          # select variant 1..7 (also accepts v1..v7)
-drive.py call ext.nothingness.setSetting name=cassetteHaptics value=true
 ```
 
-See `docs/cassette-variant-contract.md` for the full variant API.
+See the [`cassette-skin` skill](../.agents/skills/cassette-skin/SKILL.md) for adding variants.
 
 ## Quick Start
 
-**Launch + per-target setup (Linux desktop, Android x86_64, WSL adb bridge) and the device-prep `pm grant` / sandbox-push snippets live in the skill** (`.claude/skills/agent-emulator-debugging/SKILL.md` → Step 0 and Appendix). Run `drive.py preflight` and follow its recommendation. The essentials: always launch `-t dev/main_debug.dart` (it wires the harness; plain `flutter run` exposes no extensions, and `dev/main_test.dart` is for `integration_test/` only); extensions are debug-mode only.
+**Launch + per-target setup (Linux desktop, Android x86_64, WSL adb bridge) and the device-prep `pm grant` / sandbox-push snippets live in the skill** (`.agents/skills/agent-emulator-debugging/SKILL.md` → Step 0 and Appendix). Run `drive.py preflight` and follow its recommendation. The essentials: always launch `-t dev/main_debug.dart` (it wires the harness; plain `flutter run` exposes no extensions, and `dev/main_test.dart` is for `integration_test/` only); extensions are debug-mode only.
 
 The sections below are the **raw VM-service protocol** — useful when you need to talk to the VM directly rather than through `drive.py`.
 
@@ -129,8 +128,10 @@ curl -s "${BASE}/ext.nothingness.setQueue?isolateId=${ISOLATE}&paths=/sdcard/a.m
 | `getWidgetTree` | `depth` (optional, line limit) | `{tree: "..."}` | Full element tree as text. Primary UI inspection tool. |
 | `getSemantics` | — | `{semantics: "..."}` | Semantics tree (requires accessibility enabled). |
 | `tapByKey` | `key` (ValueKey string) | `{tapped: "key"}` | Find widget by `ValueKey<String>` and invoke its tap callback. |
+| `dragByKey` | `key`, `dx`, `dy` | `{...}` | Drag the widget with that `ValueKey<String>`. |
+| `screenshot` | `pixelRatio` (optional) | PNG data | Capture the app surface. |
 | `getSettings` | — | Full settings JSON | Read current app settings, including screen and spectrum configuration. |
-| `setSetting` | `name`, `value` | `{set, value}` | Change a setting. Supported names include `fullScreen`, `debugLayout`, `useFilenameForMetadata`, `screen`, `themeVariant`, `operatingMode`, `uiScale`, `immersive`, `transport`, `browserPresentation`. |
+| `setSetting` | `name`, `value` | `{set, value}` | Change a setting. Supported names include `fullScreen`, `debugLayout`, `useFilenameForMetadata`, `screen`, `themeVariant`, `operatingMode`, `uiScale`, `immersive`, `transport`, `browserPresentation`, `browserExpanded`, `cassetteVariant`, `phoneFrame`. |
 
 ### Playback Shortcuts
 
@@ -141,6 +142,7 @@ curl -s "${BASE}/ext.nothingness.setQueue?isolateId=${ISOLATE}&paths=/sdcard/a.m
 | `pause` | — | `{isPlaying: false}` | Pause playback (no-op if already paused). |
 | `next` | — | `{ok: true}` | Skip to next track. |
 | `prev` | — | `{ok: true}` | Skip to previous track. |
+| `seek` | see `_seek` in `dev/agent_service.dart` | position | Seek within the current track. |
 | `setQueue` | `paths` (comma-separated), `startIndex` (optional) | `{queued: N}` | Load tracks into queue and start at given index. |
 
 ### Audio Diagnostics
@@ -186,7 +188,7 @@ Five `drive.py` subcommands look *inside* a running build — at painted text, f
 - **`frames [--clear]`** → `getFrameTimings`. Reach for it for visible-rebuild jank: `frames --clear`, drive the actions, then `frames` and read `janky16`/`janky33`/`worst*Us`. **Caveat:** on the headless Linux desktop build `addTimingsCallback` fires only when on-screen compositor frames are produced, so background-only activity (a skip storm with no visible change) leaves `count=0`. It populates during real UI churn (navigation, hero rebuilds) and is the primary jank lens **on device (Android)**. On Linux, prefer `timeline`+`breakpoint` to prove UI-isolate blocking.
 - **`timeline [--clear]`** → raw VM timeline RPCs. `--clear` does `setVMTimelineFlags {recordedStreams:[Dart,Embedder,GC]}` + `clearVMTimeline`; bare returns a per-name `summary` of completed (`dur`) spans plus `marked_spans` (the `agent.skip` spans with `args.dir`). Reach for it to see what ran on the UI isolate during a window. `getVMTimestamp` is unavailable on this VM, so the time origin is derived from `getVMTimeline`.
 - **`profile [--seconds N]`** → raw `getCpuSamples` over a window (default 2s); returns `sampleCount` + top self-time `functions`. Does **not** pause the isolate. Reach for it to find a CPU hot spot. (CPU payloads can exceed 8 MiB, so the raw caller uses a 64 MiB frame ceiling.)
-- **`breakpoint --line N [--uri <pkg-uri>] [--watch e1,e2] [--trigger next|prev|none] [--timeout S]`** → a **true** breakpoint + variable watch. Default uri `package:nothingness/services/playback_controller.dart`, default line 692 (the `await _loadTrack` UI-isolate await). It sets the breakpoint, fires the trigger fire-and-forget on a separate connection, waits for `PauseBreakpoint`, runs `getStack` + `evaluateInFrame` per `--watch` expr, then **always** `removeBreakpoint`+`resume` in a `finally`. Reach for it for "stop here and inspect variables", not tight loops.
+- **`breakpoint --line N [--uri <pkg-uri>] [--watch e1,e2] [--trigger next|prev|none] [--timeout S]`** → a **true** breakpoint + variable watch. Default uri `package:nothingness/services/playback/playback_bloc.dart`; `--line` is required. It sets the breakpoint, fires the trigger fire-and-forget on a separate connection, waits for `PauseBreakpoint`, runs `getStack` + `evaluateInFrame` per `--watch` expr, then **always** `removeBreakpoint`+`resume` in a `finally`. Reach for it for "stop here and inspect variables", not tight loops.
 
   **Caveats:**
   - **`breakpoint` pauses the UI isolate, which freezes ALL `ext.nothingness.*` extensions.** It must run **ALONE** — never concurrently with any other `drive.py` call or another driver. It always resumes in a `finally`; if a session is ever orphaned, recover with `rm -f "${DRIVE_WS_CACHE:-/tmp/drive_vm_ws.txt}" && drive.py restart`.
@@ -310,7 +312,7 @@ curl -s "${BASE}/ext.nothingness.setQueue?isolateId=${ISOLATE}&paths=/data/user/
 To add a new extension:
 
 1. Add a handler method in `dev/agent_service.dart`
-2. Register it in `AgentService.register()` with `developer.registerExtension('ext.nothingness.<name>', _handler)`
+2. Add it to the `_extensions` map there
 3. Document it in the reference table above (no count to maintain — `drive.py contract` reads the live list)
 
 Generic primitives (`getWidgetTree`, `tapByKey`) work for any UI without new extensions. Domain shortcuts are optional convenience for frequently-used agent workflows.

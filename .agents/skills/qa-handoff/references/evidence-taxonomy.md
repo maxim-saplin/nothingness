@@ -8,7 +8,7 @@ Where applicable, evidence must cover more than the happy path. Include a compac
 - Negative path: invalid, missing, denied, or conflicting input or state.
 - Corner path: boundary, small-data, or rerun edge case.
 
-For UI or stateful logic such as `session_state`, query params, filters, pagination, or role gates, provide:
+For UI or stateful logic such as screen config, preferences, queue state, or permission gates, provide:
 - One assertion that user action changes state or output as intended.
 - One negative or corner assertion that guards against stale or invalid state.
 

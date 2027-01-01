@@ -29,7 +29,7 @@ ACTIVITY=$PKG/.MainActivity
 For fast regression signal, use the automated runner:
 
 ```bash
-tool/power/emulator_power_regression.sh --window-sec 120 --sample-sec 5
+tool/power/emulator_power_regression.sh --window-sec 120 --sample-sec 5 --seed-audio <file>
 ```
 
 The automated scenario now seeds a paused restored track in app-private storage,
@@ -55,7 +55,7 @@ The parser (`tool/power/evaluate_power_capture.py`) marks regressions using quic
 Use `--ci` to enforce strict exit behavior:
 
 ```bash
-tool/power/emulator_power_regression.sh --ci --window-sec 120 --sample-sec 5
+tool/power/emulator_power_regression.sh --ci --window-sec 120 --sample-sec 5 --seed-audio <file>
 ```
 
 ### 0) Prepare a clean baseline window
@@ -250,7 +250,7 @@ adb -s "$DEVICE" logcat -v time | grep -i "MediaStore"
 
 Then correlate with:
 
-- `lib/services/android_media_store_freshness.dart`
+- `lib/services/media_store_freshness.dart`
 - `lib/services/platform_channels.dart`
 
 ## Culprit map (symptom → likely code hot spot)
@@ -271,17 +271,13 @@ Use this to prioritize where to look **after** you have evidence.
 - Work correlates with other apps’ notifications / media changes
   - `android/app/src/main/kotlin/com/saplin/nothingness/MediaSessionService.kt` (`NotificationListenerService`)
 
-- Mic-spectrum path causes drain
-  - `android/app/src/main/kotlin/com/saplin/nothingness/AudioCaptureService.kt` (AudioRecord + FFT loop)
-  - `lib/screens/media_controller_page.dart` (mic mode starts a 700ms song-info timer)
-
 ## Optional: debug-mode state probing (emulator)
 
 In debug builds, the app registers VM service extensions (see `docs/agent-driven-debugging.md`).
 
 This is not a power baseline, but it helps confirm runtime state like:
 
-- audio source (player vs microphone)
+- operating mode (`own` or `background`)
 - whether spectrum capture is enabled
 
 Use it when you need to answer “what does the app think it’s doing right now?” while reproducing an idle-CPU symptom.

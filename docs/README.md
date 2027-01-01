@@ -11,15 +11,12 @@ Welcome to the documentation for the Nothingness project.
 - **Architecture**
   - [System Overview](architecture/overview.md) - High-level system design and components.
   - [Audio Playback & Spectrum](architecture/audio-playback-spectrum.md) - In-depth audio pipeline and visualization flows.
-  - [Idempotent Playback Refactor Plan](architecture/idempotent-playback-refactor-plan.md) - Execution plan for moving playback correctness, cancellation, and heavy work into the backend.
-  - [Library Browsing](architecture/library-browsing.md) - MediaStore-driven folder navigation architecture, including the Android folder repair flow.
+  - [Library Browsing](architecture/library-browsing.md) - MediaStore-driven folder navigation architecture.
   - [UI Scaling](architecture/ui-scaling.md) - Implementation details of the global UI scaling solution.
   - [Skins](architecture/skins.md) - Visual skins and layouts.
   - [Android Self-Update](architecture/android-self-update.md) - In-app update check against GitHub Releases and PackageInstaller install flow.
 
-- **Standards & Rules**
-  - [Testing Standards](../.cursor/rules/testing-standards.mdc) - Requirements and guidelines for testing.
-  - [Documentation Rules](../.cursor/rules/documentation.mdc) - When and how to write documentation.
+- **Project skills** in [`.agents/skills/`](../.agents/skills/) - testing, documentation, emulator driving, QA handoff and cassette skins.
 
 - **Testing & Diagnostics**
   - [Regression & Exploratory Testing Playbook](regression-testing-playbook.md) - Regression table (one row per closed bug + core flows), session-based exploratory charters, and adversarial-vector routing; driven via `drive.py` on Linux + Android. Replay scripts in [`tool/regression/`](../tool/regression/).
@@ -27,7 +24,8 @@ Welcome to the documentation for the Nothingness project.
   - [Agent-driven debugging via VM service extensions](agent-driven-debugging.md) - Drive the live app from a script/agent (state queries, playback, audio-interruption simulation, diagnostics export).
   - [Emulator power diagnostics (evidence → culprit)](emulator-power-diagnostics.md) - ADB-first runbook to find background CPU/services/wakelocks on the Android emulator.
   - [Zeekr DHU Status-Bar Contrast](zeekr/zeekr-dhu-status-bar-contrast.md) - Automotive status-bar scrim for OEM displays that ignore `SystemUiOverlayStyle`.
-  - [Oppo Find N5: Playback session stuck](oppo-find-n5-playback-session-stuck.md) - Release-build case where media session stays in `state=NONE` and in-app Play becomes unresponsive until restart.
+  - [Zeekr OS 6.7 media buttons](zeekr/zeekr-os-6.7-media-buttons-investigation.md) - Why steering-wheel buttons can miss the app.
+  - [CI/CD](cicd.md) - Test, release and emulator power workflows.
 
 ### Building for Release
 

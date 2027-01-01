@@ -26,16 +26,6 @@ Timed capture rounds were executed with synchronized windows:
     - `adb shell dumpsys audio`
     - `adb shell cmd media_session list-sessions`
 
-Primary capture files (Cursor terminal logs):
-
-- `/Users/admin/.cursor/projects/Users-admin-src-nothingness/terminals/664842.txt`
-- `/Users/admin/.cursor/projects/Users-admin-src-nothingness/terminals/350248.txt`
-- `/Users/admin/.cursor/projects/Users-admin-src-nothingness/terminals/456101.txt`
-- `/Users/admin/.cursor/projects/Users-admin-src-nothingness/terminals/56373.txt`
-- `/Users/admin/.cursor/projects/Users-admin-src-nothingness/terminals/157461.txt`
-- `/Users/admin/.cursor/projects/Users-admin-src-nothingness/terminals/99690.txt`
-- `/Users/admin/.cursor/projects/Users-admin-src-nothingness/terminals/676140.txt`
-
 ## Findings
 
 ### 1) Button press windows cause transient media-button owner reassignment
@@ -97,7 +87,7 @@ That is enough for button actions to be consumed outside the app, even when Noth
 
 ## Phase 2: Reversible ADB component toggle experiments
 
-Executed per the [reversible ADB workaround plan](zeekr-os-6.7-reversible-adb-workaround-plan.md).
+Reversible component and package disables over ADB.
 
 ### Constraints discovered
 

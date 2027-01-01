@@ -59,7 +59,7 @@ $D shoot before_x     # PNG → .tmp/agent_shots/before_x.png (adb screencap on 
                       # ext.nothingness.screenshot on desktop)
 
 # Navigation (Void shell)
-$D screen void                                # active hero: spectrum|polo|dot|void
+$D screen void                                # active hero: spectrum|polo|dot|void|cassette
 $D variant dark                               # dark|light|system
 $D mode own                                   # own|background
 $D nav /home/user/Music                       # navigate the library to a path
@@ -96,7 +96,7 @@ $D probe hero-song                            # live rendered text + resolved Te
 $D frames --clear                             # reset frame-timing window; drive; then `frames` for jank counts
 $D timeline --clear                           # arm VM timeline; drive; then `timeline` (per-name spans + agent.skip markers)
 $D profile --seconds 2                        # raw getCpuSamples over a window; top self-time fns; no isolate pause
-$D breakpoint --line 692 --watch _track.path --trigger prev   # TRUE breakpoint + var watch; run ALONE (see Hazards)
+$D breakpoint --line N --watch event --trigger prev           # TRUE breakpoint + var watch; run ALONE (see Hazards)
 ```
 
 Prefer a direct drive.py subcommand or extension over gesture synthesis when the harness can target the behavior semantically (for example seek/next/prev/settings/nav). Use adb swipes or taps only when there is no direct control surface.

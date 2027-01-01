@@ -49,9 +49,16 @@ deterministic and live in `flutter test`/`integration_test` (marked `test`).
 
 ## Part 1 — Regression table
 
-Every closed bug (B-001..B-038) has a row so we never re-ship it; core flows are
+Closed bugs up to B-038 each have a row so we never re-ship them; core flows are
 interleaved. `Steps` use `drive.py` shorthand (`$D`). Re-run per release and after
 any change touching the linked area.
+
+### Cassette
+
+| ID | Plat | Title | Preconditions | Steps | Expected | Link |
+|----|------|-------|---------------|-------|----------|------|
+| RC-01 | B | reels follow playback | cassette screen, queue set, playing | `$D screen cassette` → `$D shoot c1` → seek near the end → `$D shoot c2` | hubs spin, left pack shrinks, right pack grows | core |
+| RC-02 | B | variants cycle | cassette screen | `$D cassettevariant N` for 1..7 → `$D shoot` each | each variant renders with the track name | core |
 
 ### Playback / transport
 
@@ -160,7 +167,7 @@ one surface, logged as it runs.
 > **Log:** every anomaly as a finding (format below); note coverage + untested-but-suspicious areas at the end.
 
 **SFDIPOT prompts** (ask these while poking the area):
-- **Structure** — what widgets/keys exist here? (`$D tree`, `$D getSemantics`)
+- **Structure** — what widgets/keys exist here? (`$D tree`, `$D call ext.nothingness.getSemantics`)
 - **Function** — what is each control supposed to do? does it?
 - **Data** — empty / huge / unicode / duplicate / missing inputs.
 - **Interfaces** — transitions in/out of this area (back, search, settings, jump glyph).
@@ -238,11 +245,6 @@ What is and isn't VM-service-drivable:
   wall-clock even across app pause — `prev` "<3s vs >3s" reads can cross the
   threshold during driver sleeps. Minimize latency or assert in widget tests;
   get all timing from the timestamped `getAudioEvents` ring buffer.
-- **Android driving is currently blocked** — the debug build fails to compile
-  `flutter_soloud` for arm64 (host snap glibc headers leak into the NDK
-  sysroot; see **B-045**). Until that's fixed, Android shards (A1-A4 + on-device
-  playback) can't run; Linux desktop + deterministic tests carry coverage.
-
 Health snapshot at first run: the deterministic suite is green (336 tests);
 B-036/B-037 (gap ≈30ms)/B-038/B-026/B-042 all hold on Linux; the only product
 finding was **B-044** (an out-of-UI-range uiScale overflow, now fixed).

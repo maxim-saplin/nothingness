@@ -45,9 +45,7 @@ This can wire:
 
 ## How to Add Tests
 1. **Create File**: Create a test file in the corresponding `test/` subdirectory (e.g., `lib/models/foo.dart` -> `test/models/foo_test.dart`).
-2. **Mocking**: Use `mockito` for external dependencies.
-   - Add `@GenerateMocks([DependencyClass])` to your test entry point if needed.
-   - Run `dart run build_runner build` to generate mocks.
+2. **Fakes**: Hand-write fakes for external dependencies (see `test/services/mock_audio_transport.dart`); mock generators are not used.
 3. **Widget Tests**: Use `testWidgets` and `pumpWidget`. Ensure you wrap widgets in `MaterialApp` if they depend on theme/navigation.
 
 ## How to Run Tests

@@ -25,7 +25,7 @@ Single-file issue tracker for in-flight UX/bug work on `main`. Continues the
 
 ---
 
-The next id to assign is **B-053** — check `backlog_done.md` before reusing any
+The next id to assign is **B-057** — check `backlog_done.md` before reusing any
 number.
 
 ## B-049 (minor): native-first audio load is unverified on the API 37 emulator
@@ -41,17 +41,43 @@ emulator only ever exercises the content-URI **fallback** (confirmed working —
 branch — the fast path that benefits real devices where raw paths work — has **no
 live coverage on this host**.
 
+**Status** — the fd-based load now exists (`openFd` in `_openSource`, order: path, fd, bytes). What remains is the live check of the direct-path branch.
+
 **Desired** — verify the native fast path end-to-end (and that it's measurably
 faster than 3.7.0's content-URI-always path) on a surface where raw paths work: a
-real device, or a lower-API / All-files-access emulator. Then decide the
-long-term design: keep native-first-then-fallback, or move to an **fd-based**
-content-URI load (`loadFile("/proc/self/fd/N")` via
-`ContentResolver.openFileDescriptor`) that avoids both the raw-path attempt and
-the full-file byte marshal uniformly (note: flutter_soloud 4.0.6 `loadMem` takes
-bytes only — no fd/streaming — so an fd path needs fd lifecycle management).
+real device, or a lower-API / All-files-access emulator.
 
 **Notes** — `lib/services/soloud_transport.dart` (`_openSource`),
-`lib/services/android_audio_source.dart`; memory `android-api37-fileexists-preflight`.
-Shipped in **3.8.0+61** (commit `5861650`).
+`lib/services/android_audio_source.dart`; `soloud` is the 4.0.7 fork.
+
+**Area** — transport
+
+## B-053 (major): background mode shows silence but still asks for the microphone
+
+**Symptom** — `operating mode: background` pauses playback, asks for microphone and notification access, then shows flat visualizers.
+
+**Notes** — `lib/screens/media_controller_page.dart` (`attachSpectrumSource`). The native `AudioCaptureService` and its channel handlers have no Dart caller. Either wire them up or remove the mode.
+
+**Area** — settings
+
+## B-054 (major): macOS has no way to add a local folder
+
+**Symptom** — the browser lists only WebDAV sources on a fresh macOS install.
+
+**Notes** — `LibraryService.addRoot` has no caller; there is no folder picker.
+
+**Area** — browser
+
+## B-055 (minor): the clip-art TDK generator no longer reproduces the committed art
+
+**Repro** — run `tool/cassette/generate_tdk.py` and `generate_dark_tdk.py`; `git diff assets/cassette/tdk` is not empty. Don't commit regenerated files without comparing them.
+
+**Area** — heroes
+
+## B-056 (minor): no recovery when playback is silent while "playing"
+
+**Symptom** — Android can mute background playback by policy (`AudioHardening` in `dumpsys audio`) while the app and media session still report playing.
+
+**Desired** — a watchdog: playing with no position or audio-energy progress for a while triggers a bounded re-activation of focus and session.
 
 **Area** — transport

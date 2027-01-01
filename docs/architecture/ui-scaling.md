@@ -34,36 +34,22 @@ Located in `lib/widgets/scaled_layout.dart`. This is the core widget responsible
 #### 2. `SettingsService` & Auto-Calculation
 Located in `lib/services/settings_service.dart`.
 -   **Separation**: `uiScale` is stored separately from `SpectrumSettings` to avoid coupling visualizer config with system config.
--   **Auto-Detection**: On first launch (`uiScale == -1`), the app calculates a "Smart Scale" based on the screen width and pixel density (`calculateSmartScaleForWidth`).
+-   **Auto-Detection**: While `uiScale == -1` (the default), the app calculates a "Smart Scale" based on the screen width and pixel density (`calculateSmartScaleForWidth`).
     -   **Logic**:
-        -   **Automotive (Low DPI + width 1600-2100)**: Target logical width ~850dp.
+        -   **Automotive (DPR < 2.0 and width >= 1600)**: Target logical width ~800dp.
             -   Detects typical car infotainment screens (e.g. Zeekr 1920px).
-            -   Example: 1920px / 850 = ~2.25x.
-        -   **Tablets (High DPI OR outside automotive range)**: Target logical width ~960dp.
-            -   Handles both high-DPI tablets and large low-DPI tablet emulators.
-            -   Example: 2560px (low DPI) / 960 = ~2.67x.
+            -   Example: 1920px / 800 = 2.4x.
+        -   **Everything else**: Target logical width ~960dp.
+            -   Phones, tablets and narrow low-DPI screens.
+            -   Example: 1280px / 960 = ~1.33x.
     -   Formula: `scale = physicalWidth / targetWidth` (clamped 1.0 - 3.0).
 
 ### Usage
-The `ScaledLayout` is applied within `MediaControllerPage` wrapping the main `Stack`. This ensures that both the active screen (Spectrum/Polo/Dot) and the Settings Panel overlay share the same scaling context.
+`MediaControllerPage` wraps `VoidScreen`, so every skin shares the same scaling context.
 
 ```dart
 // lib/screens/media_controller_page.dart
-@override
-Widget build(BuildContext context) {
-  return ScaledLayout(
-    child: Stack(
-      children: [
-        // Active Screen (Spectrum, Polo, Dot)
-        _buildCurrentScreen(),
-        
-        // Settings Overlay
-        AnimatedPositioned(
-          // ... settings panel ...
-        ),
-      ],
-    ),
-  );
-}
+return ScaledLayout(
+  child: VoidScreen(config: screenConfig, settings: settings),
+);
 ```
-
