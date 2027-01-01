@@ -131,6 +131,7 @@ echo "[power] output: $OUT_DIR"
 seed_paused_restore_state() {
   local seed_dir="$OUT_DIR/seed_state"
   local remote_hive="/data/local/tmp/${PKG##*.}-power-seed-playlistbox.hive"
+  local remote_prefs="/data/local/tmp/${PKG##*.}-power-seed-prefs.xml"
   local app_track_name
   local remote_audio
 
@@ -141,9 +142,21 @@ seed_paused_restore_state() {
   mkdir -p "$seed_dir"
   dart run "$ROOT_DIR/tool/power/seed_playlist.dart" "$seed_dir" "$APP_TRACK_PATH"
 
+  # The test measures idle background drain, not hero rendering. Pin a light
+  # screen so the TCG/SwiftShader emulator doesn't choke on the default
+  # cassette SVG skin before the media session settles.
+  cat >"$seed_dir/FlutterSharedPreferences.xml" <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="flutter.active_screen_id">spectrum</string>
+    <string name="flutter.screen_config_spectrum">{"type":"spectrum","name":"Spectrum"}</string>
+</map>
+XML
+
   adb -s "$DEVICE" push "$seed_dir/playlistbox.hive" "$remote_hive" >/dev/null
+  adb -s "$DEVICE" push "$seed_dir/FlutterSharedPreferences.xml" "$remote_prefs" >/dev/null
   adb -s "$DEVICE" push "$SEED_AUDIO" "$remote_audio" >/dev/null
-  adb -s "$DEVICE" shell "run-as $PKG sh -c 'mkdir -p files app_flutter && cp $remote_audio files/$app_track_name && cp $remote_hive app_flutter/playlistbox.hive && : > app_flutter/playlistbox.lock'"
+  adb -s "$DEVICE" shell "run-as $PKG sh -c 'mkdir -p files app_flutter shared_prefs && cp $remote_audio files/$app_track_name && cp $remote_hive app_flutter/playlistbox.hive && : > app_flutter/playlistbox.lock && cp $remote_prefs shared_prefs/FlutterSharedPreferences.xml'"
 }
 
 grant_runtime_permissions() {
