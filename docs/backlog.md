@@ -68,12 +68,6 @@ real device, or a lower-API / All-files-access emulator.
 
 **Area** — browser
 
-## B-055 (minor): the clip-art TDK generator no longer reproduces the committed art
-
-**Repro** — run `tool/cassette/generate_tdk.py` and `generate_dark_tdk.py`; `git diff assets/cassette/tdk` is not empty. Don't commit regenerated files without comparing them.
-
-**Area** — heroes
-
 ## B-056 (minor): no recovery when playback is silent while "playing"
 
 **Symptom** — Android can mute background playback by policy (`AudioHardening` in `dumpsys audio`) while the app and media session still report playing.

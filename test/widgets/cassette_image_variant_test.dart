@@ -18,7 +18,7 @@ void main() {
     expect(formatCassetteLabel(), 'NO TAPE LOADED');
   });
 
-  testWidgets('renders every high-fidelity cassette look from bundled layers', (
+  testWidgets('renders the drawn cassette from bundled layers in both themes', (
     tester,
   ) async {
     final context = CassetteVariantContext(
@@ -31,65 +31,56 @@ void main() {
     );
 
     for (final palette in [voidPaletteLight, voidPaletteDark]) {
-      for (final look in CassetteLook.values) {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(extensions: [palette]),
-            home: Center(
-              child: SizedBox(
-                width: 418,
-                height: 257,
-                child: CassetteImageVariant(
-                  context,
-                  look: look,
-                  vertical: false,
-                ),
-              ),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: [palette]),
+          home: Center(
+            child: SizedBox(
+              width: 418,
+              height: 257,
+              child: CassetteImageVariant(context, vertical: false),
             ),
           ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
-        expect(find.byType(CassetteImageVariant), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      }
+      expect(find.byType(CassetteImageVariant), findsOneWidget);
+      expect(tester.takeException(), isNull);
     }
   });
 
-  testWidgets('identical rebuild keeps layer loaders equal, so SVGs are not re-decoded', (
-    tester,
-  ) async {
-    final context = CassetteVariantContext(
-      config: const CassetteScreenConfig(),
-      title: 'A Carefully Named Mixtape',
-      artist: 'Test Artist',
-      isPlaying: false,
-      positionMs: 35 * 1000,
-      durationMs: 100 * 1000,
-    );
-    Widget app() => MaterialApp(
-      theme: ThemeData(extensions: [voidPaletteDark]),
-      home: Center(
-        child: SizedBox(
-          width: 418,
-          height: 257,
-          child: CassetteImageVariant(
-            context,
-            look: CassetteLook.copper,
-            vertical: false,
+  testWidgets(
+    'identical rebuild keeps layer loaders equal, so SVGs are not re-decoded',
+    (tester) async {
+      final context = CassetteVariantContext(
+        config: const CassetteScreenConfig(),
+        title: 'A Carefully Named Mixtape',
+        artist: 'Test Artist',
+        isPlaying: false,
+        positionMs: 35 * 1000,
+        durationMs: 100 * 1000,
+      );
+      Widget app() => MaterialApp(
+        theme: ThemeData(extensions: [voidPaletteDark]),
+        home: Center(
+          child: SizedBox(
+            width: 418,
+            height: 257,
+            child: CassetteImageVariant(context, vertical: false),
           ),
         ),
-      ),
-    );
-    List<BytesLoader> loaders() => tester
-        .widgetList<SvgPicture>(find.byType(SvgPicture))
-        .map((w) => w.bytesLoader)
-        .toList();
+      );
+      List<BytesLoader> loaders() => tester
+          .widgetList<SvgPicture>(find.byType(SvgPicture))
+          .map((w) => w.bytesLoader)
+          .toList();
 
-    await tester.pumpWidget(app());
-    final first = loaders();
-    await tester.pumpWidget(app());
-    expect(loaders(), first);
-  });
+      await tester.pumpWidget(app());
+      final first = loaders();
+      await tester.pumpWidget(app());
+      expect(loaders(), first);
+    },
+  );
 }

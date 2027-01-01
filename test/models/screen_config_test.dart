@@ -339,16 +339,12 @@ void main() {
     group('CassetteScreenConfig', () {
       test('keeps stable variant names and distinct labels', () {
         expect(CassetteVariant.values.map((v) => v.name), [
-          for (var i = 1; i <= 16; i++) 'v$i',
+          'v1',
+          for (var i = 7; i <= 16; i++) 'v$i',
         ]);
         expect(CassetteVariant.values.map((v) => cassetteVariantLabels[v]), [
           'Tape · Mono',
-          'Tape · Copper',
-          'Tape · Nightwave',
-          'Minimal',
-          'Tape · Poolside',
           'Tape · TDK',
-          'Tape · TDK Photo',
           'Tape · Sony Metal Master',
           'Tape · TDK D',
           'Tape · TDK MA-R',
@@ -361,23 +357,21 @@ void main() {
         ]);
       });
 
-      test('round-trips the v5 variant', () {
-        const config = CassetteScreenConfig(variant: CassetteVariant.v5);
+      test('round-trips a variant', () {
+        const config = CassetteScreenConfig(variant: CassetteVariant.v11);
         final restored =
             ScreenConfig.fromJson(config.toJson()) as CassetteScreenConfig;
 
-        expect(restored.variant, CassetteVariant.v5);
+        expect(restored.variant, CassetteVariant.v11);
       });
 
-      test('keeps legacy v2 and v3 identifiers readable', () {
-        expect(
-          CassetteScreenConfig.fromJson({'variant': 'v2'}).variant,
-          CassetteVariant.v2,
-        );
-        expect(
-          CassetteScreenConfig.fromJson({'variant': 'v3'}).variant,
-          CassetteVariant.v3,
-        );
+      test('a saved variant that was removed opens on TDK', () {
+        for (final name in ['v2', 'v3', 'v4', 'v5', 'v6']) {
+          expect(
+            CassetteScreenConfig.fromJson({'variant': name}).variant,
+            CassetteVariant.v7,
+          );
+        }
       });
     });
   });

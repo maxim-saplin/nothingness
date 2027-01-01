@@ -279,20 +279,13 @@ class PoloScreenConfig extends ScreenConfig {
 // Cassette screen
 // ---------------------------------------------------------------------------
 
-enum CassetteVariant {
-  v1, v2, v3, v4, v5, v6, v7, v8,
-  v9, v10, v11, v12, v13, v14, v15, v16,
-}
+/// Names are persisted, so removed variants leave gaps.
+enum CassetteVariant { v1, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16 }
 
 /// Display name of each variant in the settings sheet.
 const cassetteVariantLabels = <CassetteVariant, String>{
   CassetteVariant.v1: 'Tape · Mono',
-  CassetteVariant.v2: 'Tape · Copper',
-  CassetteVariant.v3: 'Tape · Nightwave',
-  CassetteVariant.v4: 'Minimal',
-  CassetteVariant.v5: 'Tape · Poolside',
-  CassetteVariant.v6: 'Tape · TDK',
-  CassetteVariant.v7: 'Tape · TDK Photo',
+  CassetteVariant.v7: 'Tape · TDK',
   CassetteVariant.v8: 'Tape · Sony Metal Master',
   CassetteVariant.v9: 'Tape · TDK D',
   CassetteVariant.v10: 'Tape · TDK MA-R',

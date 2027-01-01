@@ -13,6 +13,12 @@ export 'cassette_skins.dart';
 
 const _size = Size(928, 586);
 
+// The ribbon, in art units.
+const _tapeWidth = 3.5;
+const _tapeColor = Color(0xff2a1d1a);
+const _tapeSheen = Color(0x40c9b2a4);
+const _tapeMark = Color(0x66705247);
+
 /// A cassette composed from SVG layers, with progress-driven tape packs, a
 /// moving tape, rotating hubs and a track name sticker.
 class CassetteSkinVariant extends StatelessWidget {
@@ -24,8 +30,6 @@ class CassetteSkinVariant extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final root = isDark ? skin.darkRoot : skin.root;
     final progress = tapeProgress(ctx.positionMs, ctx.durationMs);
 
     final cassette = LayoutBuilder(
@@ -37,7 +41,7 @@ class CassetteSkinVariant extends StatelessWidget {
           String name, {
           RenderingStrategy strategy = RenderingStrategy.picture,
         }) => SvgPicture.asset(
-          '$root/$name.svg',
+          '${skin.root}/$name.svg',
           fit: BoxFit.fill,
           excludeFromSemantics: true,
           renderingStrategy: strategy,
@@ -103,7 +107,6 @@ class CassetteSkinVariant extends StatelessWidget {
                       CustomPaint(
                         painter: _TapeBeltPainter(
                           skin: skin,
-                          ink: isDark ? skin.darkInk : skin.ink,
                           phase: angles[2] / (2 * math.pi),
                           leftRadius: skin.packRadius(1 - shown),
                           rightRadius: skin.packRadius(shown),
@@ -286,14 +289,12 @@ class _WindowClipper extends CustomClipper<RRect> {
 class _TapeBeltPainter extends CustomPainter {
   const _TapeBeltPainter({
     required this.skin,
-    required this.ink,
     required this.phase,
     required this.leftRadius,
     required this.rightRadius,
   });
 
   final CassetteSkin skin;
-  final TapeInk ink;
 
   /// Fraction of one dash period the tape has travelled.
   final double phase;
@@ -319,8 +320,8 @@ class _TapeBeltPainter extends CustomPainter {
 
     // The ribbon's outer edge meets the pack's rim, and a short lead around
     // each reel hides its ends under the pack.
-    final lapL = leftRadius - skin.tapeWidth / 2;
-    final lapR = rightRadius - skin.tapeWidth / 2;
+    final lapL = leftRadius - _tapeWidth / 2;
+    final lapR = rightRadius - _tapeWidth / 2;
     const lead = 0.35;
     final nL = tangentNormal(skin.leftHub, lapL, skin.leftDrum);
     final nR = tangentNormal(skin.rightHub, lapR, skin.rightDrum);
@@ -368,17 +369,14 @@ class _TapeBeltPainter extends CustomPainter {
       ..color = color;
 
     canvas
-      ..drawPath(path, stroke(const Color(0x40000000), skin.tapeWidth + 0.8))
-      ..drawPath(path, stroke(ink.tape, skin.tapeWidth))
+      ..drawPath(path, stroke(const Color(0x40000000), _tapeWidth + 0.8))
+      ..drawPath(path, stroke(_tapeColor, _tapeWidth))
       // Centred: an offset highlight reads as a second stripe.
-      ..drawPath(
-        path,
-        stroke(ink.sheen.withValues(alpha: ink.sheen.a / 2), 0.8),
-      );
+      ..drawPath(path, stroke(_tapeSheen, 0.8));
 
     const period = 26.0;
     const dash = 9.0;
-    final mark = stroke(ink.mark, skin.tapeWidth * 0.37);
+    final mark = stroke(_tapeMark, _tapeWidth * 0.37);
     for (final metric in path.computeMetrics()) {
       for (var x = phase * period - period; x < metric.length; x += period) {
         final a = x.clamp(0.0, metric.length);
@@ -392,7 +390,6 @@ class _TapeBeltPainter extends CustomPainter {
   @override
   bool shouldRepaint(_TapeBeltPainter old) =>
       old.skin != skin ||
-      old.ink != ink ||
       old.phase != phase ||
       old.leftRadius != leftRadius ||
       old.rightRadius != rightRadius;

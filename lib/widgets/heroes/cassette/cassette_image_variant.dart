@@ -4,8 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../theme/app_palette.dart';
 import 'cassette_shared.dart';
 
-enum CassetteLook { mono, copper, nightwave, poolside }
-
 const _cassetteViewBox = Rect.fromLTWH(44, 119, 418, 257);
 const _cassetteAspect = 418 / 257;
 const _leftHub = Offset(167.1211, 237.9517);
@@ -20,15 +18,9 @@ final _window = RRect.fromRectAndRadius(
 const _titleRegion = Rect.fromLTWH(112, 151, 279, 24);
 
 class CassetteImageVariant extends StatelessWidget {
-  const CassetteImageVariant(
-    this.ctx, {
-    required this.look,
-    this.vertical = true,
-    super.key,
-  });
+  const CassetteImageVariant(this.ctx, {this.vertical = true, super.key});
 
   final CassetteVariantContext ctx;
-  final CassetteLook look;
   final bool vertical;
 
   @override
@@ -62,23 +54,10 @@ class CassetteImageVariant extends StatelessWidget {
                       painter: _TitleCoverPainter(color: palette.label),
                     ),
                     CustomPaint(
-                      painter: _TapePainter(
-                        palette: palette,
-                        progress: shown,
-                      ),
+                      painter: _TapePainter(palette: palette, progress: shown),
                     ),
-                    _rotatingHub(
-                      '05-hub-left',
-                      palette,
-                      _leftHub,
-                      angles[0],
-                    ),
-                    _rotatingHub(
-                      '06-hub-right',
-                      palette,
-                      _rightHub,
-                      angles[1],
-                    ),
+                    _rotatingHub('05-hub-left', palette, _leftHub, angles[0]),
+                    _rotatingHub('06-hub-right', palette, _rightHub, angles[1]),
                     CustomPaint(
                       painter: _TitlePainter(
                         title: (ctx.title ?? '').trim(),
@@ -142,50 +121,17 @@ class CassetteImageVariant extends StatelessWidget {
   );
 
   _CassettePalette _palette(AppPalette p) {
-    switch (look) {
-      case CassetteLook.mono:
-        final shell = Color.lerp(p.background, p.fgPrimary, 0.18)!;
-        final label = Color.lerp(p.background, p.fgPrimary, 0.30)!;
-        return _CassettePalette(
-          background: p.background,
-          shell: shell,
-          label: label,
-          window: Color.lerp(p.background, p.fgPrimary, 0.10)!,
-          ink: _contrast(label),
-          hub: shell,
-          tape: Color.lerp(shell, p.fgPrimary, 0.52)!,
-        );
-      case CassetteLook.copper:
-        return _CassettePalette(
-          background: p.background,
-          shell: const Color(0xff5b3426),
-          label: const Color(0xfff0c98f),
-          window: const Color(0xffc6d7d0),
-          ink: const Color(0xff2a1b17),
-          hub: const Color(0xffffe7bd),
-          tape: const Color(0xffb96842),
-        );
-      case CassetteLook.nightwave:
-        return _CassettePalette(
-          background: p.background,
-          shell: const Color(0xff1b3151),
-          label: const Color(0xffdce8f0),
-          window: const Color(0xff8fc8c9),
-          ink: const Color(0xff101c32),
-          hub: const Color(0xffffd16b),
-          tape: const Color(0xffe56b5b),
-        );
-      case CassetteLook.poolside:
-        return _CassettePalette(
-          background: p.background,
-          shell: const Color(0xff0d6267),
-          label: const Color(0xffeef1d9),
-          window: const Color(0xffb3d8c8),
-          ink: const Color(0xff123a3d),
-          hub: const Color(0xffffe8bd),
-          tape: const Color(0xffe98f5d),
-        );
-    }
+    final shell = Color.lerp(p.background, p.fgPrimary, 0.18)!;
+    final label = Color.lerp(p.background, p.fgPrimary, 0.30)!;
+    return _CassettePalette(
+      background: p.background,
+      shell: shell,
+      label: label,
+      window: Color.lerp(p.background, p.fgPrimary, 0.10)!,
+      ink: _contrast(label),
+      hub: shell,
+      tape: Color.lerp(shell, p.fgPrimary, 0.52)!,
+    );
   }
 }
 

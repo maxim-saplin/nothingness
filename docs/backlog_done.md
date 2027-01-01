@@ -1503,3 +1503,11 @@ in `docs/android-policy-mute-investigation.md`.
 
 **Closed**: 2026-06-04 — Set `androidStopForegroundOnPause: false` to prevent Android 14+ AudioHardening muting the service when resuming from background.
 **Side Effect Warning**: Notification might remain sticky (undismissable via swipe) while playback is paused.
+
+## B-055 (minor): the clip-art TDK generator no longer reproduces the committed art
+
+**Repro** — run `tool/cassette/generate_tdk.py` and `generate_dark_tdk.py`; `git diff assets/cassette/tdk` is not empty. Don't commit regenerated files without comparing them.
+
+**Area** — heroes
+
+**Closed**: 2027-01-01 — the clip-art TDK skin and both generators were removed.

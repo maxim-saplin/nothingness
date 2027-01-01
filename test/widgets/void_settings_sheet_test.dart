@@ -238,11 +238,11 @@ void main() {
       }
       expect(saved(), CassetteVariant.v1);
 
-      await tester.tap(byK('void-settings-cassette-variant-v4'));
+      await tester.tap(byK('void-settings-cassette-variant-v8'));
       await tester.pump();
 
-      expect(saved(), CassetteVariant.v4);
-      expect(byK('void-settings-cassette-variant-v4'), findsNothing);
+      expect(saved(), CassetteVariant.v8);
+      expect(byK('void-settings-cassette-variant-v8'), findsNothing);
     });
   });
 

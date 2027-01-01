@@ -1,6 +1,6 @@
 ---
 name: cassette-skin
-description: How to add a cassette skin to the Cassette screen - a palette recolour, an illustrated (cartoonish) SVG, or a photo-real vector reproduction of a reference photo. Use when creating, changing or reviewing cassette art, its layers, reels, tape, hubs or track label.
+description: How to add a cassette skin to the Cassette screen - an illustrated (cartoonish) SVG, or a photo-real vector reproduction of a reference photo. Use when creating, changing or reviewing cassette art, its layers, reels, tape, hubs or track label.
 ---
 # Cassette skins
 
@@ -10,11 +10,10 @@ Code: `lib/widgets/heroes/cassette/`. Art: `assets/cassette/`. Tools: `tool/cass
 
 | Goal | Route |
 |---|---|
-| New colours, same drawing | Add a `CassetteLook` and its palette in `cassette_image_variant.dart`. No new art. |
 | Illustrated tape | Layered SVGs plus a `CassetteSkin` entry in `cassette_skins.dart`. |
 | Photo-real tape | Same as illustrated, authored against a reference photo. |
 
-For both SVG routes read [references/art.md](references/art.md) before drawing.
+For both routes read [references/art.md](references/art.md) before drawing.
 
 ## 2. Layer and coordinate contract
 
@@ -33,7 +32,7 @@ Stacking order, bottom to top:
 
 `pack.svg`, `hub.svg` and `hub_light.svg` use `viewBox="0 0 200 200"` with the outer radius at 100.
 
-A `CassetteSkin` entry gives: `root`, `darkRoot` (same as `root` if themes share art), `below`, `underHubs`, `overHubs`, `leftHub`, `rightHub`, `leftHubRadius`, `rightHubRadius`, `leftHubArt`, `rightHubArt` (default `hub.svg`), `minPack`, `maxPack`, `window`, `leftDrum`, `rightDrum`, `drumRadius`, `tapeWidth`, `sticker`, `onLabel`, `ink`, `darkInk`. `darkRoot`, `ink` and the layer lists have defaults.
+A `CassetteSkin` entry gives: `root`, `below`, `underHubs`, `overHubs`, `leftHub`, `rightHub`, `leftHubRadius`, `rightHubRadius`, `leftHubArt`, `rightHubArt` (default `hub.svg`), `minPack`, `maxPack`, `window`, `leftDrum`, `rightDrum`, `drumRadius`, `sticker`, `onLabel`. The layer lists have defaults.
 
 For an opaque shell, put the front shell with holes for the window and hubs in `underHubs`.
 

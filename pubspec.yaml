@@ -3,7 +3,7 @@ description: "Media controller with spectrum visualizer"
 
 publish_to: "none"
 
-version: 3.17.0+110
+version: 3.18.0+111
 
 environment:
   sdk: ^3.14.0
@@ -68,10 +68,6 @@ flutter:
     - assets/cassette/
     - assets/cassette/layers/
     - assets/cassette/tdk/
-    - assets/cassette/tdk/layers/
-    - assets/cassette/tdk/dark/
-    - assets/cassette/tdk/dark/layers/
-    - assets/cassette/tdk_photo/
     - assets/cassette/sony_smm/
     - assets/cassette/tdk_d/
     - assets/cassette/tdk_mar/

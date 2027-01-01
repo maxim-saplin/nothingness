@@ -97,8 +97,8 @@ void main() {
   });
 
   testWidgets('layered skins show the track name', (tester) async {
-    // v6 onwards compose their own layers.
-    for (final variant in CassetteVariant.values.skip(5)) {
+    // All but Mono compose their own layers.
+    for (final variant in CassetteVariant.values.skip(1)) {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(extensions: [voidPaletteDark]),
@@ -136,14 +136,12 @@ void main() {
         skin.rightHubArt,
         'hub_light',
       ];
-      for (final root in {skin.root, skin.darkRoot}) {
-        for (final layer in layers) {
-          await expectLater(
-            rootBundle.load('$root/$layer.svg'),
-            completes,
-            reason: '${skin.name}: $root/$layer.svg',
-          );
-        }
+      for (final layer in layers) {
+        await expectLater(
+          rootBundle.load('${skin.root}/$layer.svg'),
+          completes,
+          reason: '${skin.name}: ${skin.root}/$layer.svg',
+        );
       }
     }
   });

@@ -1,43 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-typedef TapeInk = ({Color tape, Color sheen, Color mark});
-
 /// Artwork and geometry of one cassette skin, in the 928x586 art space.
 enum CassetteSkin {
-  /// TDK CDing II as layered clip art, with its own dark-theme artwork.
-  tdkClipArt(
-    root: 'assets/cassette/tdk',
-    darkRoot: 'assets/cassette/tdk/dark',
-    below: ['layers/shell', 'layers/shell_enh', 'layers/bay_detail'],
-    underHubs: ['layers/labels', 'layers/grain'],
-    overHubs: [],
-    leftHub: Offset(268.5, 264.5),
-    rightHub: Offset(661.5, 266.5),
-    leftHubRadius: 79.71 * 1.08,
-    rightHubRadius: 83.52 * 1.08,
-    minPack: 83.52 * 1.08 + 4,
-    maxPack: 195,
-    window: RRect.fromLTRBXY(26, 24, 902, 406, 15, 15),
-    leftDrum: Offset(91, 511),
-    rightDrum: Offset(823, 511),
-    drumRadius: 44,
-    tapeWidth: 5,
-    sticker: _writeOnStrip,
-    ink: (
-      tape: Color(0xff343741),
-      sheen: Color(0x66aab1c0),
-      mark: Color(0x553a3d48),
-    ),
-    darkInk: (
-      tape: Color(0xff4e525f),
-      sheen: Color(0x99aeb5c4),
-      mark: Color(0xaa646a78),
-    ),
-  ),
-
   /// TDK CDing II, photo-real.
-  tdkPhoto(
-    root: 'assets/cassette/tdk_photo',
+  tdk(
+    root: 'assets/cassette/tdk',
     leftHub: Offset(270, 263),
     rightHub: Offset(660, 268),
     leftHubRadius: 101,
@@ -215,7 +182,6 @@ enum CassetteSkin {
 
   const CassetteSkin({
     required this.root,
-    String? darkRoot,
     this.below = const ['shell'],
     this.underHubs = const [],
     this.overHubs = const ['front'],
@@ -231,16 +197,12 @@ enum CassetteSkin {
     required this.leftDrum,
     required this.rightDrum,
     required this.drumRadius,
-    this.tapeWidth = 3.5,
     required this.sticker,
     this.onLabel = false,
-    this.ink = _brownTape,
-    TapeInk? darkInk,
-  }) : darkRoot = darkRoot ?? root,
-       darkInk = darkInk ?? ink;
+  });
 
-  /// Asset folder; [darkRoot] differs only when the dark theme has own art.
-  final String root, darkRoot;
+  /// Asset folder.
+  final String root;
 
   /// Sprite of each hub, for tapes whose two hubs do not look alike.
   final String leftHubArt, rightHubArt;
@@ -250,7 +212,7 @@ enum CassetteSkin {
   final List<String> below, underHubs, overHubs;
   final Offset leftHub, rightHub, leftDrum, rightDrum;
   final double leftHubRadius, rightHubRadius, minPack, maxPack;
-  final double drumRadius, tapeWidth;
+  final double drumRadius;
 
   /// Area the tape packs show through.
   final RRect window;
@@ -261,17 +223,9 @@ enum CassetteSkin {
   /// The art has its own write-on label there, so no paper sticker is added.
   final bool onLabel;
 
-  final TapeInk ink, darkInk;
-
   double packRadius(double fill) =>
       minPack + (maxPack - minPack) * fill.clamp(0.0, 1.0);
 }
 
 /// The "A:" strip of the TDK shell.
 const _writeOnStrip = Rect.fromLTWH(180, 366, 612, 56);
-
-const _brownTape = (
-  tape: Color(0xff2a1d1a),
-  sheen: Color(0x80c9b2a4),
-  mark: Color(0x66705247),
-);
