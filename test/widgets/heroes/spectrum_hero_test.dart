@@ -62,7 +62,7 @@ void main() {
     expect(visualizerBox.height, closeTo(600 * 0.7 * 0.4, 0.5));
   });
 
-  // B-026: at uiScale=2.5 the hero slot shrinks below the typography
+  // At uiScale=2.5 the hero slot shrinks below the typography
   // baseline, causing the title/visualizer Column to overflow by ~19-31 px.
   // The fix should keep layout sub-pixel stable: SpectrumHero's outer
   // Column must not overflow when the hero slot is small. Inspect every
@@ -82,7 +82,7 @@ void main() {
       // — or `SpectrumVisualizer` is absent entirely — the flagged
       // Column is the hero's outer Column. Otherwise it's an inner
       // widget's (e.g. the visualizer's own Column), which is out of
-      // scope for B-026.
+      // scope here.
       final heroIdx = creator.indexOf('SpectrumHero');
       final visIdx = creator.indexOf('SpectrumVisualizer');
       if (heroIdx < 0) continue;
@@ -130,7 +130,7 @@ void main() {
     await tester.pump();
     final overflowed = spectrumHeroColumnOverflowing(tester);
     // Drain Flutter test framework's exception slot — inner-visualizer
-    // paint exceptions at degenerate sizes are independent of B-026.
+    // paint exceptions at degenerate sizes are independent of the title cap.
     while (tester.takeException() != null) {}
 
     expect(
@@ -145,7 +145,7 @@ void main() {
   ) async {
     // Sub-pixel rounding can flip a RenderFlex into overflow at one specific
     // pixel height while neighbouring heights stay clean (the 0.453 px
-    // symptom in B-026). Sweep a range that brackets the squeezed slot we
+    // symptom of an uncapped visualiser). Sweep a range that brackets the squeezed slot we
     // hit at uiScale=2.5 and confirm SpectrumHero's outer Column stays
     // clean across all of them.
     final provider = FakeAudioPlayerProvider(

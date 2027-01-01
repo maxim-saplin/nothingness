@@ -16,7 +16,7 @@ variant light
 shoot smoke_light
 variant dark
 shoot smoke_dark
-# settings sheet open/close (B-024: must not hang)
+# settings sheet open/close (must not hang)
 settings open
 shoot smoke_settings
 settings close

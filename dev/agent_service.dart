@@ -79,7 +79,7 @@ class AgentService {
     'getAudioEvents': _withProvider(_getAudioEvents),
     'simulateInterruption': _withProvider(_simulateInterruption),
     'simulateNoisy': _withProvider(_simulateNoisy),
-    // P-A inspection surface.
+    // Inspection surface.
     'getRouterState': _getRouterState,
     'getLibraryState': _getLibraryState,
     'navigateVoid': _navigateVoid,
@@ -411,7 +411,7 @@ class AgentService {
       return _error('no widget found with key "$keyValue"');
     }
 
-    // B-025: prefer a descendant-subtree callback walk (covers B-012's keyed
+    // Prefer a descendant-subtree callback walk (covers a keyed
     // wrapper + inner GestureDetector without the live pointer pipeline).
     if (_invokeOnTapInSubtree(element)) {
       return _ok({'tapped': keyValue, 'mode': 'descendant-callback'});
@@ -591,7 +591,7 @@ class AgentService {
       case 'fullScreen':
         await s.setFullScreen(value == 'true');
       case 'phoneFrame':
-        // B-042: "off"/"none" clears; "WxH" (e.g. "390x844") sets the frame.
+        // "off"/"none" clears; "WxH" (e.g. "390x844") sets the frame.
         final lc = value.trim().toLowerCase();
         if (lc == 'off' || lc == 'none' || lc.isEmpty) {
           await s.setPhoneFrame(null);
@@ -623,7 +623,7 @@ class AgentService {
             'unknown screen value "$value" (expected spectrum|polo|dot|void|cassette)',
           );
         }
-        // B-023: resolve via main.dart's load path so persisted per-skin
+        // Resolve via main.dart's load path so persisted per-skin
         // fields survive; const default only when nothing is persisted.
         await s.saveScreenConfig(await _resolveScreenConfig(t));
       case 'themeVariant':
@@ -678,7 +678,7 @@ class AgentService {
       case 'immersive':
         await s.setImmersive(value == 'true');
       case 'transport':
-        // B-022: route through the same notifier the in-app settings UI uses
+        // Route through the same notifier the in-app settings UI uses
         // so the chrome updates live without an app restart.
         const m = {
           'top': TransportPosition.top,
@@ -694,7 +694,7 @@ class AgentService {
         await s.setTransportPosition(v);
       case 'browserPresentation':
       case 'browser_presentation':
-        // B-031: expose the browser presentation toggle for smoke tests.
+        // Expose the browser presentation toggle for smoke tests.
         const m = {
           'fixed': BrowserPresentation.fixed,
           'swipe_up': BrowserPresentation.swipeUp,
@@ -728,7 +728,7 @@ class AgentService {
     final live = SettingsService().screenConfigNotifier.value;
     if (live.type == type) return live;
 
-    // B-028: read the per-screen `screen_config_<id>` blob (loadScreenConfig
+    // Read the per-screen `screen_config_<id>` blob (loadScreenConfig
     // also runs the one-shot legacy migration on first call).
     final persisted = await SettingsService().loadScreenConfig(
       SettingsService.screenIdForType(type),
@@ -772,7 +772,7 @@ class AgentService {
               'artist': info.artist,
               'position': info.position,
               'duration': info.duration,
-              // B-015: expose the path so tests can compare dirname(path).
+              // Expose the path so tests can compare dirname(path).
               'path': info.track.path,
             },
       'spectrumDataLength': p.spectrumData.length,
@@ -944,7 +944,7 @@ class AgentService {
   ) async {
     final opener = DebugHooks.settingsOpener;
     if (opener == null) return _error('no settings opener registered');
-    // B-024: fire-and-forget. Openers do `Navigator.push`, whose Future only
+    // fire-and-forget. Openers do `Navigator.push`, whose Future only
     // completes when the route pops — awaiting it would hang the RPC.
     unawaited(
       opener().catchError((Object e, StackTrace st) {
@@ -1166,13 +1166,13 @@ class AgentService {
     Map<String, String> params,
   ) => _setSetting('debugSetSetting', params);
 
-  /// Test-only handle on [_openSettingsSheet] (B-024 prompt-return assertion).
+  /// Test-only handle on [_openSettingsSheet] (prompt-return assertion).
   @visibleForTesting
   static Future<developer.ServiceExtensionResponse> debugOpenSettingsSheet(
     Map<String, String> params,
   ) => _openSettingsSheet('debugOpenSettingsSheet', params);
 
-  /// Test-only handle on [_tapByKey] (B-025 synthetic-tap dispatcher).
+  /// Test-only handle on [_tapByKey] (synthetic-tap dispatcher).
   @visibleForTesting
   static Future<developer.ServiceExtensionResponse> debugTapByKey(
     Map<String, String> params,

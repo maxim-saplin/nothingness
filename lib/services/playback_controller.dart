@@ -129,7 +129,7 @@ class PlaybackController extends ChangeNotifier {
   bool get isOneShot => _bloc.isOneShot;
   AudioTrack? get oneShotTrack => _bloc.oneShotTrack;
 
-  // Search-session state (B-014): original queue/index preserved for restore.
+  // Search-session state: original queue/index preserved for restore.
   // Snapshot taken on first enter only; null when no session is active.
   List<AudioTrack>? _savedQueue;
   int _savedIndex = 0;
@@ -416,7 +416,7 @@ class PlaybackController extends ChangeNotifier {
 
   void _handleTrackEnded(String? path) {
     _telemetry.event('transportEnded', {'path': path ?? ''});
-    // Queue auto-advance, one-shot resume, and B-036 dedup all live in the bloc.
+    // Queue auto-advance, one-shot resume, and duplicate-ended dedup all live in the bloc.
     _bloc.add(TrackEnded(path));
   }
 
@@ -570,7 +570,7 @@ class PlaybackController extends ChangeNotifier {
     songInfoNotifier.value = next;
   }
 
-  // ---- Search session (B-014) -----------------------------------------------
+  // ---- Search session -----------------------------------------------
 
   /// Enter a search session. Snapshots queue + index on the FIRST enter only
   /// (re-entering just swaps results), installs [results] as the active queue,

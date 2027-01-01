@@ -190,7 +190,7 @@ exercise it** (this is the single biggest reliability lever):
 
 | Vector | Where | How |
 |--------|-------|-----|
-| Rapid-input races (20+ ops <100ms) | `flutter test` | `test/p6_adversarial_test.dart` pattern — VM service >5/s backs up and *looks* like a hang |
+| Rapid-input races (20+ ops <100ms) | `flutter test` | `test/adversarial_test.dart` pattern — VM service >5/s backs up and *looks* like a hang |
 | Velocity / gesture edges (~300px/s boundary) | `flutter test` | `tester.fling` at boundary velocities; adb cannot do velocity |
 | Lifecycle / interruption storms | `integration_test` + light device confirm | `simulateInterruption` begin/end churn; on device via `$D call ...simulateInterruption` (never force-stop) |
 | Missing / malformed files | `flutter test` + device smoke | `TestHarness.setExistsMap` false; `$D play /does/not/exist.wav` then read overflow/lastError |

@@ -12,7 +12,7 @@ void main() {
       expect(t.artist, 'Nirvana');
     });
 
-    test('B-047: drops an artist prefix embedded in the title', () {
+    test('drops an artist prefix embedded in the title', () {
       // MediaStore title carried the filename "Nirvana - Smells Like Teen Spirit".
       final t = buildTrackFromTags(
         path: '/m/x.mp3', rawTitle: 'Nirvana - Smells Like Teen Spirit', rawArtist: 'Nirvana');

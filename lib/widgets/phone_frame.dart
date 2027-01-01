@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// B-042: renders [child] inside a centered, letterboxed narrow-tall "phone frame" of [frame] logical pixels so portrait-phone layout can be exercised on the desktop build; null [frame] returns the child unchanged. The [MediaQuery] size override makes `MediaQuery.sizeOf` consumers see phone dimensions. Debug/desktop tooling only — gated behind `kDebugMode` in `main.dart`.
+/// Renders [child] inside a centered, letterboxed narrow-tall "phone frame" of [frame] logical pixels so portrait-phone layout can be exercised on the desktop build; null [frame] returns the child unchanged. The [MediaQuery] size override makes `MediaQuery.sizeOf` consumers see phone dimensions. Debug/desktop tooling only — gated behind `kDebugMode` in `main.dart`.
 class PhoneFrame extends StatelessWidget {
   const PhoneFrame({
     super.key,

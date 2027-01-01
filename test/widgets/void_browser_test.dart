@@ -76,7 +76,7 @@ void main() {
     (MethodCall methodCall) async => null,
   );
 
-  group('B-015: VoidBrowser.scrollToTrack', () {
+  group('VoidBrowser.scrollToTrack', () {
     testWidgets(
         'scrolls the now-playing row into view (on-screen after the call)',
         (tester) async {
@@ -131,7 +131,7 @@ void main() {
 
       final rowFinder = find.byKey(const ValueKey('void-file:/lib/folder/track_0.mp3'));
       expect(rowFinder, findsOneWidget,
-          reason: 'B-015: row must be built with a stable key.');
+          reason: 'row must be built with a stable key.');
 
       await browserController.scrollToTrack(targetPath);
       await tester.pumpAndSettle();
@@ -140,9 +140,9 @@ void main() {
       final topLeft = box.localToGlobal(Offset.zero);
       final size = box.size;
       expect(topLeft.dy + size.height, greaterThanOrEqualTo(0),
-          reason: 'B-015: scrolled row must be on or below the viewport top.');
+          reason: 'scrolled row must be on or below the viewport top.');
       expect(topLeft.dy, lessThanOrEqualTo(600),
-          reason: 'B-015: scrolled row must be on or above the viewport bottom.');
+          reason: 'scrolled row must be on or above the viewport bottom.');
     });
 
     testWidgets(
@@ -202,7 +202,7 @@ void main() {
 
       final rowFinder = find.byKey(const ValueKey('void-file:/lib/folder/t_06.mp3'));
       expect(rowFinder, findsOneWidget,
-          reason: 'B-015: target row must be present after ensureVisible.');
+          reason: 'target row must be present after ensureVisible.');
       final box = tester.renderObject<RenderBox>(rowFinder);
       final centerY = box.localToGlobal(Offset.zero).dy + box.size.height / 2;
       // Centering should land the row within the middle ~half of the
@@ -210,12 +210,12 @@ void main() {
       // an alignment of 0.5 must keep it well clear of the edges, even
       // with reverse:true flipping the axis direction.
       expect(centerY, inInclusiveRange(150.0, 450.0),
-          reason: 'B-015: alignment=0.5 must land the row near the vertical '
+          reason: 'alignment=0.5 must land the row near the vertical '
               'center even on a reverse:true list.');
     });
   });
 
-  group('B-031: VoidBrowser.scrollToTrack fallback for long folders', () {
+  group('VoidBrowser.scrollToTrack fallback for long folders', () {
     testWidgets(
       'falls back to ScrollController.animateTo when the row key has not built',
       (tester) async {
@@ -271,7 +271,7 @@ void main() {
         final rowFinder =
             find.byKey(ValueKey('void-file:$targetPath'));
         expect(rowFinder, findsNothing,
-            reason: 'B-031: precondition — target row must be outside the '
+            reason: 'precondition — target row must be outside the '
                 'visible window with cacheExtent=0 + small viewport.');
 
         // scrollToTrack waits on post-frame callbacks internally; in
@@ -292,21 +292,21 @@ void main() {
         final rowFinderAfter =
             find.byKey(ValueKey('void-file:$targetPath'));
         expect(rowFinderAfter, findsOneWidget,
-            reason: 'B-031: animateTo fallback must scroll the lazy list '
+            reason: 'animateTo fallback must scroll the lazy list '
                 'far enough that the target row is built.');
         final box = tester.renderObject<RenderBox>(rowFinderAfter);
         final topLeft = box.localToGlobal(Offset.zero);
         expect(topLeft.dy, lessThan(400),
-            reason: 'B-031: target row must land inside the viewport after '
+            reason: 'target row must land inside the viewport after '
                 'animateTo fallback.');
         expect(topLeft.dy + box.size.height, greaterThan(0),
-            reason: 'B-031: target row must land inside the viewport after '
+            reason: 'target row must land inside the viewport after '
                 'animateTo fallback.');
       },
     );
   });
 
-  group('B-032: VoidBrowser drag handle', () {
+  group('VoidBrowser drag handle', () {
     const handleKey = ValueKey('void-browser-drag-handle');
 
     testWidgets('renders when isDismissable=true', (tester) async {
@@ -340,7 +340,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(handleKey), findsOneWidget,
-          reason: 'B-032: drag handle must render when isDismissable=true.');
+          reason: 'drag handle must render when isDismissable=true.');
     });
 
     testWidgets('absent when isDismissable=false', (tester) async {
@@ -370,11 +370,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(handleKey), findsNothing,
-          reason: 'B-032: drag handle must NOT render with the default '
+          reason: 'drag handle must NOT render with the default '
               'isDismissable=false (i.e. fixed presentation).');
     });
 
-    testWidgets('drag handle uses palette fgSecondary and ~40x6 px (B-033)',
+    testWidgets('drag handle uses palette fgSecondary and ~40x6 px',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(400, 600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -414,26 +414,26 @@ void main() {
         matching: find.byKey(const ValueKey('void-browser-drag-handle-pill')),
       );
       expect(pillFinder, findsOneWidget,
-          reason: 'B-032/B-033: handle must expose a keyed pill child.');
+          reason: 'handle must expose a keyed pill child.');
       final pillBox = tester.renderObject<RenderBox>(pillFinder);
-      // B-033 bump: handle is 40 px wide × 6 px tall (was 32×4).
+      // The handle is 40 px wide × 6 px tall (was 32×4).
       expect(pillBox.size.width, closeTo(40.0, 0.5),
-          reason: 'B-033: pill must be 40 px wide (was 32).');
+          reason: 'pill must be 40 px wide (was 32).');
       expect(pillBox.size.height, closeTo(6.0, 0.5),
-          reason: 'B-033: pill must be 6 px tall (was 4).');
+          reason: 'pill must be 6 px tall (was 4).');
 
       final pillWidget = tester.widget<Container>(pillFinder);
       final decoration = pillWidget.decoration as BoxDecoration;
       final ctx = tester.element(handleFinder);
       final palette =
           Theme.of(ctx).extension<AppPalette>()!;
-      // B-033 bump: handle uses fgSecondary (mid contrast) — was fgTertiary.
+      // The handle uses fgSecondary (mid contrast) — was fgTertiary.
       expect(decoration.color, equals(palette.fgSecondary),
-          reason: 'B-033: pill must use palette.fgSecondary (was fgTertiary).');
+          reason: 'pill must use palette.fgSecondary (was fgTertiary).');
     });
   });
 
-  group('B-009: VoidBrowser search', () {
+  group('VoidBrowser search', () {
     testWidgets('debounces rapid query changes', (tester) async {
       await tester.binding.setSurfaceSize(const Size(400, 600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -546,7 +546,7 @@ void main() {
     });
   });
 
-  group('B-030: VoidBrowser press feedback', () {
+  group('VoidBrowser press feedback', () {
     testWidgets(
         'file rows are wrapped in PressFeedback and dip opacity on touch-down',
         (tester) async {

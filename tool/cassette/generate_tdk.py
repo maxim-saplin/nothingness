@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hand-authored vector TDK CDing II cassette layers (no raster/auto-trace).
+"""Hand-authored vector TDK CDing II cassette layers.
 
 All coordinates are authored in the 928x586 reference space. Text is converted
 from selected typefaces to outlines and placed manually.

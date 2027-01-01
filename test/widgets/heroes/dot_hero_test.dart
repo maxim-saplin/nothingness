@@ -49,7 +49,7 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // B-020 — toggleable song info overlay
+  // Toggleable song info overlay
   // ---------------------------------------------------------------------------
 
   testWidgets(
@@ -87,7 +87,7 @@ void main() {
   });
 
   testWidgets(
-      'showSongInfo == true renders Artist (H1) + Song (H2) over the dot (B-046)',
+      'showSongInfo == true renders Artist (H1) + Song (H2) over the dot',
       (tester) async {
     final provider = FakeAudioPlayerProvider(
       songInfo: const SongInfo(
@@ -114,14 +114,14 @@ void main() {
       ),
     );
 
-    // B-046: Dot now uses the shared Artist/Song hierarchy, not title + folder.
+    // Dot now uses the shared Artist/Song hierarchy, not title + folder.
     expect(find.text('Arcade Fire'), findsOneWidget);
     expect(find.text('Wake Up'), findsOneWidget);
     expect(find.text('Indie'), findsNothing);
   });
 
   // ---------------------------------------------------------------------------
-  // B-035 — textScale applied to title typography when showSongInfo is on
+  // textScale applied to title typography when showSongInfo is on
   // ---------------------------------------------------------------------------
   testWidgets(
       'showSongInfo + textScale=1.5 scales the Artist (H1) fontSize by 1.5x',

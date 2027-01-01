@@ -1,9 +1,9 @@
 # Settings + per-screen persistence sweep. No audio required.
-# B-028/B-023: per-skin config must survive screen hops. B-034: SOUND group gating.
+# per-skin config must survive screen hops. SOUND group gating.
 settings open
 shoot settings_open
 settings close
-# transport position cycle (B-022)
+# transport position cycle
 call ext.nothingness.setSetting name=transport value=top
 shoot settings_transport_top
 call ext.nothingness.setSetting name=transport value=off
@@ -14,7 +14,7 @@ mode background
 shoot settings_mode_bg
 mode own
 variant system
-# screen hop: dot -> spectrum -> dot (B-028 per-skin persistence)
+# screen hop: dot -> spectrum -> dot (per-skin persistence)
 screen dot
 settings open
 shoot settings_dot

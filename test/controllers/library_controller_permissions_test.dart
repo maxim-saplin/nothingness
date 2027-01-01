@@ -1,4 +1,4 @@
-// Coverage for B-017: OWN-mode permission gate must depend ONLY on the audio
+// Coverage for OWN-mode permission gate must depend ONLY on the audio
 // permission. Mic and storage must not appear in the request list, and a denied
 // mic must NOT block library access.
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +6,7 @@ import 'package:nothingness/controllers/library_controller.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 void main() {
-  group('LibraryController OWN-mode permission gate (B-017)', () {
+  group('LibraryController OWN-mode permission gate', () {
     test(
       'ownModePermissionList does NOT include microphone or storage',
       () {

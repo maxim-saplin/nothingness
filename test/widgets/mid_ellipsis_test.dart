@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nothingness/widgets/mid_ellipsis.dart';
 
 /// Tests for [MidEllipsis] — the head-truncating widget used by the crumb
-/// and browser rows. The name preserves the backlog entry (B-019); the
+/// and browser rows. The name preserves the backlog entry; the
 /// behaviour is head-truncate-keep-tail under LTR, native tail-ellipsis
 /// under RTL.
 void main() {

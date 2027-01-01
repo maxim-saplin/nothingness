@@ -151,12 +151,12 @@ void main() {
     expect(transport.isPlaying, true, reason: 'Transport should be playing');
   });
 
-  test('B-036: duplicate ended during an in-flight advance does not skip a track',
+  test('duplicate ended during an in-flight advance does not skip a track',
       () async {
     final tracks = createTracks(4);
     // Keep the advance in load() long enough that the duplicate `ended`
     // deterministically arrives *while the first advance is still in flight* —
-    // that is the real B-036 race (a 300 ms poll + a `soundEvents` notification
+    // that is the real duplicate-ended race (a 300 ms poll + a `soundEvents` notification
     // for the same track). A wide window removes timing luck from the test.
     transport.loadDelay = const Duration(milliseconds: 80);
 
@@ -192,7 +192,7 @@ void main() {
         reason: 'a real later ended still advances');
   });
 
-  test('B-037: controller preloads the upcoming track after play', () async {
+  test('controller preloads the upcoming track after play', () async {
     final tracks = createTracks(3);
     await controller.setQueue(tracks);
     // After starting track 0, the next track (track 1) should be preloaded.
@@ -207,7 +207,7 @@ void main() {
     expect(transport.preloadCalls, contains('/path/track_2.opus'));
   });
 
-  test('B-048: a burst of next() taps advances per-tap but loads once',
+  test('a burst of next() taps advances per-tap but loads once',
       () async {
     final tracks = createTracks(6);
     transport.loadDelay = const Duration(milliseconds: 10);
@@ -240,7 +240,7 @@ void main() {
     expect(controller.isPlayingNotifier.value, true);
   });
 
-  test('B-037: no preload at the queue tail', () async {
+  test('no preload at the queue tail', () async {
     final tracks = createTracks(2);
     await controller.setQueue(tracks);
     await pumpUntil(() => controller.currentIndexNotifier.value == 0);

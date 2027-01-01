@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothingness/widgets/press_feedback.dart';
 
-/// B-030: PressFeedback wraps any tappable child and dips its opacity on
+/// PressFeedback wraps any tappable child and dips its opacity on
 /// touch-down so the user gets immediate visual confirmation of their tap.
 /// Calibrated for real-hardware visibility (the previous MediaButton
 /// constants were too subtle on a phone).
@@ -118,7 +118,7 @@ void main() {
     expect(pressed, isTrue, reason: 'onLongPress must pass through');
   });
 
-  test('calibration constants match B-030 spec', () {
+  test('calibration constants match the spec', () {
     expect(PressFeedback.pressedOpacity, 0.4);
     expect(PressFeedback.fadeInDuration, const Duration(milliseconds: 120));
     expect(PressFeedback.fadeOutDuration, const Duration(milliseconds: 200));

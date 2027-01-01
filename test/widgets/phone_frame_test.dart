@@ -14,7 +14,7 @@ void main() {
     expect(find.byType(ColoredBox), findsNothing);
   });
 
-  testWidgets('B-042: frame constrains child size and MediaQuery sees phone dims',
+  testWidgets('frame constrains child size and MediaQuery sees phone dims',
       (tester) async {
     // Desktop-sized surface; the frame should letterbox a 390x844 region.
     tester.view.physicalSize = const Size(1280, 720);

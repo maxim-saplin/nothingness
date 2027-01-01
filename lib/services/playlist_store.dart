@@ -30,7 +30,7 @@ class PlaylistStore {
   final Future<Box<dynamic>> Function(HiveInterface) _openBox;
   final Random _random;
 
-  // B-037: in-flight background persist so [dispose] awaits it before closing
+  // in-flight background persist so [dispose] awaits it before closing
   // the box (resume-index write is off the hot path but must survive shutdown).
   Future<void>? _pendingPersist;
   Timer? _resumeIndexPersistTimer;

@@ -27,8 +27,8 @@ class HeroFlashController extends ChangeNotifier {
 
 /// Touch surface for the hero band. Tap zones: left → previous, centre →
 /// play/pause, right → next. Horizontal drag → relative seek (full width maps
-/// to the whole track; commits once on release). Overlays: tap ring (B-012 /
-/// B-030), directional edge flash, and the seek HUD — all pointer-transparent,
+/// to the whole track; commits once on release). Overlays: tap ring,
+/// directional edge flash, and the seek HUD — all pointer-transparent,
 /// so the GestureDetector owns every hit-test and the child passes through untransformed.
 class HeroFeedbackSurface extends HookWidget {
   const HeroFeedbackSurface({
@@ -91,10 +91,10 @@ class HeroFeedbackSurface extends HookWidget {
   /// Diameter of the tap ring at the end of its expansion.
   static const double ringMaxDiameter = 96.0;
 
-  /// B-030: stroke width of the tap ring outline.
+  /// Stroke width of the tap ring outline.
   static const double ringStrokeWidth = 3.0;
 
-  /// B-030: multiplier applied to the painter's `fgSecondary` alpha.
+  /// Multiplier applied to the painter's `fgSecondary` alpha.
   static const double ringOpacityMultiplier = 1.5;
 
   @override
@@ -130,7 +130,7 @@ class HeroFeedbackSurface extends HookWidget {
         ..forward();
     }
 
-    // B-012: external flash driver — run one flash per controller bump using the
+    // External flash driver — run one flash per controller bump using the
     // recorded direction. useListenable rebuilds on each notify so the effect's
     // [seq] dep changes; the first run (no prior seq) is skipped so a fresh mount
     // doesn't flash spuriously.
@@ -305,7 +305,7 @@ class _TapRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Expand 0 → ringMaxDiameter/2 while fading 1 → 0. B-030: stroke 3 dp +
+    // Expand 0 → ringMaxDiameter/2 while fading 1 → 0. Stroke 3 dp +
     // alpha boosted 1.5× so the ring stays visible on any hero.
     final radius = (HeroFeedbackSurface.ringMaxDiameter / 2) * progress;
     final fade = (1 - progress).clamp(0.0, 1.0);

@@ -66,10 +66,10 @@ void main() {
       expect(matrix.storage[5], scale); // Scale Y
     });
 
-    testWidgets('B-044: clamps explicit scale to a 3.0 ceiling', (
+    testWidgets('clamps explicit scale to a 3.0 ceiling', (
       WidgetTester tester,
     ) async {
-      // 4.0 used to be applied verbatim, overflowing the now-playing header.
+      // 4.0 applied verbatim overflows the now-playing header.
       SettingsService().uiScaleNotifier.value = 4.0;
 
       await tester.pumpWidget(

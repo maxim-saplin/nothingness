@@ -42,7 +42,7 @@ class MediaControllerPage extends HookWidget {
     final settingsService = useMemoized(SettingsService.new);
 
     // Per-session latch so re-toggling background mode doesn't re-open the
-    // Android "Notification access" page (B-006).
+    // Android "Notification access" page.
     final promptedNotifThisSession = useRef(false);
     final isAppInBackground = useRef(false);
 
@@ -89,7 +89,7 @@ class MediaControllerPage extends HookWidget {
         await Permission.microphone.request();
       }
       // Notification-listener access needs a manual settings toggle; open it
-      // only the FIRST time per session (B-006).
+      // only the FIRST time per session.
       final hasListener = await platformChannels.isNotificationAccessGranted();
       if (!hasListener && !promptedNotifThisSession.value) {
         promptedNotifThisSession.value = true;

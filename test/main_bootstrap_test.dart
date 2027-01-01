@@ -1,4 +1,4 @@
-// Structural smoke test for `lib/main.dart` (B-008).
+// Structural smoke test for `lib/main.dart`.
 //
 // Verifies that `runApp` is invoked synchronously: no `await` keyword may
 // appear inside `main()` above the `runApp(` call. The splash-widget
@@ -39,7 +39,7 @@ void main() {
       isFalse,
       reason:
           'main() must reach runApp() synchronously so the splash widget '
-          'gets a chance to paint a cheap first frame (B-008). Move any '
+          'gets a chance to paint a cheap first frame. Move any '
           'await into _BootstrapAppState.initState instead.',
     );
 
@@ -54,7 +54,7 @@ void main() {
       isFalse,
       reason:
           'main() must be `void main()` (not `Future<void> main()`) so '
-          'runApp runs in the same microtask as `main` entry (B-008).',
+          'runApp runs in the same microtask as `main` entry.',
     );
   });
 }

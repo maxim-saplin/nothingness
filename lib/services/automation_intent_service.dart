@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'playback_controller.dart';
 
-/// B-031: receives Android intent actions from `MainActivity` and dispatches
+/// Receives Android intent actions from `MainActivity` and dispatches
 /// them against the in-app player. Warm start arrives via `onAutomationAction`;
 /// cold start is buffered by Kotlin and drained once via
 /// `consumePendingAutomationAction`. Action tokens (`play` / `pause` /
@@ -46,7 +46,7 @@ class AutomationIntentService {
     } on PlatformException catch (e) {
       debugPrint('[AutomationIntentService] drain failed: $e');
     } on MissingPluginException {
-      // Non-Android or pre-B-031 native builds: no channel.
+      // Non-Android, or a native build without the channel.
     }
   }
 

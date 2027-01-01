@@ -88,7 +88,7 @@ Guidance:
     the condition: `pumpUntil(() => index == 2 && transport.isPlaying)`.
 *   **Negative ("stays unchanged" / "event ignored") assertions** → keep a fixed
     settle delay. A late timer can't break a "no change" check, and the delay
-    gives an *erroneous* change a chance to surface (see the B-036 regression and
+    gives an *erroneous* change a chance to surface (see the duplicate-ended regression and
     the interruption tests).
 *   **Inherently time-based tests** (e.g. counting periodic-timer emissions over
     a window) stay on fixed delays — there is no single condition to await.

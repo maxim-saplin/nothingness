@@ -5,7 +5,7 @@ inspect
 shoot browser_root
 up
 inspect
-# browser presentation: swipe-up (B-032/B-033) — screenshot collapsed + expanded
+# browser presentation: swipe-up — screenshot collapsed + expanded
 call ext.nothingness.setSetting name=browserPresentation value=swipe_up
 shoot browser_swipeup
 call ext.nothingness.setSetting name=browserPresentation value=fixed

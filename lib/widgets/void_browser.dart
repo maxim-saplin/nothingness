@@ -55,19 +55,19 @@ class VoidBrowser extends HookWidget {
   /// (so the crumb in [VoidScreen] can read `currentPath`).
   final LibraryController? controller;
 
-  /// Imperative handle the parent uses to drive [scrollToTrack] (B-015).
+  /// Imperative handle the parent uses to drive [scrollToTrack].
   final VoidBrowserController? browserController;
 
   /// Externally-owned search controller; when provided we render search results
   /// when its text is non-empty, otherwise only the tree.
   final TextEditingController? searchController;
 
-  /// B-032: when true, render a drag-handle pill and wrap the header band in a
+  /// When true, render a drag-handle pill and wrap the header band in a
   /// drag-down close gesture. Set by the parent only for an expanded swipe-up
   /// browser; fixed presentation has no close affordance.
   final bool isDismissable;
 
-  /// B-032: fired when the drag-down threshold is crossed on the header band;
+  /// Fired when the drag-down threshold is crossed on the header band;
   /// the parent collapses the browser. Ignored when [isDismissable] is false.
   final VoidCallback? onDragDownClose;
 
@@ -90,7 +90,7 @@ class VoidBrowser extends HookWidget {
     );
     useEffect(() => ownsController ? ctrl.dispose : null, [ctrl]);
 
-    // B-015: one ScrollController shared by the folder + search-results ListViews
+    // One ScrollController shared by the folder + search-results ListViews
     // (mutually exclusive, so no conflict). The per-track GlobalKeys (KeyedSubtree
     // wrappers) give Scrollable.ensureVisible a stable target across rebuilds.
     final scroll = useScrollController();
@@ -111,7 +111,7 @@ class VoidBrowser extends HookWidget {
         searchTerm.value == term;
 
     Future<void> runSearch(String term, int request) async {
-      // B-009: search spans the whole library — Android MediaStore cache on
+      // Search spans the whole library — Android MediaStore cache on
       // Android, currently-loaded tracks elsewhere.
       final localTracks = ctrl.isAndroid
           // Display the on-disk filename (sans extension), matching browser/hero.
@@ -172,7 +172,7 @@ class VoidBrowser extends HookWidget {
       return null;
     }, [ctrl, ctrl.webDavSnapshotRevisionNotifier.value]);
 
-    /// B-015 / B-031: centre the row for [path] in view; skips when the track
+    /// Centre the row for [path] in view; skips when the track
     /// isn't in the current folder. A SliverList won't lazy-build a far-offscreen
     /// row in one frame, so we pump up to 30 frames (~500 ms) for its GlobalKey
     /// context, then centre via Scrollable.ensureVisible, falling back to animateTo.
@@ -263,7 +263,7 @@ class VoidBrowser extends HookWidget {
     void playOneShot(AudioTrack track) =>
         context.read<PlaybackController>().playOneShot(track);
 
-    // B-014: install the visible result list as a search-session sub-queue with
+    // Install the visible result list as a search-session sub-queue with
     // the tapped track active; the prior queue is restored on search dismiss.
     void playSearchResult(AudioTrack track) {
       final results = searchResults.value;
@@ -361,7 +361,7 @@ class VoidBrowser extends HookWidget {
 
     Widget fileRow(
         AudioTrack track, LibraryController controller, _BrowserTheme t) {
-      // B-015: per-track GlobalKey via KeyedSubtree gives Scrollable.ensureVisible
+      // per-track GlobalKey via KeyedSubtree gives Scrollable.ensureVisible
       // a stable target; the inner row's ValueKey still drives QA taps + identity.
       return KeyedSubtree(
         key: rowKeys.putIfAbsent(track.path, GlobalKey.new),
@@ -453,7 +453,7 @@ class VoidBrowser extends HookWidget {
     }
 
     /// Search title: plain mid-ellipsis when unmatched, else a rich span with the
-    /// match in fgPrimary. B-019: the highlight branch uses tail-ellipsis.
+    /// match in fgPrimary. The highlight branch uses tail-ellipsis.
     Widget searchTitleLabel(
         String title, String term, TextStyle style, AppPalette palette) {
       final i = title.toLowerCase().indexOf(term);
@@ -475,7 +475,7 @@ class VoidBrowser extends HookWidget {
       final parent = WebDavTrackPath.isRemote(track.path)
           ? WebDavTrackPath.basename(WebDavTrackPath.parent(track.path))
           : p.basename(p.dirname(track.path));
-      // B-014: tapping installs the result list as a sub-queue starting at the
+      // Tapping installs the result list as a sub-queue starting at the
       // tapped track (located by path); see [playSearchResult]. Shares the row
       // scaffold with [row] via [titleWidget] — only the title span (search
       // highlight) and the trailing parent-folder hint differ.
@@ -543,7 +543,7 @@ class VoidBrowser extends HookWidget {
       if (rows.isEmpty) return empty('empty', t);
 
       // Bottom-anchored: reverse so the first DOM child sits at the visual bottom,
-      // and reverse the children so on-screen order matches reading order. B-006:
+      // and reverse the children so on-screen order matches reading order.
       // cacheExtent 0 + hardEdge clip stop the reverse-axis cache pre-painting rows
       // above the viewport that would ghost into the hero area.
       return ListView(
@@ -597,7 +597,7 @@ class VoidBrowser extends HookWidget {
       },
     );
 
-    // B-032: when dismissable, stack a drag handle + close-gesture header above
+    // When dismissable, stack a drag handle + close-gesture header above
     // the list; the gesture wraps only the header so list drags keep scrolling.
     final Widget body = isDismissable
         ? Column(children: [
@@ -638,8 +638,8 @@ class _BrowserTheme {
       TextStyle(color: color, fontFamily: type.monoFamily, fontSize: size);
 }
 
-/// B-032: header band atop the open swipe-up browser — drag-handle pill + a
-/// dual-threshold drag-down-to-close gesture (B-027 pattern: fires on distance
+/// Header band atop the open swipe-up browser — drag-handle pill + a
+/// dual-threshold drag-down-to-close gesture (pattern: fires on distance
 /// [_distanceThreshold] OR velocity [_velocityThreshold], `_fired` latch
 /// prevents double-firing). Only the band hosts the gesture; the list scrolls free.
 class _DragHandleAndCloseRegion extends StatefulWidget {
@@ -657,7 +657,7 @@ class _DragHandleAndCloseRegion extends StatefulWidget {
 }
 
 class _DragHandleAndCloseRegionState extends State<_DragHandleAndCloseRegion> {
-  // B-032 / B-027: 60 dp distance OR > 300 dp/s end-velocity, whichever first.
+  // 60 dp distance OR > 300 dp/s end-velocity, whichever first.
   static const double _distanceThreshold = 60;
   static const double _velocityThreshold = 300;
 
@@ -694,12 +694,12 @@ class _DragHandleAndCloseRegionState extends State<_DragHandleAndCloseRegion> {
       child: Container(
         key: const ValueKey('void-browser-drag-handle'),
         width: double.infinity,
-        // B-033: 10 px band so the pill reads as separate from the list.
+        // 10 px band so the pill reads as separate from the list.
         padding: const EdgeInsets.symmetric(vertical: 10),
         alignment: Alignment.center,
         child: Container(
           key: const ValueKey('void-browser-drag-handle-pill'),
-          // B-033: 40×6 fgSecondary pill (was 32×4 fgTertiary, near-invisible).
+          // 40×6 fgSecondary pill (was 32×4 fgTertiary, near-invisible).
           width: 40,
           height: 6,
           decoration: BoxDecoration(
@@ -713,7 +713,7 @@ class _DragHandleAndCloseRegionState extends State<_DragHandleAndCloseRegion> {
 }
 
 /// One browser row: a divider-underlined [PressFeedback] that overlays a faint
-/// [previewGlyph] while a long-press is held (B-030 press feedback).
+/// [previewGlyph] while a long-press is held (press feedback).
 class _VoidRow extends StatefulWidget {
   const _VoidRow({
     required this.rowKey,

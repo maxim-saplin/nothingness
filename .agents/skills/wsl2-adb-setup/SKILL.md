@@ -5,7 +5,7 @@ description: Use this skill when the user asks to set up ADB, configure Android 
 
 # WSL2 → Windows ADB Setup
 
-This skill sets up secure, reliable ADB connectivity between a WSL2 Linux environment and an Android emulator (or device) running on the Windows host. It guides the user step by step, validates each stage, and leaves the system in a working state for both interactive use and autonomous (yolo-mode) agent operation.
+This skill sets up secure, reliable ADB connectivity between a WSL2 Linux environment and an Android emulator (or device) running on the Windows host. It guides the user step by step, validates each stage, and leaves the system in a working state for both interactive use and autonomous agent operation.
 
 ## Why This Is Needed
 
@@ -20,7 +20,7 @@ WSL2 runs in a NAT-isolated Linux VM. The Android Emulator runs as a Windows pro
 | Security | ⚠️ Allows arbitrary Windows code execution from WSL2 | ✅ Isolated — only ports are shared |
 | Recommended | No | **Yes** |
 
-**Always recommend Option C (mirrored networking).** Option A (calling `adb.exe` from WSL2) is a security hole — it lets any process in WSL2 run arbitrary Windows binaries with your Windows user's full privileges. In yolo/autonomous mode that blast radius is unacceptable.
+**Always recommend Option C (mirrored networking).** Option A (calling `adb.exe` from WSL2) is a security hole — it lets any process in WSL2 run arbitrary Windows binaries with your Windows user's full privileges. In autonomous mode that blast radius is unacceptable.
 
 ---
 
@@ -183,7 +183,7 @@ After setup, confirm all of these pass:
 - [ ] `adb shell getprop sys.boot_completed` returns `1`
 - [ ] `adb shell` is interactive
 - [ ] No `ADB_SERVER_SOCKET` env var needed
-- [ ] Agent (Claude yolo mode) can run `adb` commands without special configuration
+- [ ] An agent can run `adb` commands without special configuration
 - [ ] `/etc/wsl.conf` contains `[interop]`, `enabled=false`, `appendWindowsPath=false`
 - [ ] After `wsl --shutdown`, `cmd.exe` is not callable from WSL
 

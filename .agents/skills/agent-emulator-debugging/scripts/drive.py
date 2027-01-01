@@ -472,7 +472,7 @@ _PHONE_PRESETS = {
 
 
 def cmd_emulate(args) -> int:
-    """drive.py emulate <phone|small|tall|tiny|off|WxH>  (B-042 phone frame)."""
+    """drive.py emulate <phone|small|tall|tiny|off|WxH>  (phone frame)."""
     spec = _PHONE_PRESETS.get(args.spec, args.spec)
     res = _ext_resilient("ext.nothingness.setSetting",
                          {"name": "phoneFrame", "value": spec})
@@ -481,7 +481,7 @@ def cmd_emulate(args) -> int:
 
 
 def cmd_window(args) -> int:
-    """drive.py window <w> <h>  (B-042) — set an exact phone-frame size."""
+    """drive.py window <w> <h>  — set an exact phone-frame size."""
     res = _ext_resilient("ext.nothingness.setSetting",
                          {"name": "phoneFrame", "value": f"{args.width}x{args.height}"})
     print(json.dumps(res, indent=2))
@@ -1498,7 +1498,7 @@ def _recommend(host, fdevs, adb_info, live, ftargets) -> dict[str, Any]:
             "drive_target": "android",
             "next": _android_launch_command(serial),
             "why": (f"adb sees {serial}; x86_64 build required on an x86 "
-                    "emulator (see B-045)"),
+                    "emulator"),
         }
     return {
         "status": "no-target",
@@ -1686,7 +1686,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("kvs", nargs="*")
     sp.set_defaults(func=cmd_call)
 
-    # B-042: debug phone-frame on the desktop build.
+    # Debug phone-frame on the desktop build.
     sp = sub.add_parser(
         "emulate",
         help="phone-frame the desktop app: phone|small|tall|tiny|off|WxH",
@@ -1694,7 +1694,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("spec", help="preset (phone|small|tall|tiny|off) or WxH e.g. 390x844")
     sp.set_defaults(func=cmd_emulate)
 
-    sp = sub.add_parser("window", help="set exact phone-frame size (B-042)")
+    sp = sub.add_parser("window", help="set exact phone-frame size")
     sp.add_argument("width", type=int)
     sp.add_argument("height", type=int)
     sp.set_defaults(func=cmd_window)

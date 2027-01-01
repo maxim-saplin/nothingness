@@ -9,7 +9,7 @@ import '../../theme/app_palette.dart';
 import 'base_hero_container.dart';
 import 'hero_title_block.dart';
 
-/// Dot visualisation embedded in the Void hero slot: a single pulsing circle whose radius tracks the spectrum's bass energy (Void chrome owns transport). When [DotScreenConfig.showSongInfo] is true (B-020) the active track's Artist (H1) / Song (H2) overlay the top of the band in a [Stack] above the centered dot, using the shared [HeroTitleBlock] (B-046). The dot is clamped to a fraction of the smallest dimension so it never overflows.
+/// Dot visualisation embedded in the Void hero slot: a single pulsing circle whose radius tracks the spectrum's bass energy (Void chrome owns transport). When [DotScreenConfig.showSongInfo] is true the active track's Artist (H1) / Song (H2) overlay the top of the band in a [Stack] above the centered dot, using the shared [HeroTitleBlock]. The dot is clamped to a fraction of the smallest dimension so it never overflows.
 class DotHero extends StatelessWidget {
   const DotHero({super.key, required this.config});
 
@@ -60,7 +60,7 @@ class DotHero extends StatelessWidget {
                   ),
                 ),
               ),
-              // Optional song-info overlay pinned to the top of the hero band (B-020), above the dot.
+              // Optional song-info overlay pinned to the top of the hero band, above the dot.
               if (config.showSongInfo)
                 Positioned(
                   left: 0,

@@ -40,7 +40,7 @@ class RetroTicker extends HookWidget {
           return;
         }
 
-        // B-052: Do not rebuild when the app is in the background. Kept simple
+        // Do not rebuild when the app is in the background. Kept simple
         // without hook overhead since it's just a skip frame.
         final state = WidgetsBinding.instance.lifecycleState;
         if (state != null && state != AppLifecycleState.resumed) {

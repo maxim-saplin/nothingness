@@ -503,7 +503,7 @@ class PlaybackBloc extends Bloc<PbEvent, PbState> {
       }
 
       // Commit the index now (before the heavy load) so the hero advances and a
-      // duplicate ended sees PbLoading (B-036). A genuinely missing/unreadable
+      // duplicate ended sees PbLoading. A genuinely missing/unreadable
       // track is detected by the transport load failing — no separate
       // File.exists() preflight (it false-negatives on Android scoped storage,
       // where the playable source is a content URI, not the raw path).
@@ -755,7 +755,7 @@ class PlaybackBloc extends Bloc<PbEvent, PbState> {
   // ---- transport / system events (sequential) ------------------------------
 
   Future<void> _onEnded(TrackEnded event, Emitter<PbState> emit) async {
-    // B-036: an advance is already in flight (we're loading the next track) →
+    // An advance is already in flight (we're loading the next track) →
     // ignore a duplicate/stale ended so we don't double-advance.
     if (state is PbLoading) return;
     // Only auto-advance if we were actually playing — a stale ended while

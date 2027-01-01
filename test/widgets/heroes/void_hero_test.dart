@@ -19,7 +19,7 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // B-040 — Artist (H1) + Song title (H2) hierarchy
+  // Artist (H1) + Song title (H2) hierarchy
   // ---------------------------------------------------------------------------
   testWidgets('renders Artist (H1) above Song title (H2) when a song plays', (
     tester,
@@ -39,7 +39,7 @@ void main() {
     await tester.pumpWidget(wrapWithProvider(provider, const VoidHero()));
     await tester.pump();
 
-    // B-040: artist is now displayed (was never shown before); the parent
+    // Artist is now displayed (was never shown before); the parent
     // folder name ("Indie") is no longer used as the subtitle.
     expect(find.text('Arcade Fire'), findsOneWidget);
     expect(find.text('Wake Up'), findsOneWidget);
@@ -63,7 +63,7 @@ void main() {
     expect(artist.style!.fontSize!, greaterThan(song.style!.fontSize!));
   });
 
-  testWidgets('falls back to song title as H1 when artist is empty (B-040)', (
+  testWidgets('falls back to song title as H1 when artist is empty', (
     tester,
   ) async {
     final provider = FakeAudioPlayerProvider(
@@ -93,7 +93,7 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // B-035 / B-040 — textScale scales BOTH heading levels
+  // textScale scales BOTH heading levels
   // ---------------------------------------------------------------------------
   testWidgets('textScale=0.8 scales both Artist and Song fontSize by 0.8x',
       (tester) async {

@@ -75,7 +75,7 @@ $D pause | $D resume | $D next | $D prev | $D seek 1:23
 $D pref void_hint_shown=false:bool            # types: bool|int|string
 $D clearpref void_hint_shown
 
-# Phone-frame the desktop build to repro portrait-phone layout (B-042; debug only)
+# Phone-frame the desktop build to repro portrait-phone layout (debug only)
 $D emulate phone                              # preset 390x844 (also: small|tall|tiny|off)
 $D emulate 360x800                            # arbitrary WxH
 $D window 390 844                             # exact size; $D emulate off to clear
@@ -118,9 +118,9 @@ The five runtime-inspection lenses (`probe`/`frames`/`timeline`/`profile`/`break
 
 ## Hazards
 
-- **Cadence ≤5/s with jitter** for mutating RPCs (`setSetting`/`setPreference` cost ~140 ms each on emulator). Above ~7/s the response queue backs up and *looks* like a wedged isolate (it just hasn't drained). Hammering the same path (20+ ops <100 ms) belongs in a widget test (`test/p6_adversarial_test.dart`), not the VM service. Recovery if a session hangs: `rm -f "${DRIVE_WS_CACHE:-/tmp/drive_vm_ws.txt}" && $D restart`.
+- **Cadence ≤5/s with jitter** for mutating RPCs (`setSetting`/`setPreference` cost ~140 ms each on emulator). Above ~7/s the response queue backs up and *looks* like a wedged isolate (it just hasn't drained). Hammering the same path (20+ ops <100 ms) belongs in a widget test (`test/adversarial_test.dart`), not the VM service. Recovery if a session hangs: `rm -f "${DRIVE_WS_CACHE:-/tmp/drive_vm_ws.txt}" && $D restart`.
 - **Never kill the live `flutter run`.** No `adb shell am force-stop`, `pm clear`, or `pm revoke` against `com.saplin.nothingness` — they trigger `Lost connection to device` + a 60-90 s rebuild. `$D reset` wraps the same hazard, so it refuses (exit 1) when a live run is detected; pass `--force` only if you accept the rebuild. To reset isolate state without wiping app data, use `$D restart` (hot restart). For audio-focus/transport exercises use the cheap side-channel: `$D call ext.nothingness.simulateInterruption …`, `$D pause`/`$D resume`.
-- **Velocity-gated gestures need widget tests.** `adb shell input swipe` injects fixed-cadence synthetic events whose computed velocity is far below a real flick, so hero swipes / `PageView` flings / dismissibles silently no-op. Don't chase them via adb/VM service — regress with `tester.fling(finder, Offset(dx, 0), velocity)` (see `test/screens/void_screen_test.dart`, B-027). ADB swipes are fine for coarse distance-only pan/scroll.
+- **Velocity-gated gestures need widget tests.** `adb shell input swipe` injects fixed-cadence synthetic events whose computed velocity is far below a real flick, so hero swipes / `PageView` flings / dismissibles silently no-op. Don't chase them via adb/VM service — regress with `tester.fling(finder, Offset(dx, 0), velocity)` (see `test/screens/void_screen_test.dart`). ADB swipes are fine for coarse distance-only pan/scroll.
 - **`breakpoint` pauses the UI isolate → run it ALONE.** While paused, *every* `ext.nothingness.*` extension (and any other driver) is frozen — never run it concurrently with another `drive.py` call. It always `removeBreakpoint`+`resume`s in a `finally`; if orphaned, recover with `rm -f "${DRIVE_WS_CACHE:-/tmp/drive_vm_ws.txt}" && $D restart`. `--trigger next` no-ops at the last queue index — use `--trigger prev` from the end.
 - **`frames` is empty on the headless Linux build.** `addTimingsCallback` fires only for on-screen compositor frames; background-only activity (a skip storm with no visible change) leaves `count=0`. It populates on real UI churn (navigation, hero rebuilds) and is the primary jank lens on Android. On Linux, prove UI-isolate blocking with `timeline`+`breakpoint`.
 
@@ -177,12 +177,12 @@ If you intentionally want the historical shared paths, leave the env vars unset 
 
 Library permissions are a no-op on desktop; stage audio by passing any readable absolute host path to `$D play`. The only feature gap vs Android is MediaStore-backed library scans (Android-only); desktop is folder-based.
 
-### Android (emulator or device), x86_64
+### Android (emulator or device)
 
-On an x86_64 emulator you **must** build x86_64. This project's `android/app/build.gradle.kts` defaults `target-platform`/abiFilters to the device ABI (arm64 on release for size); a default `flutter run` cross-compiles `flutter_soloud` for arm64, which fails on the snap Flutter toolchain (host glibc headers leak into the NDK aarch64 sysroot — **B-045**). Set the ABI explicitly:
+Debug builds use the connected device's ABI, so no flags are needed:
 
 ```bash
-CI_EMULATOR_ABI=x86_64 flutter run -d emulator-5554 --debug -t dev/main_debug.dart
+flutter run -d emulator-5554 --debug -t dev/main_debug.dart
 ```
 
 Then prepare the device once (idempotent — fine to re-run after a reinstall):

@@ -213,7 +213,7 @@ void main() {
   );
 
   blocTest<PlaybackBloc, PbState>(
-    'B-036: duplicate ended during in-flight advance does not double-skip',
+    'duplicate ended during in-flight advance does not double-skip',
     build: () => build(n: 4),
     act: (b) async {
       tx.loadDelay = const Duration(milliseconds: 50);

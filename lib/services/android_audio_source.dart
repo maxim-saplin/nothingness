@@ -18,7 +18,7 @@ Future<Uint8List?> readAndroidAudioBytes(String path) async {
   return readAudioBytesViaChannel(path);
 }
 
-/// B-049 spike: open [path] as a content-URI file descriptor and return a
+/// Open [path] as a content-URI file descriptor and return a
 /// `/proc/self/fd/N` path. SoLoud's `loadFile` reads+decodes it in the compute
 /// isolate, so no whole-file bytes cross onto the UI isolate. Caller MUST
 /// [closeAndroidAudioFd] after the load to release the descriptor.

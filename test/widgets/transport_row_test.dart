@@ -78,7 +78,7 @@ void main() {
     expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
   });
 
-  // B-012: touch-down on a transport button drops the icon's opacity for
+  // touch-down on a transport button drops the icon's opacity for
   // immediate visual feedback; releasing restores it.
   testWidgets('play button dips on touch-down and restores on release', (
     tester,
@@ -112,7 +112,7 @@ void main() {
     expect(opacity.opacity, 1.0);
   });
 
-  // B-030 follow-up: the transport row must use the universal
+  // The transport row must use the universal
   // PressFeedback wrapper (0.4 dip, 120 ms / 200 ms fade), not the legacy
   // _TouchDownDimmer constants (0.45 / 80 ms). All three icon buttons
   // (prev / play / next) must be wrapped.
@@ -134,7 +134,7 @@ void main() {
       expect(
         tester.widget(btn),
         isA<PressFeedback>(),
-        reason: 'B-030 follow-up: $key must BE a PressFeedback widget.',
+        reason: '$key must BE a PressFeedback widget.',
       );
     }
 
@@ -152,14 +152,14 @@ void main() {
       opacity.opacity,
       PressFeedback.pressedOpacity,
       reason:
-          'B-030 follow-up: transport press dip must match the '
+          'transport press dip must match the '
           'universal PressFeedback.pressedOpacity (0.4), not the legacy '
           '_TouchDownDimmer 0.45.',
     );
     expect(
       PressFeedback.pressedOpacity,
       0.4,
-      reason: 'Calibration constant must remain 0.4 per B-030.',
+      reason: 'Calibration constant must remain 0.4.',
     );
     await gesture.up();
     await tester.pumpAndSettle();

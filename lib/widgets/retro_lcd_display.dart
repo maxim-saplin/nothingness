@@ -24,7 +24,7 @@ class RetroLcdDisplay extends StatelessWidget {
   final String fontFamily;
   final Color textColor;
 
-  /// B-041: multiplier on the LCD font sizes (still derived from the LCD rect height) so Polo participates in the per-screen text-size control.
+  /// Multiplier on the LCD font sizes (still derived from the LCD rect height) so Polo participates in the per-screen text-size control.
   final double textScale;
 
   const RetroLcdDisplay({
@@ -39,7 +39,7 @@ class RetroLcdDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Responsive font sizes from available height, scaled by the per-screen multiplier (B-041).
+        // Responsive font sizes from available height, scaled by the per-screen multiplier.
         final h = constraints.maxHeight;
         final song = songInfo;
 

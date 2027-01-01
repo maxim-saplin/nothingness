@@ -59,7 +59,7 @@ void main() {
         final json = {'type': 'spectrum'};
         final config = ScreenConfig.fromJson(json) as SpectrumScreenConfig;
 
-        // B-041: fromJson defaults must equal the const constructor defaults
+        // fromJson defaults must equal the const constructor defaults
         // so a first run and a missing-key reload agree.
         const defaults = SpectrumScreenConfig();
         expect(config.showMediaControls, defaults.showMediaControls);
@@ -70,7 +70,7 @@ void main() {
         expect(config.mediaControlColorScheme, defaults.mediaControlColorScheme);
         expect(config.textColorScheme, defaults.textColorScheme);
         // Explicit values (these are the const defaults today).
-        expect(config.textScale, 1.0); // B-046: aligned with Void.
+        expect(config.textScale, 1.0); // Aligned with Void.
         expect(config.spectrumHeightFactor, 0.5);
         expect(config.mediaControlScale, 0.6);
         expect(config.mediaControlColorScheme, SpectrumColorScheme.cyan);
@@ -126,11 +126,11 @@ void main() {
         expect(config.dotOpacity, 1.0);
         expect(config.textOpacity, 1.0);
         expect(config.sensitivity, 1.5);
-        // B-020: showSongInfo defaults to false (minimalist identity).
+        // showSongInfo defaults to false (minimalist identity).
         expect(config.showSongInfo, isFalse);
       });
 
-      test('showSongInfo round-trips through toJson / fromJson (B-020)', () {
+      test('showSongInfo round-trips through toJson / fromJson', () {
         const config = DotScreenConfig(showSongInfo: true);
         final json = config.toJson();
         expect(json['showSongInfo'], isTrue);
@@ -139,7 +139,7 @@ void main() {
         expect(restored.showSongInfo, isTrue);
       });
 
-      test('copyWith preserves and overrides showSongInfo (B-020)', () {
+      test('copyWith preserves and overrides showSongInfo', () {
         const config = DotScreenConfig();
         expect(config.showSongInfo, isFalse);
 
@@ -214,11 +214,11 @@ void main() {
         expect(config.backgroundImagePath, 'assets/images/polo.webp');
         expect(config.fontFamily, 'Press Start 2P');
         expect(config.textColor, const Color(0xFF000000));
-        // B-041: Polo gains a text-size control; default 1.0.
+        // Polo gains a text-size control; default 1.0.
         expect(config.textScale, 1.0);
       });
 
-      // B-041 — Polo participates in the per-screen text-size control.
+      // Polo participates in the per-screen text-size control.
       test('textScale round-trips through toJson / fromJson and copyWith', () {
         const config = PoloScreenConfig(textScale: 1.3);
         final json = config.toJson();
@@ -245,9 +245,9 @@ void main() {
     });
 
     // -------------------------------------------------------------------------
-    // B-034 — usesVisualizer per-hero gate
+    // usesVisualizer per-hero gate
     // -------------------------------------------------------------------------
-    group('usesVisualizer (B-034)', () {
+    group('usesVisualizer', () {
       test('SpectrumScreenConfig.usesVisualizer == true', () {
         expect(const SpectrumScreenConfig().usesVisualizer, isTrue);
       });
@@ -266,9 +266,9 @@ void main() {
     });
 
     // -------------------------------------------------------------------------
-    // B-035 — per-hero textScale on Dot and Void
+    // per-hero textScale on Dot and Void
     // -------------------------------------------------------------------------
-    group('DotScreenConfig textScale (B-035)', () {
+    group('DotScreenConfig textScale', () {
       test('defaults to 1.0', () {
         expect(const DotScreenConfig().textScale, 1.0);
       });
@@ -303,7 +303,7 @@ void main() {
       });
     });
 
-    group('VoidScreenConfig textScale (B-035)', () {
+    group('VoidScreenConfig textScale', () {
       test('defaults to 1.0', () {
         expect(const VoidScreenConfig().textScale, 1.0);
       });
@@ -365,7 +365,7 @@ void main() {
         );
       });
 
-      test('round-trips the new v5 variant', () {
+      test('round-trips the v5 variant', () {
         const config = CassetteScreenConfig(variant: CassetteVariant.v5);
         final restored =
             ScreenConfig.fromJson(config.toJson()) as CassetteScreenConfig;

@@ -48,7 +48,7 @@ Future<void> _pump(
   await tester.pump();
 }
 
-/// Test seam for B-015: a LibraryController that publishes a preset
+/// Test seam for a LibraryController that publishes a preset
 /// `currentPath` + `tracks` without touching the real filesystem, and
 /// records calls to `loadFolder`.
 class _RecordingLibraryController extends LibraryController {
@@ -138,7 +138,7 @@ void main() {
     });
   });
 
-  group('VoidScreen search crumb (B-013)', () {
+  group('VoidScreen search crumb', () {
     // Helper: enter search mode by long-pressing the crumb.
     Future<void> openSearch(WidgetTester tester) async {
       // Long-press by tap-down + hold + release. We target the path readout
@@ -166,7 +166,7 @@ void main() {
       final context = tester.element(tfFinder);
       final typography = Theme.of(context).extension<AppTypography>()!;
       expect(fontSize, equals(typography.rowSize),
-          reason: 'B-013: search input must match row-size, not crumbSize.');
+          reason: 'search input must match row-size, not crumbSize.');
     });
 
     testWidgets('tap on void-search-close ValueKey closes search',
@@ -177,7 +177,7 @@ void main() {
 
       final closeFinder = find.byKey(const ValueKey('void-search-close'));
       expect(closeFinder, findsOneWidget,
-          reason: 'B-013: × must be reachable by ValueKey for QA tap.');
+          reason: '× must be reachable by ValueKey for QA tap.');
       await tester.tap(closeFinder);
       await tester.pumpAndSettle();
 
@@ -195,7 +195,7 @@ void main() {
       final crumbRegion =
           find.byKey(const ValueKey('void-search-crumb-region'));
       expect(crumbRegion, findsOneWidget,
-          reason: 'B-013: search crumb must expose a drag-down dismissal '
+          reason: 'search crumb must expose a drag-down dismissal '
               'gesture region.');
       await tester.fling(crumbRegion, const Offset(0, 200), 1000);
       await tester.pumpAndSettle();
@@ -205,7 +205,7 @@ void main() {
     });
 
     testWidgets(
-        'focus-out collapses search even with a non-empty query (B-013)',
+        'focus-out collapses search even with a non-empty query',
         (tester) async {
       await _pump(tester, const SpectrumScreenConfig());
       await openSearch(tester);
@@ -221,25 +221,25 @@ void main() {
       FocusScope.of(tfContext).unfocus();
       await tester.pumpAndSettle();
 
-      // Per B-013 policy: focus-out collapses regardless of query.
+      // Policy: focus-out collapses regardless of query.
       expect(find.byType(TextField), findsNothing,
-          reason: 'B-013: focus-out must collapse search even with a '
+          reason: 'focus-out must collapse search even with a '
               'non-empty query.');
       expect(find.text('~'), findsOneWidget);
     });
   });
 
-  group('B-018: per-skin transport contract', () {
+  group('per-skin transport contract', () {
     test('hostsChromeTransport: hosted heroes true, Polo false', () {
       expect(const VoidScreenConfig().hostsChromeTransport, isTrue,
-          reason: 'B-018: Void hero hosts the chrome transport row.');
+          reason: 'Void hero hosts the chrome transport row.');
       expect(const SpectrumScreenConfig().hostsChromeTransport, isTrue,
-          reason: 'B-018: Spectrum hero hosts the chrome transport row.');
+          reason: 'Spectrum hero hosts the chrome transport row.');
       expect(const DotScreenConfig().hostsChromeTransport, isTrue,
-          reason: 'B-018: Dot hero hosts the chrome transport row.');
+          reason: 'Dot hero hosts the chrome transport row.');
       expect(const PoloScreenConfig().hostsChromeTransport, isFalse,
           reason:
-              'B-018: Polo is bespoke — the shell must NOT paint a chrome '
+              'Polo is bespoke — the shell must NOT paint a chrome '
               'transport row over Polo.');
     });
 
@@ -270,7 +270,7 @@ void main() {
       // The hero band must end at (or above) the transport row's top edge
       // — heroes never paint behind the transport row.
       expect(heroBottom, lessThanOrEqualTo(transportTop + 0.5),
-          reason: 'B-018: hosted hero band must end at the transport row.');
+          reason: 'hosted hero band must end at the transport row.');
     });
 
     testWidgets(
@@ -282,7 +282,7 @@ void main() {
 
       expect(find.byType(TransportRow), findsNothing,
           reason:
-              'B-018: with transport=off, the chrome must not paint a row.');
+              'with transport=off, the chrome must not paint a row.');
       // The hero should be present and its height should exceed the prior
       // (bottom) layout's hero band — i.e. there is no transport carve-out.
       final heroFinder = find.byType(SpectrumHero);
@@ -300,7 +300,7 @@ void main() {
 
       expect(find.byType(PoloHero), findsOneWidget);
       expect(find.byType(TransportRow), findsNothing,
-          reason: 'B-018: Polo is bespoke — chrome transport row must be '
+          reason: 'Polo is bespoke — chrome transport row must be '
               'suppressed regardless of the global transport setting.');
     });
 
@@ -313,11 +313,11 @@ void main() {
 
       expect(find.byType(PoloHero), findsOneWidget);
       expect(find.byType(TransportRow), findsNothing,
-          reason: 'B-018: Polo stays bespoke under transport=top too.');
+          reason: 'Polo stays bespoke under transport=top too.');
     });
   });
 
-  group('B-015: crumb jump-to-now-playing glyph', () {
+  group('crumb jump-to-now-playing glyph', () {
     const glyphKey = ValueKey('void-crumb-jump-to-playing');
 
     testWidgets('hidden when nothing is playing', (tester) async {
@@ -329,7 +329,7 @@ void main() {
           libraryController: controller);
       expect(find.byKey(glyphKey), findsNothing,
           reason:
-              'B-015: glyph must be hidden when there is no song to jump to.');
+              'glyph must be hidden when there is no song to jump to.');
     });
 
     testWidgets(
@@ -354,7 +354,7 @@ void main() {
           provider: provider, libraryController: controller);
       expect(find.byKey(glyphKey), findsNothing,
           reason:
-              'B-015: glyph must be hidden when already in the playing folder.');
+              'glyph must be hidden when already in the playing folder.');
     });
 
     testWidgets('visible when dirname(playing) != currentPath',
@@ -380,15 +380,15 @@ void main() {
       final glyph = find.byKey(glyphKey);
       expect(glyph, findsOneWidget,
           reason:
-              'B-015: glyph must be visible when playing track is in a '
+              'glyph must be visible when playing track is in a '
               'different folder.');
 
-      // 44x44 hit target per Material guideline (matches B-013 pattern).
+      // 44x44 hit target per Material guideline (matches the search crumb).
       final box = tester.renderObject<RenderBox>(glyph);
       expect(box.size.width, greaterThanOrEqualTo(44.0),
-          reason: 'B-015: hit target width must be >= 44px.');
+          reason: 'hit target width must be >= 44px.');
       expect(box.size.height, greaterThanOrEqualTo(44.0),
-          reason: 'B-015: hit target height must be >= 44px.');
+          reason: 'hit target height must be >= 44px.');
     });
 
     testWidgets(
@@ -416,21 +416,21 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(controller.loadFolderCalls, contains('/lib/Music/Indie'),
-          reason: 'B-015: tap must navigate to the playing track\'s '
+          reason: 'tap must navigate to the playing track\'s '
               'parent folder.');
 
       // After the jump, the glyph must eventually disappear (dirname ==
-      // currentPath). B-031 added a 200ms hide-only debounce so the glyph
+      // currentPath). There is a 200ms hide-only debounce so the glyph
       // only vanishes after the predicate has been false continuously past
       // the window — pump past it.
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byKey(glyphKey), findsNothing,
-          reason: 'B-015: glyph must vanish once we are in the playing '
-              'folder (after B-031 debounce window).');
+          reason: 'glyph must vanish once we are in the playing '
+              'folder (after the debounce window).');
     });
   });
 
-  // The swipe-card-to-change-track model (B-027/B-039) was removed: it skipped
+  // The swipe-card-to-change-track model was removed: it skipped
   // tracks and felt janky. The hero now uses tap-zones for transport and a
   // horizontal drag to seek. These tests cover the integration wiring; the
   // gesture mechanics live in test/widgets/hero_feedback_surface_test.dart.
@@ -532,7 +532,7 @@ void main() {
 
   _b043Tests();
 
-  group('B-030 follow-up: chrome tappables wear PressFeedback', () {
+  group('chrome tappables wear PressFeedback', () {
     testWidgets('settings ⋮ button has a PressFeedback ancestor',
         (tester) async {
       await _pump(tester, const SpectrumScreenConfig());
@@ -546,11 +546,11 @@ void main() {
           matching: find.byType(AnimatedOpacity),
         ),
         findsWidgets,
-        reason: 'B-030 follow-up: settings ⋮ must wear PressFeedback so '
+        reason: 'settings ⋮ must wear PressFeedback so '
             'taps produce the universal touch-down dip.',
       );
       expect(tester.widget(btn), isA<PressFeedback>(),
-          reason: 'B-030 follow-up: settings ⋮ must BE a PressFeedback (the '
+          reason: 'settings ⋮ must BE a PressFeedback (the '
               'ValueKey is hoisted onto it).');
     });
 
@@ -563,12 +563,12 @@ void main() {
       await _pump(tester, const SpectrumScreenConfig());
       final hint = find.text('↑ swipe to browse');
       expect(hint, findsOneWidget,
-          reason: 'B-030 follow-up: swipe-up hint must be rendered with '
+          reason: 'swipe-up hint must be rendered with '
               'BrowserPresentation.swipeUp and the browser collapsed.');
       expect(
         find.ancestor(of: hint, matching: find.byType(PressFeedback)),
         findsOneWidget,
-        reason: 'B-030 follow-up: the swipe-up hint\'s tap target must be '
+        reason: 'the swipe-up hint\'s tap target must be '
             'wrapped in PressFeedback so the tap dips its opacity.',
       );
     });
@@ -665,10 +665,10 @@ class _RecordingTransportProvider extends FakeAudioPlayerProvider {
 }
 
 // ---------------------------------------------------------------------------
-// B-031 helpers + tests
+// Jump-glyph helpers + tests
 // ---------------------------------------------------------------------------
 
-/// Test seam for B-031: extends the recording controller with a settable
+/// Test seam for extends the recording controller with a settable
 /// path-only `notifyListeners()` hook so tests can simulate a transient race
 /// between `library.currentPath` and `playback.songInfo`.
 class _B031Controller extends _RecordingLibraryController {
@@ -686,7 +686,7 @@ class _B031Controller extends _RecordingLibraryController {
 }
 
 void _b031Tests() {
-  group('B-031: jump-to-now-playing reliability', () {
+  group('jump-to-now-playing reliability', () {
     const glyphKey = ValueKey('void-crumb-jump-to-playing');
 
     testWidgets(
@@ -713,17 +713,17 @@ void _b031Tests() {
             provider: provider, libraryController: controller);
 
         expect(find.byKey(glyphKey), findsOneWidget,
-            reason: 'B-031: precondition — glyph visible at start.');
+            reason: 'precondition — glyph visible at start.');
 
         // Simulate a brief race: currentPath flips to the playing folder for
         // ~50ms. Without debounce the glyph would IMMEDIATELY disappear at
         // this point because `dirname(playingPath) == currentPath`. With
-        // B-031's debounce it must stay visible during the window.
+        // the debounce it must stay visible during the window.
         controller.simulatePathChange('/lib/Music/Indie');
         await tester.pump(const Duration(milliseconds: 50));
 
         expect(find.byKey(glyphKey), findsOneWidget,
-            reason: 'B-031: glyph must NOT hide on a <200ms transient flip '
+            reason: 'glyph must NOT hide on a <200ms transient flip '
                 'between currentPath and songInfo updates.');
 
         // Flip back BEFORE the 200ms window closes. The debounce timer should
@@ -732,7 +732,7 @@ void _b031Tests() {
         await tester.pump(const Duration(milliseconds: 250));
 
         expect(find.byKey(glyphKey), findsOneWidget,
-            reason: 'B-031: glyph must still be visible after the race '
+            reason: 'glyph must still be visible after the race '
                 'resolves back to the divergent state.');
       },
     );
@@ -758,7 +758,7 @@ void _b031Tests() {
           provider: provider, libraryController: controller);
 
       expect(find.byKey(glyphKey), findsOneWidget,
-          reason: 'B-031: precondition — glyph visible at start.');
+          reason: 'precondition — glyph visible at start.');
 
       // Flip to the playing folder and stay there past the debounce window.
       controller.simulatePathChange('/lib/Music/Indie');
@@ -767,7 +767,7 @@ void _b031Tests() {
       await tester.pump(const Duration(milliseconds: 250));
 
       expect(find.byKey(glyphKey), findsNothing,
-          reason: 'B-031: glyph must hide once the dirname match persists '
+          reason: 'glyph must hide once the dirname match persists '
               'past ~200ms.');
     });
 
@@ -805,7 +805,7 @@ void _b031Tests() {
         // Browser is collapsed in swipe-up presentation by default — the
         // hint band is rendered, the VoidBrowser is NOT mounted.
         expect(find.text('↑ swipe to browse'), findsOneWidget,
-            reason: 'B-031: precondition — browser is in swipe-up dismissed '
+            reason: 'precondition — browser is in swipe-up dismissed '
                 'state at the start of the test.');
 
         await tester.tap(find.byKey(glyphKey));
@@ -817,7 +817,7 @@ void _b031Tests() {
         // After the jump, the browser must be visible (open path triggered)
         // — the hint band is replaced by the VoidBrowser.
         expect(find.text('↑ swipe to browse'), findsNothing,
-            reason: 'B-031: tapping the glyph while the swipe-up browser is '
+            reason: 'tapping the glyph while the swipe-up browser is '
                 'dismissed must trigger the open path.');
       },
     );
@@ -853,7 +853,7 @@ void _b031Tests() {
 
         // The swipe-up hint band MUST not be present in fixed presentation.
         expect(find.text('↑ swipe to browse'), findsNothing,
-            reason: 'B-031: precondition — fixed presentation never paints '
+            reason: 'precondition — fixed presentation never paints '
                 'the swipe-up hint.');
 
         await tester.tap(find.byKey(glyphKey));
@@ -862,7 +862,7 @@ void _b031Tests() {
         // After the jump the browser must STILL be visible (no spurious
         // collapse) and the swipe-up hint band must STILL be absent.
         expect(find.text('↑ swipe to browse'), findsNothing,
-            reason: 'B-031: tap on glyph in fixed presentation must not '
+            reason: 'tap on glyph in fixed presentation must not '
                 'toggle browser state.');
       },
     );
@@ -870,22 +870,22 @@ void _b031Tests() {
 }
 
 // ---------------------------------------------------------------------------
-// B-032 tests — drag-down-to-close affordance on the open browser.
+// Drag-down-to-close affordance on the open browser.
 // ---------------------------------------------------------------------------
 
-/// Helper: open the swipe-up browser via the hint band tap so each B-032 test
+/// Helper: open the swipe-up browser via the hint band tap so each test
 /// starts from the canonical "browser expanded" state.
 Future<void> _openSwipeUpBrowser(WidgetTester tester) async {
   expect(find.text('↑ swipe to browse'), findsOneWidget,
-      reason: 'B-032: precondition — hint band visible before opening.');
+      reason: 'precondition — hint band visible before opening.');
   await tester.tap(find.text('↑ swipe to browse'));
   await tester.pumpAndSettle();
   expect(find.text('↑ swipe to browse'), findsNothing,
-      reason: 'B-032: browser must be open after the hint tap.');
+      reason: 'browser must be open after the hint tap.');
 }
 
 void _b032Tests() {
-  group('B-032: drag-down-to-close', () {
+  group('drag-down-to-close', () {
     const handleKey = ValueKey('void-browser-drag-handle');
     const closeGestureKey = ValueKey('void-browser-close-drag-region');
 
@@ -905,13 +905,13 @@ void _b032Tests() {
 
       // Closed (hint band visible) — handle absent.
       expect(find.byKey(handleKey), findsNothing,
-          reason: 'B-032: handle must NOT render when the browser is closed.');
+          reason: 'handle must NOT render when the browser is closed.');
 
       await _openSwipeUpBrowser(tester);
 
       // After open, handle must be on screen.
       expect(find.byKey(handleKey), findsOneWidget,
-          reason: 'B-032: handle must render once the browser is open in '
+          reason: 'handle must render once the browser is open in '
               'swipe-up presentation.');
     });
 
@@ -922,7 +922,7 @@ void _b032Tests() {
 
       final regionFinder = find.byKey(closeGestureKey);
       expect(regionFinder, findsOneWidget,
-          reason: 'B-032: close-drag region must be present once expanded.');
+          reason: 'close-drag region must be present once expanded.');
 
       // Slow long drag: 120 dp over 1500 ms → ~80 px/s velocity (below the
       // 300 px/s threshold). Exercises the DISTANCE branch of the dual
@@ -935,7 +935,7 @@ void _b032Tests() {
       await tester.pumpAndSettle();
 
       expect(find.text('↑ swipe to browse'), findsOneWidget,
-          reason: 'B-032: distance-threshold drag DOWN on the handle '
+          reason: 'distance-threshold drag DOWN on the handle '
               'region must close the browser.');
     });
 
@@ -958,7 +958,7 @@ void _b032Tests() {
       await tester.pumpAndSettle();
 
       expect(find.text('↑ swipe to browse'), findsOneWidget,
-          reason: 'B-032: velocity-escape flick DOWN must close the browser.');
+          reason: 'velocity-escape flick DOWN must close the browser.');
     });
 
     testWidgets('vertical drag UP (negative dy) does NOT close',
@@ -978,7 +978,7 @@ void _b032Tests() {
       await tester.pumpAndSettle();
 
       expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'B-032: upward drag must NOT collapse the browser '
+          reason: 'upward drag must NOT collapse the browser '
               '(sign check: only downward drags close).');
     });
 
@@ -1013,7 +1013,7 @@ void _b032Tests() {
               const ValueKey('void-file:/lib/folder/track_39.mp3'),
             );
       expect(firstRowFinder, findsOneWidget,
-          reason: 'B-032: precondition — at least one list row visible.');
+          reason: 'precondition — at least one list row visible.');
 
       await tester.timedDragFrom(
         tester.getCenter(firstRowFinder),
@@ -1023,7 +1023,7 @@ void _b032Tests() {
       await tester.pumpAndSettle();
 
       expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'B-032: vertical drag inside the scrollable list region '
+          reason: 'vertical drag inside the scrollable list region '
               'must NOT close the browser (list scrolls instead).');
     });
 
@@ -1035,23 +1035,23 @@ void _b032Tests() {
 
       // Fixed presentation: browser always visible, hint band absent.
       expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'B-032: fixed presentation never paints the hint band.');
+          reason: 'fixed presentation never paints the hint band.');
       expect(find.byKey(handleKey), findsNothing,
-          reason: 'B-032: fixed presentation must NOT render the drag '
+          reason: 'fixed presentation must NOT render the drag '
               'handle — the browser cannot be closed by drag in fixed mode.');
       expect(find.byKey(closeGestureKey), findsNothing,
-          reason: 'B-032: fixed presentation must NOT wire the close '
+          reason: 'fixed presentation must NOT wire the close '
               'gesture region.');
     });
   });
 }
 
 // ---------------------------------------------------------------------------
-// B-033 tests — swipe-up browser slide animation + glyph visibility bump.
+// Swipe-up browser slide animation + glyph visibility bump.
 // ---------------------------------------------------------------------------
 
 void _b033Tests() {
-  group('B-033: swipe-up browser slide animation', () {
+  group('swipe-up browser slide animation', () {
     setUp(() {
       SettingsService().browserPresentationNotifier.value =
           BrowserPresentation.swipeUp;
@@ -1066,19 +1066,19 @@ void _b033Tests() {
         'offscreen below the viewport', (tester) async {
       await _pump(tester, const SpectrumScreenConfig());
 
-      // B-033 requirement: rather than conditionally rendering the
+      // Requirement: rather than conditionally rendering the
       // Positioned(browser), we ALWAYS include the browser and slide it via
       // AnimatedPositioned. While collapsed it must sit fully below the
       // viewport.
       final browser = find.byType(VoidBrowser);
       expect(browser, findsOneWidget,
-          reason: 'B-033: VoidBrowser must remain in the tree while '
+          reason: 'VoidBrowser must remain in the tree while '
               'collapsed (offscreen) so the slide animation has a target.');
 
       final topLeft = tester.getTopLeft(browser);
       // Test surface is 800x1600.
       expect(topLeft.dy, greaterThanOrEqualTo(1600.0 - 1.0),
-          reason: 'B-033: collapsed browser must be parked at or below the '
+          reason: 'collapsed browser must be parked at or below the '
               'viewport bottom (no visible chrome pop).');
     });
 
@@ -1091,10 +1091,10 @@ void _b033Tests() {
       final browser = find.byType(VoidBrowser);
       final startTop = tester.getTopLeft(browser).dy;
       expect(startTop, greaterThanOrEqualTo(1600.0 - 1.0),
-          reason: 'B-033: precondition — browser offscreen pre-expand.');
+          reason: 'precondition — browser offscreen pre-expand.');
 
       expect(find.text('↑ swipe to browse'), findsOneWidget,
-          reason: 'B-033: hint band must be tappable in the collapsed state.');
+          reason: 'hint band must be tappable in the collapsed state.');
       await tester.tap(find.text('↑ swipe to browse'));
       // First pump (zero duration) lets the tap callback run + builds the
       // first frame of the animation.
@@ -1103,10 +1103,10 @@ void _b033Tests() {
       await tester.pump(const Duration(milliseconds: 140));
       final midTop = tester.getTopLeft(browser).dy;
       expect(midTop, lessThan(startTop),
-          reason: 'B-033: mid-animation the browser must have moved upward '
+          reason: 'mid-animation the browser must have moved upward '
               '(slide-in in progress, not a pop).');
       expect(midTop, greaterThan(0.0),
-          reason: 'B-033: mid-animation the browser must not yet be at its '
+          reason: 'mid-animation the browser must not yet be at its '
               'final resting position.');
 
       // Let the animation finish.
@@ -1114,12 +1114,12 @@ void _b033Tests() {
       await tester.pumpAndSettle();
       final endTop = tester.getTopLeft(browser).dy;
       expect(endTop, lessThan(startTop - 100.0),
-          reason: 'B-033: post-animation the browser must be visible '
+          reason: 'post-animation the browser must be visible '
               'on-screen (well above its parked offscreen position).');
     });
   });
 
-  group('B-033: jump-to-now-playing glyph visibility bump', () {
+  group('jump-to-now-playing glyph visibility bump', () {
     const glyphKey = ValueKey('void-crumb-jump-to-playing');
 
     testWidgets('glyph renders at typography.rowSize in palette.fgPrimary',
@@ -1144,7 +1144,7 @@ void _b033Tests() {
 
       final glyph = find.byKey(glyphKey);
       expect(glyph, findsOneWidget,
-          reason: 'B-033: precondition — glyph visible when divergent.');
+          reason: 'precondition — glyph visible when divergent.');
 
       // Inspect the Text widget rendering the ⊙ character.
       final textFinder = find.descendant(of: glyph, matching: find.text('⊙'));
@@ -1157,21 +1157,21 @@ void _b033Tests() {
       final typography = Theme.of(ctx).extension<AppTypography>()!;
 
       expect(style.fontSize, equals(typography.rowSize),
-          reason: 'B-033: glyph must render at typography.rowSize '
+          reason: 'glyph must render at typography.rowSize '
               '(was crumbSize — too small on real hardware).');
       expect(style.color, equals(palette.fgPrimary),
-          reason: 'B-033: glyph must render in palette.fgPrimary '
+          reason: 'glyph must render in palette.fgPrimary '
               '(was fgSecondary — too low contrast).');
     });
   });
 }
 
 // ---------------------------------------------------------------------------
-// B-043 tests — entering search auto-expands a collapsed swipe-up browser.
+// Entering search auto-expands a collapsed swipe-up browser.
 // ---------------------------------------------------------------------------
 
 void _b043Tests() {
-  group('B-043: search auto-expands a collapsed swipe-up browser', () {
+  group('search auto-expands a collapsed swipe-up browser', () {
     setUp(() {
       SettingsService().browserPresentationNotifier.value =
           BrowserPresentation.swipeUp;
@@ -1188,16 +1188,16 @@ void _b043Tests() {
 
       // Collapsed swipe-up: hint band visible, browser parked offscreen.
       expect(find.text('↑ swipe to browse'), findsOneWidget,
-          reason: 'B-043: precondition — browser collapsed before search.');
+          reason: 'precondition — browser collapsed before search.');
 
       // Enter search by long-pressing the crumb path readout.
       await tester.longPress(find.text('~'));
       await tester.pumpAndSettle();
 
       expect(find.byType(TextField), findsOneWidget,
-          reason: 'B-043: search input must be up.');
+          reason: 'search input must be up.');
       expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'B-043: entering search must auto-expand the collapsed '
+          reason: 'entering search must auto-expand the collapsed '
               'swipe-up browser so results are visible.');
 
       // Close search via the × glyph.
@@ -1206,7 +1206,7 @@ void _b043Tests() {
 
       expect(find.byType(TextField), findsNothing);
       expect(find.text('↑ swipe to browse'), findsOneWidget,
-          reason: 'B-043: exiting search must re-collapse the browser that '
+          reason: 'exiting search must re-collapse the browser that '
               'search opened.');
     });
 
@@ -1219,7 +1219,7 @@ void _b043Tests() {
       await tester.tap(find.text('↑ swipe to browse'));
       await tester.pumpAndSettle();
       expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'B-043: precondition — user-opened browser is expanded.');
+          reason: 'precondition — user-opened browser is expanded.');
 
       // Enter then exit search.
       await tester.longPress(find.text('~'));
@@ -1228,7 +1228,7 @@ void _b043Tests() {
       await tester.pumpAndSettle();
 
       expect(find.text('↑ swipe to browse'), findsNothing,
-          reason: 'B-043: search must NOT collapse a browser the user opened '
+          reason: 'search must NOT collapse a browser the user opened '
               'themselves — only the one search auto-expanded.');
     });
   });

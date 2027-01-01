@@ -6,7 +6,7 @@ import 'package:logging/logging.dart';
 /// Telemetry/diagnostics collaborator extracted from `PlaybackController`
 /// (SRP). Owns the recent-log + audio-event ring buffers and mirrors both onto
 /// the `nothingness.playback` [Logger]. The string/format CONTRACT here is
-/// asserted by tests + the QA harness — keep it byte-identical.
+/// asserted by tests + the debug harness — keep it byte-identical.
 class PlaybackTelemetry {
   PlaybackTelemetry({
     this.captureRecentLogs = false,

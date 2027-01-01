@@ -119,9 +119,9 @@ void main() {
     });
 
     test('flood case (>max entries) drops the device entirely', () {
-      // Under the music-only contract (B-001) we never fall back to the
+      // Under the music-only contract we never fall back to the
       // device root when the smart-roots heuristic produces no usable
-      // entries — that fallback used to flow into a filesystem listing of
+      // entries — that fallback would flow into a filesystem listing of
       // every top-level Android folder (Alarms / Android / Notifications /
       // Ringtones), which violates "music player, not file explorer".
       final roots = const ['/storage/emulated/0'];

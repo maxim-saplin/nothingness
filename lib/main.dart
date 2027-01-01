@@ -24,7 +24,7 @@ import 'services/update_service.dart';
 import 'debug_hooks.dart';
 import 'theme/themes.dart';
 
-/// Boot stopwatch (B-008) — `main` entry to first frame; top-level so [_BootstrapAppState] stamps swap-from-splash against the same origin.
+/// Boot stopwatch — `main` entry to first frame; top-level so [_BootstrapAppState] stamps swap-from-splash against the same origin.
 final Stopwatch _bootSw = Stopwatch()..start();
 
 void main() {
@@ -37,7 +37,7 @@ void main() {
     debugPrint('[boot] first-frame=${_bootSw.elapsedMilliseconds}ms');
   });
   debugPrint('[boot] runApp=${_bootSw.elapsedMilliseconds}ms');
-  // B-008: keep `runApp` synchronous so the engine paints a cheap first frame (black [ColoredBox]) before heavy init; all awaits live in [_BootstrapAppState.initState].
+  // Keep `runApp` synchronous so the engine paints a cheap first frame (black [ColoredBox]) before heavy init; all awaits live in [_BootstrapAppState.initState].
   runApp(const _BootstrapApp());
 }
 
@@ -45,7 +45,7 @@ void main() {
 final GlobalKey<NavigatorState> rootNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'rootNavigator');
 
-/// Splash + init host (B-008). Renders a black [ColoredBox] for the first frame while the heavy bootstrap (Hive, LibraryService, AudioService, PlaybackController) runs in a microtask, then swaps to the real [NothingApp]. Intentionally minimal so the first-frame `build` is effectively free.
+/// Splash + init host. Renders a black [ColoredBox] for the first frame while the heavy bootstrap (Hive, LibraryService, AudioService, PlaybackController) runs in a microtask, then swaps to the real [NothingApp]. Intentionally minimal so the first-frame `build` is effectively free.
 class _BootstrapApp extends HookWidget {
   const _BootstrapApp();
 
@@ -107,7 +107,7 @@ class _BootstrapApp extends HookWidget {
         DebugHooks.provider = controller;
         DebugHooks.onAppReady?.call(controller);
 
-        // B-031: wire Android intent-based automation (MacroDroid/Tasker/adb); drains any cold-start action that arrived before the handler attached.
+        // Wire Android intent-based automation (MacroDroid/Tasker/adb); drains any cold-start action that arrived before the handler attached.
         if (Platform.isAndroid) {
           unawaited(AutomationIntentService(controller).start());
           unawaited(UpdateService().sweep());
@@ -219,7 +219,7 @@ class _NothingAppState extends State<NothingApp> {
                 child: child,
               );
 
-              // B-042 (debug only): render the app inside a letterboxed "phone frame" so portrait layout can be exercised on desktop; the MediaQuery size override makes layout/typography see phone dimensions for drive.py captures.
+              // Debug only: render the app inside a letterboxed "phone frame" so portrait layout can be exercised on desktop; the MediaQuery size override makes layout/typography see phone dimensions for drive.py captures.
               if (!kDebugMode) return appWithChrome;
               return ValueListenableBuilder<Size?>(
                 valueListenable: SettingsService().phoneFrameNotifier,

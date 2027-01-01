@@ -19,14 +19,14 @@ class SettingsService {
 
   static const String _settingsKey = 'spectrum_settings';
   static const String _uiScaleKey = 'ui_scale';
-  /// Legacy single-blob key (pre-B-028). Kept only for one-shot migration.
+  /// Legacy single-blob key, from before per-screen keys. Kept only for one-shot migration.
   static const String _legacyScreenConfigKey = 'screen_config';
-  /// Per-screen key prefix (B-028): each screen persists its own blob.
+  /// Per-screen key prefix: each screen persists its own blob.
   static const String _screenConfigKeyPrefix = 'screen_config_';
-  /// Active screen across launches (B-028); tells boot which key to load.
+  /// Active screen across launches; tells boot which key to load.
   static const String _activeScreenIdKey = 'active_screen_id';
   static const String _fullScreenKey = 'full_screen';
-  /// B-042: debug-only desktop "phone frame", stored as "WxH".
+  /// debug-only desktop "phone frame", stored as "WxH".
   static const String _phoneFrameKey = 'phone_frame';
   static const String _useFilenameForMetadataKey = 'use_filename_for_metadata';
   static const String _themeIdKey = 'theme_id';
@@ -69,7 +69,7 @@ class SettingsService {
       ValueNotifier(const SpectrumSettings());
   final ValueNotifier<double> uiScaleNotifier = ValueNotifier(defaultUiScale);
   final ValueNotifier<bool> fullScreenNotifier = ValueNotifier(defaultFullScreen);
-  /// B-042: when non-null, debug desktop renders inside a letterboxed phone
+  /// When non-null, debug desktop renders inside a letterboxed phone
   /// frame of this size (e.g. 390x844).
   final ValueNotifier<Size?> phoneFrameNotifier = ValueNotifier(defaultPhoneFrame);
   final ValueNotifier<bool> useFilenameForMetadataNotifier =
@@ -84,7 +84,7 @@ class SettingsService {
       ValueNotifier(defaultOperatingMode);
 
   /// When true, library surfaces show friendly labels for Android storage roots
-  /// instead of raw paths. P5 owns the reader; P4 exposes the toggle.
+  /// instead of raw paths.
   final ValueNotifier<bool> smartFoldersPresentationNotifier =
       ValueNotifier(defaultSmartFoldersPresentation);
 
@@ -169,7 +169,7 @@ class SettingsService {
       uiScaleNotifier.value = scale;
     }
 
-    // Screen config (B-028): migrate legacy single-blob key, then load active.
+    // Screen config: migrate legacy single-blob key, then load active.
     await _migrateLegacyScreenConfig(prefs);
     final activeId = prefs.getString(_activeScreenIdKey);
     final activeScreen = activeId != null ? await loadScreenConfig(activeId) : null;
@@ -179,7 +179,7 @@ class SettingsService {
     fullScreenNotifier.value = isFullScreen;
     setFullScreen(isFullScreen, save: false); // Apply system UI mode only.
 
-    // Phone frame (B-042) — parse persisted "WxH" string.
+    // Phone frame — parse persisted "WxH" string.
     phoneFrameNotifier.value = _parsePhoneFrame(prefs.getString(_phoneFrameKey));
 
     useFilenameForMetadataNotifier.value =
@@ -309,7 +309,7 @@ class SettingsService {
     uiScaleNotifier.value = scale;
   }
 
-  /// Maps a [ScreenType] to its per-screen storage suffix (B-028); strips the
+  /// Maps a [ScreenType] to its per-screen storage suffix; strips the
   /// trailing-underscore keyword workaround so `void_` reads as `void`.
   static String screenIdForType(ScreenType type) {
     final raw = type.name;
@@ -321,7 +321,7 @@ class SettingsService {
       '$_screenConfigKeyPrefix$screenId';
 
   /// Saves [config] under its per-screen key (`screen_config_<id>`) and records
-  /// it as active. B-028: each screen has its own slot, no sibling clobbering.
+  /// it as active. Each screen has its own slot, no sibling clobbering.
   Future<void> saveScreenConfig(ScreenConfig config) async {
     final prefs = await SharedPreferences.getInstance();
     final id = screenIdForType(config.type);
@@ -331,7 +331,7 @@ class SettingsService {
   }
 
   /// Reads the persisted [ScreenConfig] for [screenId]; `null` when none saved
-  /// (caller falls back to const default). Runs legacy migration first. (B-028)
+  /// (caller falls back to const default). Runs legacy migration first.
   Future<ScreenConfig?> loadScreenConfig(String screenId) async {
     final prefs = await SharedPreferences.getInstance();
     await _migrateLegacyScreenConfig(prefs);
@@ -346,7 +346,7 @@ class SettingsService {
   }
 
   /// One-shot migration: legacy `screen_config` → per-screen
-  /// `screen_config_<id>`. Idempotent; corrupted blobs are dropped. (B-028)
+  /// `screen_config_<id>`. Idempotent; corrupted blobs are dropped.
   Future<void> _migrateLegacyScreenConfig(SharedPreferences prefs) async {
     if (!prefs.containsKey(_legacyScreenConfigKey)) return;
     final raw = prefs.getString(_legacyScreenConfigKey);
@@ -374,7 +374,7 @@ class SettingsService {
     }
   }
 
-  /// Parse a "WxH" phone-frame spec; null for empty/"off"/malformed (B-042).
+  /// Parse a "WxH" phone-frame spec; null for empty/"off"/malformed.
   static Size? _parsePhoneFrame(String? spec) {
     if (spec == null) return null;
     final s = spec.trim().toLowerCase();
@@ -387,7 +387,7 @@ class SettingsService {
     return Size(w, h);
   }
 
-  /// Set (or clear, when [size] is null) the debug phone frame (B-042).
+  /// Set (or clear, when [size] is null) the debug phone frame.
   Future<void> setPhoneFrame(Size? size, {bool save = true}) async {
     phoneFrameNotifier.value = size;
     if (save) {

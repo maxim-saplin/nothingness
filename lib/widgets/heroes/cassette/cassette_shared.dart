@@ -10,7 +10,7 @@ import '../../../models/screen_config.dart';
 
 /// Animates cassette reels while playing; they hold their position when paused.
 ///
-/// PERF CONTRACT (spectrum rebuild storm lesson, 3.9.1+63):
+/// PERF CONTRACT:
 /// This widget drives a LOCAL AnimationController — it NEVER calls
 /// PlaybackController.notifyListeners and never triggers a tree-wide rebuild.
 /// The [builder] receives one radian angle per reel and MUST be wrapped in a

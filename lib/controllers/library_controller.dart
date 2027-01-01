@@ -85,13 +85,13 @@ class LibraryController extends ChangeNotifier {
 
   bool get isAndroid => _isAndroidOverride ?? Platform.isAndroid;
 
-  /// OWN-mode library gate permissions (B-017): audio only — mic is a
+  /// OWN-mode library gate permissions: audio only — mic is a
   /// separately-requested BACKGROUND-mode dependency, kept out so denying it
   /// doesn't block the library.
   @visibleForTesting
   static const List<Permission> ownModePermissionList = [Permission.audio];
 
-  /// OWN-mode `hasPermission` from a `permission_handler` status map (B-017):
+  /// OWN-mode `hasPermission` from a `permission_handler` status map:
   /// gated on audio only.
   @visibleForTesting
   static bool computeOwnModeHasPermission(
@@ -100,7 +100,7 @@ class LibraryController extends ChangeNotifier {
       statuses[Permission.audio]?.isGranted ?? false;
 
   /// All MediaStore songs cached this session (Android only; empty elsewhere or
-  /// before [_ensureAndroidSongsLoaded]). Used by Void search (B-009) to cover
+  /// before [_ensureAndroidSongsLoaded]). Used by Void search to cover
   /// the whole library, not just the loaded folder.
   List<LibrarySong> get androidSongs => List.unmodifiable(_androidSongs);
 
@@ -179,7 +179,7 @@ class LibraryController extends ChangeNotifier {
     error = null;
     _safeNotifyListeners();
     try {
-      // B-017: OWN-mode gate requests audio only (see ownModePermissionList).
+      // OWN-mode gate requests audio only (see ownModePermissionList).
       hasPermission =
           computeOwnModeHasPermission(await ownModePermissionList.request());
       if (hasPermission) {
@@ -421,7 +421,7 @@ class LibraryController extends ChangeNotifier {
         final smartEntries =
             androidSmartRootSections.expand((s) => s.entries).toList()..sort();
 
-        // B-001: with no music-bearing smart roots, leave the listing empty
+        // With no music-bearing smart roots, leave the listing empty
         // ("no music found") rather than falling through to the device-root
         // filesystem (the unwanted Alarms / Android / Notifications view).
         if (smartEntries.length == 1) {

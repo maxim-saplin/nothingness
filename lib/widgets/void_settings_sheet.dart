@@ -353,7 +353,7 @@ class VoidSettingsSheet extends HookWidget {
                   min: 0.2, divisions: 16),
             ],
           DotScreenConfig() => [
-              // B-020 — opt-in title + parent-folder overlay (default off).
+              // opt-in title + parent-folder overlay (default off).
               _Toggle('void-settings-dot-show-song-info', 'show song info',
                   cfg.showSongInfo,
                   () => settings.saveScreenConfig(
@@ -371,7 +371,7 @@ class VoidSettingsSheet extends HookWidget {
               percent('void-settings-dot-text-opacity', 'text opacity',
                   cfg.textOpacity,
                   (v) => settings.saveScreenConfig(cfg.copyWith(textOpacity: v))),
-              // B-035 — per-hero text size, shown always so users can tune before
+              // per-hero text size, shown always so users can tune before
               // enabling the overlay.
               textSize('void-settings-dot-text-size', cfg.textScale,
                   (v) => cfg.copyWith(textScale: v)),
@@ -481,12 +481,12 @@ class VoidSettingsSheet extends HookWidget {
               (v) => settings.saveSettings(spectrum.copyWith(noiseGateDb: v))),
         ],
 
-        // ---- Screen-specific cluster (B-050): SOUND + DISPLAY grouped at the
+        // ---- Screen-specific cluster: SOUND + DISPLAY grouped at the
         // bottom so per-screen knobs never interleave with the app-wide groups.
 
         // SOUND — visualizer settings for the active hero (own mode). The whole
         // group is gated on usesVisualizer so screens without a spectrum
-        // (Dot, Void) don't show an empty header (B-034 hid the rows, B-050 the
+        // (Dot, Void) don't show an empty header (hid the rows, then the
         // header too).
         // Cassette's VU variant consumes raw spectrum data but is not governed
         // by these bar-rendering knobs, so it opts out of the SOUND group (else

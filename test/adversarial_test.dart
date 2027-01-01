@@ -1,4 +1,4 @@
-// P6 adversarial QA — hammers the four-axis switch (theme / variant / screen /
+// Adversarial QA: hammers the four-axis switch (theme / variant / screen /
 // operating mode) and verifies a) no Timer/listener leaks in the Void screen,
 // b) MaterialApp survives rapid theme rebuilds.
 //
@@ -49,7 +49,7 @@ void main() {
     s.screenConfigNotifier.value = const SpectrumScreenConfig();
   });
 
-  group('P6 adversarial — themed surface', () {
+  group('adversarial: themed surface', () {
     testWidgets('VoidSettingsSheet survives 20× variant flips in <100 ms',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 2400));

@@ -39,7 +39,7 @@ class MainActivity : AudioServiceActivity() {
         private const val AUTOMATION_CHANNEL = "com.saplin.nothingness/automation"
         private const val PERMISSION_REQUEST_CODE = 1001
 
-        // B-031: external automation actions (MacroDroid / Tasker / adb).
+        // External automation actions (MacroDroid / Tasker / adb).
         private const val ACTION_PLAY = "com.saplin.nothingness.action.PLAY"
         private const val ACTION_PAUSE = "com.saplin.nothingness.action.PAUSE"
         private const val ACTION_PLAY_PAUSE = "com.saplin.nothingness.action.PLAY_PAUSE"
@@ -64,7 +64,7 @@ class MainActivity : AudioServiceActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // B-031: an automation intent that cold-starts the app is buffered
+        // An automation intent that cold-starts the app is buffered
         // here. The Flutter engine isn't attached yet, so we cannot push
         // to Dart — Dart drains via `consumePendingAutomationAction` once
         // its handler is registered.
@@ -158,7 +158,7 @@ class MainActivity : AudioServiceActivity() {
             }
         }
 
-        // B-031: automation channel for external intent dispatch.
+        // Automation channel for external intent dispatch.
         // Kotlin → Dart: invokeMethod("onAutomationAction", "play"|"pause"|"playPause")
         // Dart → Kotlin: consumePendingAutomationAction (drain on startup)
         automationChannel = MethodChannel(messenger, AUTOMATION_CHANNEL).also { channel ->
@@ -286,7 +286,7 @@ class MainActivity : AudioServiceActivity() {
         }.start()
     }
 
-    // B-049 spike: open a content URI as a file descriptor and hand Dart a
+    // Open a content URI as a file descriptor and hand Dart a
     // /proc/self/fd/N path (tiny string) so SoLoud reads+decodes IN the compute
     // isolate — no whole-file Uint8List marshal onto the UI isolate. The PFD is
     // kept alive until closeAudioFd(fd).
@@ -358,7 +358,7 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
-    /// B-031: map an incoming intent's action to one of the short tokens
+    /// Map an incoming intent's action to one of the short tokens
     /// Dart understands (`play`, `pause`, `playPause`). Returns null for
     /// MAIN/LAUNCHER and anything else we don't own.
     private fun extractAutomationAction(intent: Intent?): String? = when (intent?.action) {

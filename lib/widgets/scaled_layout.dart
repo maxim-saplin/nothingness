@@ -30,7 +30,7 @@ class ScaledLayout extends StatelessWidget {
                 devicePixelRatio: MediaQuery.of(context).devicePixelRatio,
               );
             }
-            // B-044: ceiling matches the slider max / auto-scale clamp (3.0);
+            // Ceiling matches the slider max / auto-scale clamp (3.0);
             // a higher ceiling overflowed the now-playing header.
             uiScale = uiScale.clamp(0.5, 3.0);
             if ((uiScale - 1.0).abs() < 0.01) {

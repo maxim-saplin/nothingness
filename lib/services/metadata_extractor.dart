@@ -90,7 +90,7 @@ class DesktopMetadataExtractor implements MetadataExtractor {
 
 /// Builds an [AudioTrack] from the filename's artist/title split.
 ///
-/// B-047: the split keys on the *leftmost* separator, so a filename that
+/// The split keys on the *leftmost* separator, so a filename that
 /// embeds the artist again in the title (e.g. `Artist - Artist - Song.ext`)
 /// leaves the artist in the title. Apply [_dropEmbeddedArtist] — the same
 /// guard the Android MediaStore path already uses — so the desktop/filename
@@ -129,7 +129,7 @@ String _stripExtensions(String name) =>
 
 /// Returns `(artist, title)`; a null title means "use the full basename".
 (String, String?) _splitFilename(String base) {
-  // B-047: drop a leading track-number prefix ("02 - ", "03. ", "1) ") so it is
+  // Drop a leading track-number prefix ("02 - ", "03. ", "1) ") so it is
   // not mistaken for the artist. Requires 1-3 digits immediately followed by a
   // separator, so real names like "50 Cent - …" or "2Pac - …" are left alone.
   base = base.replaceFirst(RegExp(r'^\s*\d{1,3}\s*[-.)]\s+'), '');

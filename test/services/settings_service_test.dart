@@ -85,7 +85,7 @@ void main() {
       await service.saveScreenConfig(config);
 
       final prefs = await SharedPreferences.getInstance();
-      // B-028: per-screen key replaces the single composite blob.
+      // per-screen key replaces the single composite blob.
       final jsonString = prefs.getString('screen_config_polo');
 
       expect(jsonString, isNotNull);
@@ -226,11 +226,11 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // B-028: per-screen `screen_config_<id>` keys. Replaces the single
+  // per-screen `screen_config_<id>` keys. Replaces the single
   // `screen_config` blob, which caused cross-skin cycles to clobber
-  // per-skin fields (e.g. DotScreenConfig.showSongInfo from B-020).
+  // per-skin fields (e.g. DotScreenConfig.showSongInfo).
   // ---------------------------------------------------------------------------
-  group('B-028 per-screen screen_config persistence', () {
+  group('per-screen screen_config persistence', () {
     late SettingsService service;
 
     setUp(() {
@@ -268,14 +268,14 @@ void main() {
       expect((loaded as DotScreenConfig).showSongInfo, isTrue);
     });
 
-    test('cross-skin cycle preserves per-skin fields (the B-028 symptom)',
+    test('cross-skin cycle preserves per-skin fields (the clobbered-sibling symptom)',
         () async {
       // Save Dot with a non-default field.
       const dot = DotScreenConfig(showSongInfo: true);
       await service.saveScreenConfig(dot);
 
-      // Save Spectrum on top — this used to overwrite the shared
-      // `screen_config` blob and lose the Dot field.
+      // Save Spectrum on top — a single shared blob would
+      // be overwritten here and lose the Dot field.
       const spectrum = SpectrumScreenConfig();
       await service.saveScreenConfig(spectrum);
 

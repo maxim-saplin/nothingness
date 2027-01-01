@@ -1,4 +1,4 @@
-# Portrait / phone-frame sweep (B-042). Linux only. No audio required.
+# Portrait / phone-frame sweep. Linux only. No audio required.
 # Expect: each screen renders inside the phone frame with NO overflow reports.
 emulate phone
 shoot portrait_void_390

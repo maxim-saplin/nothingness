@@ -17,11 +17,11 @@ sealed class ScreenConfig {
 
   const ScreenConfig({required this.type, required this.name});
 
-  /// Whether this hero participates in the chrome-owned transport row (B-018);
+  /// Whether this hero participates in the chrome-owned transport row;
   /// bespoke heroes (Polo) opt out and paint their own controls.
   bool get hostsChromeTransport => true;
 
-  /// Whether this hero renders the spectrum visualizer (B-034); Dot/Void opt out.
+  /// Whether this hero renders the spectrum visualizer; Dot/Void opt out.
   bool get usesVisualizer => true;
 
   Map<String, dynamic> toJson();
@@ -42,14 +42,14 @@ sealed class ScreenConfig {
 }
 
 class VoidScreenConfig extends ScreenConfig {
-  /// Title + parent-folder typography multiplier (B-035). Range 0.5..1.5.
+  /// Title + parent-folder typography multiplier. Range 0.5..1.5.
   final double textScale;
 
   const VoidScreenConfig({this.textScale = 1.0})
       : super(type: ScreenType.void_, name: 'Void');
 
   @override
-  bool get usesVisualizer => false; // B-034: typographic hero, no visualizer
+  bool get usesVisualizer => false; // Typographic hero, no visualizer
 
   @override
   Map<String, dynamic> toJson() =>
@@ -74,7 +74,7 @@ class SpectrumScreenConfig extends ScreenConfig {
 
   const SpectrumScreenConfig({
     this.showMediaControls = true,
-    this.textScale = 1.0, // B-046: aligned with Void's default.
+    this.textScale = 1.0, // Aligned with Void's default.
     this.spectrumWidthFactor = 1.0,
     this.spectrumHeightFactor = 0.5,
     this.mediaControlScale = 0.6,
@@ -97,11 +97,11 @@ class SpectrumScreenConfig extends ScreenConfig {
         'textColorScheme': textColorScheme.name,
       };
 
-  // B-041: fromJson defaults MUST match the const constructor defaults.
+  // fromJson defaults MUST match the const constructor defaults.
   factory SpectrumScreenConfig.fromJson(Map<String, dynamic> json) =>
       SpectrumScreenConfig(
         showMediaControls: json['showMediaControls'] as bool? ?? true,
-        textScale: _d(json['textScale'], 1.0), // B-046: aligned with Void.
+        textScale: _d(json['textScale'], 1.0), // Aligned with Void.
         spectrumWidthFactor: _d(json['spectrumWidthFactor'], 1.0),
         spectrumHeightFactor: _d(json['spectrumHeightFactor'], 0.5),
         mediaControlScale: _d(json['mediaControlScale'], 0.6),
@@ -141,10 +141,10 @@ class DotScreenConfig extends ScreenConfig {
   final double textOpacity;
   final double sensitivity;
 
-  /// Overlay track title + parent folder above the pulsing dot (B-020); default off.
+  /// Overlay track title + parent folder above the pulsing dot; default off.
   final bool showSongInfo;
 
-  /// Song-info typography multiplier (B-035), used only when [showSongInfo]. Range 0.5..1.5.
+  /// Song-info typography multiplier, used only when [showSongInfo]. Range 0.5..1.5.
   final double textScale;
 
   const DotScreenConfig({
@@ -158,7 +158,7 @@ class DotScreenConfig extends ScreenConfig {
   }) : super(type: ScreenType.dot, name: 'Dot');
 
   @override
-  bool get usesVisualizer => false; // B-034: pulsing circle, no visualizer
+  bool get usesVisualizer => false; // Pulsing circle, no visualizer
 
   @override
   Map<String, dynamic> toJson() => {
@@ -213,7 +213,7 @@ class PoloScreenConfig extends ScreenConfig {
   final Rect nextRect;
   final Color textColor;
 
-  /// LCD readout typography multiplier (B-041). Range 0.5..1.5.
+  /// LCD readout typography multiplier. Range 0.5..1.5.
   final double textScale;
 
   // Control rects are initial guesses, adjusted in debug mode.
@@ -228,7 +228,7 @@ class PoloScreenConfig extends ScreenConfig {
     this.textColor = const Color(0xFF000000),
   }) : super(type: ScreenType.polo, name: 'Polo');
 
-  // B-018: Polo paints its own LCD controls; opts out of chrome transport.
+  // Polo paints its own LCD controls; opts out of chrome transport.
   @override
   bool get hostsChromeTransport => false;
 
@@ -314,7 +314,7 @@ class CassetteScreenConfig extends ScreenConfig {
         'textScale': textScale,
       };
 
-  // B-041: fromJson defaults MUST match the const constructor defaults.
+  // fromJson defaults MUST match the const constructor defaults.
   factory CassetteScreenConfig.fromJson(Map<String, dynamic> json) =>
       CassetteScreenConfig(
         variant: CassetteVariant.values.firstWhere(

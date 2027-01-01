@@ -10,7 +10,7 @@ import 'package:nothingness/services/playlist_store.dart';
 import '../support/pump_until.dart';
 import 'mock_audio_transport.dart';
 
-/// Tests for B-014: search results should install as a sub-queue (a "search
+/// Tests for search results should install as a sub-queue (a "search
 /// session"), and dismissing search should restore the original queue
 /// without interrupting the currently-playing track.
 void main() {

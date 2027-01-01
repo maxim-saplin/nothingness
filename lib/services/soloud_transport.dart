@@ -34,7 +34,7 @@ class SoLoudTransport implements AudioTransport {
   /// Returns null to fall back to a direct file load.
   final Future<Uint8List?> Function(String path)? readBytes;
 
-  /// B-049 spike: resolves a path to a `/proc/self/fd/N` string (content-URI fd)
+  /// Resolves a path to a `/proc/self/fd/N` string (content-URI fd)
   /// so `loadFile` reads+decodes it in the compute isolate — no UI-isolate byte
   /// marshal. Returns null to fall back to [readBytes]. [closeFd] releases it.
   final Future<String?> Function(String path)? openFd;
@@ -68,14 +68,14 @@ class SoLoudTransport implements AudioTransport {
   // Cached at load: hibernation disposes the source while paused, so its length is unreadable then.
   Duration _currentDuration = Duration.zero;
 
-  // B-037: at most one preloaded look-ahead source for a gapless in-memory swap.
+  // At most one preloaded look-ahead source for a gapless in-memory swap.
   AudioSource? _preloadedSource;
   String? _preloadedPath;
   String? _preloadedCachePinPath;
   String? _currentCachePinPath;
   int _preloadRequestToken = 0;
 
-  // B-011: cache session + active flag to skip redundant setActive(true)
+  // Cache session + active flag to skip redundant setActive(true)
   // (Android audio-focus IPC, ~100 ms on emulator) when already active.
   AudioSession? _cachedSession;
   bool _audioSessionActive = false;

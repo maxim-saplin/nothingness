@@ -65,7 +65,7 @@ class LibraryBrowser {
       final slash = relative.indexOf('/');
       if (slash < 0) {
         if (!_isSupported(song.path)) continue;
-        // B-047: parse title AND artist so the `useFilenameForMetadata` setting
+        // Parse title AND artist so the `useFilenameForMetadata` setting
         // decides the source (filename vs ID3). Build from the cached scan tags
         // — NO per-song MediaStore query (was O(N×M); see buildTrackFromTags).
         tracks.add(buildTrackFromTags(

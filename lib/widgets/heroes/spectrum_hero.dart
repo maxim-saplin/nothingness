@@ -38,7 +38,7 @@ class SpectrumHero extends StatelessWidget {
       palette.fgPrimary,
     ];
 
-    // B-026: cap the visualiser to what's left after the title block so the
+    // Cap the visualiser to what's left after the title block so the
     // outer Column can't overflow a squeezed hero slot. Reserve both heading
     // lines at their worst case (2 lines each, 1.18 line height) plus a buffer
     // for glyph rounding.
@@ -53,7 +53,7 @@ class SpectrumHero extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // 0.7 H * spectrumHeightFactor matches the prior layout. B-026: cap by what remains after the text block + gap and floor to integer px so the visualiser shrinks first instead of overflowing.
+        // 0.7 H * spectrumHeightFactor matches the prior layout. Cap by what remains after the text block + gap and floor to integer px so the visualiser shrinks first instead of overflowing.
         final wantedVisualizer =
             constraints.maxHeight * 0.7 * config.spectrumHeightFactor;
         final remaining = math.max(0,

@@ -17,7 +17,7 @@ class NothingAudioHandler extends BaseAudioHandler
     with QueueHandler, SeekHandler {
   factory NothingAudioHandler({bool debugLogs = false}) {
     // Android: load shared-storage tracks via MediaStore content URIs (scoped
-    // storage blocks raw-path access on API 30+). B-049 spike: fd-first to keep
+    // storage blocks raw-path access on API 30+). fd-first to keep
     // the whole-file bytes off the UI isolate; readBytes is the fallback.
     final transport = SoLoudTransport(
       openFd: openAndroidAudioFd,

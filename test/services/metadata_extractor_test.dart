@@ -62,7 +62,7 @@ void main() {
       expect(track.artist, 'Artist');
     });
 
-    // B-047: en-dash (U+2013) is common in real filenames and was unhandled.
+    // en-dash (U+2013) is common in real filenames and was unhandled.
     test('parses filename with en-dash separator', () async {
       final track = await extractor.extractMetadata('/path/Artist – Title.mp3');
       expect(track.title, 'Title');
@@ -105,7 +105,7 @@ void main() {
       expect(track.artist, 'BLAGO');
     });
 
-    // B-047: a filename that embeds the artist again in the title leaves the
+    // A filename that embeds the artist again in the title leaves the
     // artist in the title after the leftmost-separator split. The desktop path
     // must drop the redundant prefix — the same guard the Android path uses.
     test('drops a redundant artist prefix the filename embedded in the title',
@@ -116,7 +116,7 @@ void main() {
       expect(track.title, 'Rape me');
     });
 
-    // B-047: a leading track number must not become the artist — strip it, then
+    // A leading track number must not become the artist — strip it, then
     // split artist/title from the rest.
     test('strips a leading track number ("NN - Artist - Title")', () async {
       final track = await extractor.extractMetadata(
@@ -245,7 +245,7 @@ void main() {
       expect(track.path, '/path/Artist - Title.mp3');
     });
 
-    // B-046: MediaStore returns the filename as the title for files with no ID3
+    // MediaStore returns the filename as the title for files with no ID3
     // title tag, so the artist gets repeated in the title ("Nirvana - Rape me"
     // with artist "Nirvana"). The title must drop the redundant prefix.
     test('drops an artist prefix MediaStore left embedded in the title', () async {

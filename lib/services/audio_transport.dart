@@ -62,7 +62,7 @@ abstract class AudioTransport {
   @Deprecated('Use setPlaybackTarget and setAudibleState(true) instead')
   Future<void> load(String path, {String? title, String? artist});
 
-  /// Best-effort gapless look-ahead (B-037): makes the next [load] of the same
+  /// Best-effort gapless look-ahead: makes the next [load] of the same
   /// path a near-instant source swap. May no-op; a failed preload must not
   /// surface an error — the eventual [load] is the authoritative attempt.
   Future<void> preload(String path) async {}

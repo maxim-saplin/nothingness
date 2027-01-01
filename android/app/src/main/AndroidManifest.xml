@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
-    <!-- B-017: minSdk is 29, but permission_handler's Permission.audio still
+    <!-- minSdk is 29, but permission_handler's Permission.audio still
          requests READ_EXTERNAL_STORAGE under the hood on API 29-32 (it maps
          to READ_MEDIA_AUDIO only on API 33+). Keep the legacy entry until we
          raise minSdk to 33. -->
@@ -38,7 +38,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- B-031: automation entry points for MacroDroid/Tasker/adb.
+            <!-- Automation entry points for MacroDroid/Tasker/adb.
                  Each action launches MainActivity (singleTop), the action
                  is decoded in onCreate / onNewIntent and forwarded to Dart
                  via the com.saplin.nothingness/automation MethodChannel. -->

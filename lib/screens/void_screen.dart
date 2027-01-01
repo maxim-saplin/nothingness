@@ -35,7 +35,7 @@ const double _crumbHeight = 56.0;
 const double _transportHeight = TransportRow.transportHeight;
 const double _swipeHintZoneHeight = 56.0;
 
-// B-031: hide-only debounce for the crumb's ⊙ jump glyph — filters one-frame
+// hide-only debounce for the crumb's ⊙ jump glyph — filters one-frame
 // races where dirname(songInfo.path) briefly == currentPath on track changes.
 const Duration _jumpGlyphHideDebounce = Duration(milliseconds: 200);
 // Settle window after opening the browser so its first frame lays out before
@@ -65,16 +65,16 @@ class VoidScreen extends HookWidget {
   final SpectrumSettings? settings;
 
   /// Externally-owned controller; when supplied the screen neither creates nor
-  /// disposes its own — used by tests to pre-seed currentPath/tracks (B-015).
+  /// disposes its own — used by tests to pre-seed currentPath/tracks.
   final LibraryController? libraryController;
 
   @override
   Widget build(BuildContext context) {
     final settingsService = useMemoized(() => SettingsService());
 
-    // B-015: lets the crumb's jump tap drive scrollToTrack after loadFolder.
+    // Lets the crumb's jump tap drive scrollToTrack after loadFolder.
     final browserController = useMemoized(() => VoidBrowserController());
-    // B-012: lets the drag accumulator fire the swipe flash when prev/next triggers.
+    // Lets the drag accumulator fire the swipe flash when prev/next triggers.
     final heroFlashController = useMemoized(() => HeroFlashController());
     useEffect(() => heroFlashController.dispose, [heroFlashController]);
 
@@ -98,7 +98,7 @@ class VoidScreen extends HookWidget {
     final searchController = useTextEditingController();
     final searchFocusNode = useFocusNode();
 
-    // B-003: immersive ramp drives hero growth + browser/crumb collapse so they
+    // Immersive ramp drives hero growth + browser/crumb collapse so they
     // sum to the available height every frame (no overflow).
     final immersiveCtrl = useAnimationController(
       duration: const Duration(milliseconds: 240),
@@ -107,7 +107,7 @@ class VoidScreen extends HookWidget {
       () => CurvedAnimation(parent: immersiveCtrl, curve: Curves.easeOutCubic),
       [immersiveCtrl],
     );
-    // B-033: 280 ms easeOutCubic — snappier than MaterialPageRoute.
+    // 280 ms easeOutCubic — snappier than MaterialPageRoute.
     // swipe-up browser slide (0=parked, 1=resting; 1 for non-swipe-up).
     final browserSlideCtrl = useAnimationController(
       duration: const Duration(milliseconds: 280),
@@ -127,7 +127,7 @@ class VoidScreen extends HookWidget {
     );
     final browserExpanded = useState(false);
     final searchMode = useState(false);
-    // B-043: true when entering search auto-expanded a collapsed swipe-up browser.
+    // True when entering search auto-expanded a collapsed swipe-up browser.
     final searchAutoExpandedBrowser = useState(false);
     final showHint = useState(false);
     final hintFaded = useState(false);
@@ -141,7 +141,7 @@ class VoidScreen extends HookWidget {
     final seekPreviewClearTimer = useRef<Timer?>(null);
     final seekPreviewTargetMs = useState<int?>(null);
     final seekPreviewDurationMs = useState(0);
-    // B-031: the latch is a ref (mutated during build, mirroring the old plain
+    // The latch is a ref (mutated during build, mirroring the old plain
     // field) so flipping it true never notifies mid-build; the hide-timer bumps
     // [rebuildTick] to force the one rebuild that drops the glyph.
     final jumpGlyphLatched = useRef<bool>(false);
@@ -162,7 +162,7 @@ class VoidScreen extends HookWidget {
 
     // --- setBrowserExpanded --------------------------------------------------
 
-    // B-033: single entry point for flipping `browserExpanded`; keeps the slide
+    // Single entry point for flipping `browserExpanded`; keeps the slide
     // controller in lockstep with the boolean.
     void setBrowserExpanded(bool next) {
       if (browserExpanded.value == next) return;
@@ -178,7 +178,7 @@ class VoidScreen extends HookWidget {
       unawaited(context.read<PlaybackController>().exitSearchSession());
     }
 
-    // B-043: undo a search-driven browser expansion; no-op unless
+    // Undo a search-driven browser expansion; no-op unless
     // [enterSearchMode] auto-expanded a collapsed swipe-up browser.
     void maybeRestoreBrowserAfterSearch() {
       if (!searchAutoExpandedBrowser.value) return;
@@ -193,12 +193,12 @@ class VoidScreen extends HookWidget {
       searchController.clear();
       searchFocusNode.unfocus();
       searchMode.value = false;
-      maybeRestoreBrowserAfterSearch(); // B-043
-      endSearchSession(); // B-014
+      maybeRestoreBrowserAfterSearch();
+      endSearchSession();
     }
 
     void enterSearchMode() {
-      // B-043 + keyboard-flicker fix: mounting the autofocus field during the
+      // Keyboard-flicker fix: mounting the autofocus field during the
       // 280 ms slide makes Android cancel/hide the keyboard, so for a collapsed
       // swipe-up browser expand first and mount the field once the slide settles.
       if (browserPresentation.value == BrowserPresentation.swipeUp &&
@@ -230,7 +230,7 @@ class VoidScreen extends HookWidget {
 
     void onHeroVerticalDragEnd(DragEndDetails _) => swipeUpAccum.value = 0;
 
-    // B-032: collapse the swipe-up browser (mirrors onPopInvoked's back branch).
+    // Collapse the swipe-up browser (mirrors onPopInvoked's back branch).
     void collapseSwipeUpBrowser() {
       if (!isMounted()) return;
       if (browserPresentation.value != BrowserPresentation.swipeUp) return;
@@ -253,7 +253,7 @@ class VoidScreen extends HookWidget {
 
     // --- jump-to-now-playing -------------------------------------------------
 
-    // B-031: latch true immediately when [divergent]; false only after the
+    // Latch true immediately when [divergent]; false only after the
     // predicate stays false for [_jumpGlyphHideDebounce].
     bool resolveJumpGlyphVisible(bool divergent) {
       if (divergent) {
@@ -274,7 +274,7 @@ class VoidScreen extends HookWidget {
       return true;
     }
 
-    // B-015 / B-031: open the swipe-up browser if dismissed, navigate to
+    // Open the swipe-up browser if dismissed, navigate to
     // [playingPath]'s parent, centre the now-playing row.
     Future<void> jumpToNowPlaying(String playingPath) async {
       final parent = libCtrl.parentPath(playingPath);
@@ -312,7 +312,7 @@ class VoidScreen extends HookWidget {
       if (browserPresentation.value == next) return;
       browserPresentation.value = next;
       browserExpanded.value = false;
-      // B-033: swipeUp starts collapsed (t=0); fixed rests (t=1).
+      // swipeUp starts collapsed (t=0); fixed rests (t=1).
       browserSlideCtrl.value = next == BrowserPresentation.swipeUp ? 0.0 : 1.0;
     }
 
@@ -329,12 +329,12 @@ class VoidScreen extends HookWidget {
     }
 
     void onSearchFocusChanged() {
-      // B-013: collapse on focus-out regardless of query (tap-away ends session).
+      // Collapse on focus-out regardless of query (tap-away ends session).
       if (!searchFocusNode.hasFocus && searchMode.value) {
         searchMode.value = false;
         searchController.clear();
-        maybeRestoreBrowserAfterSearch(); // B-043
-        endSearchSession(); // B-014
+        maybeRestoreBrowserAfterSearch();
+        endSearchSession();
       }
     }
 
@@ -404,7 +404,7 @@ class VoidScreen extends HookWidget {
       return null;
     }, [libCtrl]);
 
-    // B-005: launch hint shown on every mount, fades after 3 s.
+    // Launch hint shown on every mount, fades after 3 s.
     useEffect(() {
       showHint.value = true;
       hintFaded.value = false;
@@ -558,8 +558,8 @@ class VoidScreen extends HookWidget {
       );
     }
 
-    // B-015: "jump to what's playing" tap target — `⊙` in fgPrimary at rowSize
-    // (B-033 contrast bump), 44×44 hit target (B-013).
+    // "jump to what's playing" tap target — `⊙` in fgPrimary at rowSize
+    // (contrast bump), 44×44 hit target.
     Widget buildJumpGlyph(String playingPath) => glyphButton(
       semanticsLabel: 'jump to now-playing folder',
       buttonKey: const ValueKey('void-crumb-jump-to-playing'),
@@ -570,7 +570,7 @@ class VoidScreen extends HookWidget {
     );
 
     Widget buildSearchCrumb() {
-      // B-013: input at row-size; × keeps tertiary tone at crumbSize with a 44 px
+      // Input at row-size; × keeps tertiary tone at crumbSize with a 44 px
       // hit target; row accepts a downward swipe as dismissal.
       final textStyle = mono(palette.fgPrimary, typography.rowSize);
       return GestureDetector(
@@ -694,15 +694,15 @@ class VoidScreen extends HookWidget {
               return Selector<PlaybackController, String?>(
                 selector: (_, player) => player.songInfo?.track.path,
                 builder: (context, playingPath, _) {
-                  // B-015: show the jump glyph when the playing track lives outside
-                  // the browsed folder; B-031 debounces the hide.
+                  // Show the jump glyph when the playing track lives outside
+                  // the browsed folder; the hide is debounced.
                   final divergent =
                       playingPath != null &&
                       playingPath.isNotEmpty &&
                       controller?.parentPath(playingPath) != (path ?? '');
                   final showJumpGlyph = resolveJumpGlyphVisible(divergent);
                   // 12-px vertical padding preserves the crumb baseline; the 44×44
-                  // glyph hit target sits outside it (Material min, B-013).
+                  // glyph hit target sits outside it (Material min).
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -739,7 +739,7 @@ class VoidScreen extends HookWidget {
     }
 
     Widget buildSettingsButton() {
-      // B-004: 48 dp tap target with a perceptible glyph.
+      // 48 dp tap target with a perceptible glyph.
       return Positioned(
         top: 4,
         right: 4,
@@ -808,15 +808,15 @@ class VoidScreen extends HookWidget {
 
     // Frame's animated layout off the immersive ramp `t` and swipe-up slide `s`.
     // Everything hangs off the bottom edge so hero growth never overflows a fixed
-    // slot mid-transition (B-003); hero lerps collapsed (s=0) ↔ expanded (s=1).
+    // slot mid-transition; hero lerps collapsed (s=0) ↔ expanded (s=1).
     _Layout layout(double availableH, double heroHeight, double bottomInset) {
       final t = immersiveT.value;
       final swipeUp = browserPresentation.value == BrowserPresentation.swipeUp;
       final s = swipeUp ? browserSlideT.value : 1.0;
-      // reservedBottom keeps crumb + hairline above the gesture-nav bar (B-002);
+      // reservedBottom keeps crumb + hairline above the gesture-nav bar;
       // shrinks to 0 in immersive so the hero meets the edge.
       final reservedBottom = bottomInset * (1 - t);
-      // B-018: only hosted heroes (not bespoke Polo) get a chrome transport row.
+      // Only hosted heroes (not bespoke Polo) get a chrome transport row.
       final hostsTransport = resolvedScreenConfig().hostsChromeTransport;
       final isTransportTop =
           hostsTransport && transportPosition.value == TransportPosition.top;
@@ -832,7 +832,7 @@ class VoidScreen extends HookWidget {
           _swipeHintZoneHeight -
           (isTransportTop ? _transportHeight : 0.0);
       // Cassette stays full-size and the browser slides up to OVERLAP it,
-      // instead of shrinking the hero as the browser opens (user request).
+      // instead of shrinking the hero as the browser opens.
       // Other screens keep the redistribute-space model.
       final overlayBrowser =
           swipeUp && resolvedScreenConfig() is CassetteScreenConfig;
@@ -878,7 +878,7 @@ class VoidScreen extends HookWidget {
               child: buildHeroFor(resolvedScreenConfig()),
             ),
           ),
-          // Browser — always in the tree (B-033) so the slide has a target;
+          // Browser — always in the tree so the slide has a target;
           // parked offscreen + IgnorePointer at s≈0 when collapsed.
           if (m.showChildren)
             Positioned(
@@ -899,7 +899,7 @@ class VoidScreen extends HookWidget {
                       browserController: browserController,
                       controller: libCtrl,
                       searchController: searchController,
-                      // B-032: drag-down close only in swipe-up; fixed stays
+                      // drag-down close only in swipe-up; fixed stays
                       // anchored (no handle/gesture).
                       isDismissable: m.swipeUp && browserExpanded.value,
                       onDragDownClose: collapseSwipeUpBrowser,
@@ -909,7 +909,7 @@ class VoidScreen extends HookWidget {
               ),
             ),
           // Swipe-up hint band — tap / upward drag expands the browser; fades as
-          // the browser slides up (B-033).
+          // the browser slides up.
           if (m.showChildren && m.swipeUp && m.hintOpacity > 0.001)
             Positioned(
               left: 0,
@@ -951,7 +951,7 @@ class VoidScreen extends HookWidget {
           buildSettingsButton(),
           // Cold-launch gesture hint — above everything.
           buildHint(),
-          // Progress hairline — bottom, above gesture-nav bar (B-002).
+          // Progress hairline — bottom, above gesture-nav bar.
           Positioned(
             left: 0,
             right: 0,
@@ -984,7 +984,7 @@ class VoidScreen extends HookWidget {
             child: LayoutBuilder(
               builder: (context, c) {
                 final availableH = c.maxHeight;
-                // B-033: one AnimatedBuilder on both ramps so shared metrics never drift.
+                // One AnimatedBuilder on both ramps so shared metrics never drift.
                 return AnimatedBuilder(
                   animation: Listenable.merge([immersiveT, browserSlideT]),
                   builder: (context, _) =>

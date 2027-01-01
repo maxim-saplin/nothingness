@@ -78,7 +78,7 @@ void main() {
     });
 
     // -------------------------------------------------------------------------
-    // B-050 — app-wide groups first, screen-specific cluster (SOUND/DISPLAY)
+    // app-wide groups first, screen-specific cluster (SOUND/DISPLAY)
     // at the bottom; no interleave. SOUND header suppressed when the active
     // hero has no visualizer.
     // -------------------------------------------------------------------------
@@ -275,7 +275,7 @@ void main() {
     });
   });
 
-  group('VoidSettingsSheet — status strip (B-016)', () {
+  group('VoidSettingsSheet — status strip', () {
     testWidgets(
       'status strip is visible above the MODE group when queue is non-empty',
       (tester) async {
@@ -427,7 +427,7 @@ void main() {
     );
 
     testWidgets(
-        'dot screen exposes show-song-info toggle that persists the flip (B-020)',
+        'dot screen exposes show-song-info toggle that persists the flip',
         (tester) async {
       SettingsService().operatingModeNotifier.value = OperatingMode.own;
       // Force the active screen to dot so the DISPLAY group renders the
@@ -456,9 +456,9 @@ void main() {
     });
 
     // -------------------------------------------------------------------------
-    // B-034 — SOUND visualizer rows gated on active hero's usesVisualizer
+    // SOUND visualizer rows gated on active hero's usesVisualizer
     // -------------------------------------------------------------------------
-    group('B-034 — SOUND visualizer-row gating', () {
+    group('SOUND visualizer-row gating', () {
       const visualizerRowKeys = <String>[
         'void-settings-bar-count',
         'void-settings-bar-style',
@@ -525,9 +525,9 @@ void main() {
     });
 
     // -------------------------------------------------------------------------
-    // B-035 — text-size sliders on Dot and Void DISPLAY group
+    // text-size sliders on Dot and Void DISPLAY group
     // -------------------------------------------------------------------------
-    group('B-035 — text-size slider in DISPLAY group', () {
+    group('text-size slider in DISPLAY group', () {
       testWidgets('dot screen exposes the void-settings-dot-text-size slider',
           (tester) async {
         SettingsService().operatingModeNotifier.value = OperatingMode.own;
@@ -560,7 +560,7 @@ void main() {
         );
       });
 
-      // B-041 — every screen exposes a text-size control, including Polo
+      // Every screen exposes a text-size control, including Polo
       // (whose LCD font is bespoke). The old "no options" placeholder is gone.
       testWidgets('polo screen exposes the void-settings-polo-text-size slider',
           (tester) async {
@@ -575,7 +575,7 @@ void main() {
             skipOffstage: false,
           ),
           findsOneWidget,
-          reason: 'B-041: Polo must expose a text-size control like every '
+          reason: 'Polo must expose a text-size control like every '
               'other screen.',
         );
         expect(
@@ -584,7 +584,7 @@ void main() {
             skipOffstage: false,
           ),
           findsNothing,
-          reason: 'B-041: the old Polo "no options" placeholder is replaced '
+          reason: 'the old Polo "no options" placeholder is replaced '
               'by the text-size slider.',
         );
       });
