@@ -3,7 +3,7 @@ description: "Media controller with spectrum visualizer"
 
 publish_to: "none"
 
-version: 3.15.0+108
+version: 3.16.0+109
 
 environment:
   sdk: ^3.14.0
@@ -72,6 +72,14 @@ flutter:
     - assets/cassette/tdk/dark/
     - assets/cassette/tdk/dark/layers/
     - assets/cassette/tdk_photo/
+    - assets/cassette/sony_smm/
+    - assets/cassette/tdk_d/
+    - assets/cassette/tdk_mar/
+    - assets/cassette/sony_chf/
+    - assets/cassette/basf_lh/
+    - assets/cassette/basf_chrome/
+    - assets/cassette/svema/
+    - assets/cassette/philips_cd/
   fonts:
     - family: Press Start 2P
       fonts:

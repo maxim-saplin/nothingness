@@ -24,6 +24,9 @@ Draw on the pixels of a zoomed view (a `zoom(x, y, k)` helper in the generator) 
 | Tape pack | Flat brown with a radial gradient and a slightly darker edge. |
 | Paper and print | Flat fills with a faint tonal gradient; slightly uneven edges. |
 | Grain and dust | Many tiny seeded-random dots and strokes at very low opacity. |
+| Rough metal or pebbled plastic | Pairs of a light speck and its shadow just below-right, short irregular strokes of mixed length and tone, uneven density. One path per tone, clipped to the material. |
+| Clear plastic depth | Uneven haze, double edges for wall thickness, parts dimly visible behind, glare that varies along its length. |
+| Wound tape sheen | Soft wedge highlights in the pack sprite, which is scaled but never turned. |
 
 Seed all randomness so a rebuild produces the same files.
 
@@ -31,6 +34,8 @@ Seed all randomness so a rebuild produces the same files.
 
 - Ribs and brush marks are straight, irregular strokes. Tapered slivers read as leaves.
 - No concentric rings on tape packs.
+- Keep grain flecks short; long ones read as dashes.
+- Renders start out cleaner than photos: match the surface grain and soften what the photo shows soft.
 - Text seen in reflection is a blurred smear, never legible mirrored lettering.
 - Screws stay small; oversize heads dominate the picture.
 - Logos are custom paths, not a look-alike system font.

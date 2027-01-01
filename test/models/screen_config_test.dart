@@ -337,32 +337,28 @@ void main() {
     });
 
     group('CassetteScreenConfig', () {
-      test('keeps stable v1..v7 variants and distinct labels', () {
-        expect(CassetteVariant.values, [
-          CassetteVariant.v1,
-          CassetteVariant.v2,
-          CassetteVariant.v3,
-          CassetteVariant.v4,
-          CassetteVariant.v5,
-          CassetteVariant.v6,
-          CassetteVariant.v7,
+      test('keeps stable variant names and distinct labels', () {
+        expect(CassetteVariant.values.map((v) => v.name), [
+          for (var i = 1; i <= 16; i++) 'v$i',
         ]);
-        expect(cassetteVariantLabels[CassetteVariant.v1], 'Tape · Mono');
-        expect(cassetteVariantLabels[CassetteVariant.v2], 'Tape · Copper');
-        expect(
-          cassetteVariantLabels[CassetteVariant.v3],
+        expect(CassetteVariant.values.map((v) => cassetteVariantLabels[v]), [
+          'Tape · Mono',
+          'Tape · Copper',
           'Tape · Nightwave',
-        );
-        expect(cassetteVariantLabels[CassetteVariant.v4], 'Minimal');
-        expect(
-          cassetteVariantLabels[CassetteVariant.v5],
+          'Minimal',
           'Tape · Poolside',
-        );
-        expect(cassetteVariantLabels[CassetteVariant.v6], 'Tape · TDK');
-        expect(
-          cassetteVariantLabels[CassetteVariant.v7],
+          'Tape · TDK',
           'Tape · TDK Photo',
-        );
+          'Tape · Sony Metal Master',
+          'Tape · TDK D',
+          'Tape · TDK MA-R',
+          'Tape · Sony CHF',
+          'Tape · BASF LH',
+          'Tape · BASF Chrome',
+          'Tape · Svema',
+          'Tape · Philips CD One',
+          'Tape · TDK MA-R Bare',
+        ]);
       });
 
       test('round-trips the v5 variant', () {

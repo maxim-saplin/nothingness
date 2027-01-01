@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/theme/palettes/void_dark.dart';
 import 'package:nothingness/widgets/heroes/cassette/cassette_registry.dart';
 import 'package:nothingness/widgets/heroes/cassette/cassette_shared.dart';
+import 'package:nothingness/widgets/heroes/cassette/cassette_skins.dart';
 
 void main() {
   testWidgets('reels turn without snapping on wrap and hold while paused', (
@@ -41,10 +43,9 @@ void main() {
     expect(await advance(), closeTo(step, 1e-6));
   });
 
-  testWidgets('layered skins put the track name on the sticker', (
-    tester,
-  ) async {
-    for (final variant in [CassetteVariant.v6, CassetteVariant.v7]) {
+  testWidgets('layered skins show the track name', (tester) async {
+    // v6 onwards compose their own layers.
+    for (final variant in CassetteVariant.values.skip(5)) {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(extensions: [voidPaletteDark]),
@@ -67,6 +68,30 @@ void main() {
       );
       expect(find.text('Test Artist - A Song'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    }
+  });
+
+  test('every layer a skin names is bundled', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    for (final skin in CassetteSkin.values) {
+      final layers = [
+        ...skin.below,
+        ...skin.underHubs,
+        ...skin.overHubs,
+        'pack',
+        skin.leftHubArt,
+        skin.rightHubArt,
+        'hub_light',
+      ];
+      for (final root in {skin.root, skin.darkRoot}) {
+        for (final layer in layers) {
+          await expectLater(
+            rootBundle.load('$root/$layer.svg'),
+            completes,
+            reason: '${skin.name}: $root/$layer.svg',
+          );
+        }
+      }
     }
   });
 }

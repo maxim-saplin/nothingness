@@ -76,6 +76,7 @@ class VoidSettingsSheet extends HookWidget {
     ]));
 
     final versionLabel = useState('...');
+    final variantsOpen = useState(false);
     final hasNotification = useState(false);
     final hasAudio = useState(false);
 
@@ -410,17 +411,26 @@ class VoidSettingsSheet extends HookWidget {
                 const [ThemeVariant.dark, ThemeVariant.light, ThemeVariant.system],
                 settings.themeVariantNotifier.value))),
         _Cycle('void-settings-screen', 'screen', labelFor(cfg.type), cycleScreen),
-        if (cfg case final CassetteScreenConfig cassette)
+        if (cfg case final CassetteScreenConfig cassette) ...[
           _Cycle(
             'void-settings-cassette-variant',
             'variant',
             cassetteVariantLabels[cassette.variant]!,
-            () {
-              final next = CassetteVariant.values[(cassette.variant.index + 1) %
-                  CassetteVariant.values.length];
-              settings.saveScreenConfig(cassette.copyWith(variant: next));
-            },
+            () => variantsOpen.value = !variantsOpen.value,
           ),
+          if (variantsOpen.value)
+            for (final variant in CassetteVariant.values)
+              _Cycle(
+                'void-settings-cassette-variant-${variant.name}',
+                '  ${cassetteVariantLabels[variant]!}',
+                variant == cassette.variant ? '✓' : '',
+                () {
+                  variantsOpen.value = false;
+                  settings.saveScreenConfig(
+                      cassette.copyWith(variant: variant));
+                },
+              ),
+        ],
         _Toggle('void-settings-immersive', 'immersive',
             settings.immersiveNotifier.value,
             () => settings.setImmersive(!settings.immersiveNotifier.value)),

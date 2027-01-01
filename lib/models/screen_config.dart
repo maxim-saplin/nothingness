@@ -279,7 +279,10 @@ class PoloScreenConfig extends ScreenConfig {
 // Cassette screen
 // ---------------------------------------------------------------------------
 
-enum CassetteVariant { v1, v2, v3, v4, v5, v6, v7 }
+enum CassetteVariant {
+  v1, v2, v3, v4, v5, v6, v7, v8,
+  v9, v10, v11, v12, v13, v14, v15, v16,
+}
 
 /// Display name of each variant in the settings sheet.
 const cassetteVariantLabels = <CassetteVariant, String>{
@@ -290,6 +293,15 @@ const cassetteVariantLabels = <CassetteVariant, String>{
   CassetteVariant.v5: 'Tape · Poolside',
   CassetteVariant.v6: 'Tape · TDK',
   CassetteVariant.v7: 'Tape · TDK Photo',
+  CassetteVariant.v8: 'Tape · Sony Metal Master',
+  CassetteVariant.v9: 'Tape · TDK D',
+  CassetteVariant.v10: 'Tape · TDK MA-R',
+  CassetteVariant.v11: 'Tape · Sony CHF',
+  CassetteVariant.v12: 'Tape · BASF LH',
+  CassetteVariant.v13: 'Tape · BASF Chrome',
+  CassetteVariant.v14: 'Tape · Svema',
+  CassetteVariant.v15: 'Tape · Philips CD One',
+  CassetteVariant.v16: 'Tape · TDK MA-R Bare',
 };
 
 class CassetteScreenConfig extends ScreenConfig {

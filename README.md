@@ -40,7 +40,7 @@ Out of the box it opens on a TDK cassette whose reels follow the track, with the
     -   **Polo**: Skeuomorphic retro car dashboard with LCD font.
     -   **Dot**: Minimalist, fluctuating dot interface with an optional song-info overlay (toggle in settings).
     -   **Void**: Text-driven minimalist home with an integrated sliding library browser and full-name recursive search.
-    -   **Cassette** (default): A vertical compact cassette with tape packs that grow and shrink as the track plays and spinning hubs. Variants (settings → variant) include colour schemes, a minimal drawing and two TDK CDing II tapes, clip-art and photo-real, that carry the track name on a sticker.
+    -   **Cassette** (default): A vertical compact cassette with tape packs that grow and shrink as the track plays and spinning hubs. Settings → variant lists colour schemes, a minimal drawing, a clip-art TDK and ten photo-real tapes (TDK, Sony, BASF, Philips, Svema) that carry the track name on a sticker or handwritten on their own label.
 -   **Unified Chrome**: All skins are pluggable "heroes" hosted by a single shell (`VoidScreen`); skin switching no longer changes the navigation surface. Each hero declares whether it hosts the chrome transport row (Spectrum / Dot / Void / Cassette) or is bespoke (Polo).
 -   **Theming**: Dark / light / auto theme variant, light/dark palettes under `lib/theme/palettes/`.
 -   **Configurable Transport**: Prev/play/next row position (top/bottom/off) plus horizontal swipe gestures (distance OR velocity threshold) on the hero.

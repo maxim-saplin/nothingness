@@ -226,14 +226,23 @@ void main() {
       expect(tester.getTopLeft(variant).dy < tester.getTopLeft(immersive).dy,
           isTrue);
 
+      CassetteVariant saved() =>
+          (SettingsService().screenConfigNotifier.value as CassetteScreenConfig)
+              .variant;
+
+      // The row opens a list; nothing changes until a name is picked.
       await tester.tap(variant);
       await tester.pump();
+      for (final v in CassetteVariant.values) {
+        expect(byK('void-settings-cassette-variant-${v.name}'), findsOneWidget);
+      }
+      expect(saved(), CassetteVariant.v1);
 
-      expect(
-        (SettingsService().screenConfigNotifier.value as CassetteScreenConfig)
-            .variant,
-        CassetteVariant.v2,
-      );
+      await tester.tap(byK('void-settings-cassette-variant-v4'));
+      await tester.pump();
+
+      expect(saved(), CassetteVariant.v4);
+      expect(byK('void-settings-cassette-variant-v4'), findsNothing);
     });
   });
 

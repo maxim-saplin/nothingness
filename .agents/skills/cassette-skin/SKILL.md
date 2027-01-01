@@ -11,7 +11,7 @@ Code: `lib/widgets/heroes/cassette/`. Art: `assets/cassette/`. Tools: `tool/cass
 | Goal | Route |
 |---|---|
 | New colours, same drawing | Add a `CassetteLook` and its palette in `cassette_image_variant.dart`. No new art. |
-| Illustrated tape | Layered SVGs plus a `CassetteSkin` entry in `cassette_skin_variant.dart`. |
+| Illustrated tape | Layered SVGs plus a `CassetteSkin` entry in `cassette_skins.dart`. |
 | Photo-real tape | Same as illustrated, authored against a reference photo. |
 
 For both SVG routes read [references/art.md](references/art.md) before drawing.
@@ -29,11 +29,13 @@ Stacking order, bottom to top:
 5. `hub.svg` twice, rotating.
 6. `hub_light.svg` twice, static, so highlights do not turn with the hub.
 7. `overHubs`: front shell, window glass, screws.
-8. Track label, drawn by the app in `sticker`.
+8. Track name, drawn by the app in `sticker`: on its own paper label, or, with `onLabel`, as handwriting straight on a blank line of the printed label. Text is 0.68 of the rect height, sitting near its bottom, so keep the rect within one ruled row.
 
 `pack.svg`, `hub.svg` and `hub_light.svg` use `viewBox="0 0 200 200"` with the outer radius at 100.
 
-A `CassetteSkin` entry gives: `root`, `darkRoot` (same as `root` if themes share art), `below`, `underHubs`, `overHubs`, `leftHub`, `rightHub`, `leftHubRadius`, `rightHubRadius`, `minPack`, `maxPack`, `window`, `leftDrum`, `rightDrum`, `drumRadius`, `tapeWidth`, `sticker`, `ink`, `darkInk`.
+A `CassetteSkin` entry gives: `root`, `darkRoot` (same as `root` if themes share art), `below`, `underHubs`, `overHubs`, `leftHub`, `rightHub`, `leftHubRadius`, `rightHubRadius`, `leftHubArt`, `rightHubArt` (default `hub.svg`), `minPack`, `maxPack`, `window`, `leftDrum`, `rightDrum`, `drumRadius`, `tapeWidth`, `sticker`, `onLabel`, `ink`, `darkInk`. `darkRoot`, `ink` and the layer lists have defaults.
+
+For an opaque shell, put the front shell with holes for the window and hubs in `underHubs`.
 
 ## 3. Renderer limits (`flutter_svg`)
 
@@ -47,12 +49,15 @@ A `CassetteSkin` entry gives: `root`, `darkRoot` (same as `root` if themes share
 Finish the art and have the user judge it before touching the app.
 
 ```bash
-uv run tool/cassette/compare_skin.py --svg PREVIEW.svg --ref PHOTO.png
+uv run tool/cassette/compare_skin.py --ref PHOTO --corners TLx TLy TRx TRy BRx BRy BLx BLy
+uv run tool/cassette/compare_skin.py --svg PREVIEW.svg --ref .tmp/refs/PHOTO.png
 ```
+
+The first rectifies the photo to the art space; measure from that.
 
 It renders with the app's own renderer and writes side by side, overlay and zoomed tiles to `.tmp/compare`. A preview is all layers composed into one SVG at a mid-progress pack size. For an original design with no reference, show a render instead.
 
-Keep the art in a Python generator under `tool/cassette/` that writes the asset folder and the preview.
+Keep the art in a Python generator under `tool/cassette/`, built on `art.py`: its `build` writes the asset folder, the preview and a `geometry.json` to copy into the `CassetteSkin` entry.
 
 ## 5. Integrate
 

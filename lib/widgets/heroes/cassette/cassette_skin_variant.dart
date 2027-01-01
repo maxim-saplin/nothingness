@@ -7,119 +7,11 @@ import 'package:vector_graphics/vector_graphics_compat.dart'
 
 import '../../../theme/app_palette.dart';
 import 'cassette_shared.dart';
+import 'cassette_skins.dart';
+
+export 'cassette_skins.dart';
 
 const _size = Size(928, 586);
-
-const _stickerFontSize = 38.0;
-
-typedef TapeInk = ({Color tape, Color sheen, Color mark});
-
-/// Artwork and geometry of one cassette skin, in the 928x586 art space.
-enum CassetteSkin {
-  /// TDK CDing II as layered clip art, with its own dark-theme artwork.
-  tdkClipArt(
-    root: 'assets/cassette/tdk',
-    darkRoot: 'assets/cassette/tdk/dark',
-    below: ['layers/shell', 'layers/shell_enh', 'layers/bay_detail'],
-    underHubs: ['layers/labels', 'layers/grain'],
-    overHubs: [],
-    leftHub: Offset(268.5, 264.5),
-    rightHub: Offset(661.5, 266.5),
-    leftHubRadius: 79.71 * 1.08,
-    rightHubRadius: 83.52 * 1.08,
-    minPack: 83.52 * 1.08 + 4,
-    maxPack: 195,
-    window: RRect.fromLTRBXY(26, 24, 902, 406, 15, 15),
-    leftDrum: Offset(91, 511),
-    rightDrum: Offset(823, 511),
-    drumRadius: 44,
-    tapeWidth: 7,
-    sticker: _writeOnStrip,
-    ink: (
-      tape: Color(0xff343741),
-      sheen: Color(0x66aab1c0),
-      mark: Color(0x553a3d48),
-    ),
-    darkInk: (
-      tape: Color(0xff4e525f),
-      sheen: Color(0x99aeb5c4),
-      mark: Color(0xaa646a78),
-    ),
-  ),
-
-  /// TDK CDing II, photo-real and identical in both themes.
-  tdkPhoto(
-    root: 'assets/cassette/tdk_photo',
-    darkRoot: 'assets/cassette/tdk_photo',
-    below: ['shell'],
-    underHubs: [],
-    overHubs: ['front'],
-    leftHub: Offset(270, 263),
-    rightHub: Offset(660, 268),
-    leftHubRadius: 101,
-    rightHubRadius: 101,
-    minPack: 101,
-    maxPack: 235,
-    window: RRect.fromLTRBXY(12, 10, 920, 424, 0, 0),
-    leftDrum: Offset(98.5, 524),
-    rightDrum: Offset(834, 523.5),
-    drumRadius: 37.5,
-    tapeWidth: 5,
-    sticker: _writeOnStrip,
-    ink: _brownTape,
-    darkInk: _brownTape,
-  );
-
-  const CassetteSkin({
-    required this.root,
-    required this.darkRoot,
-    required this.below,
-    required this.underHubs,
-    required this.overHubs,
-    required this.leftHub,
-    required this.rightHub,
-    required this.leftHubRadius,
-    required this.rightHubRadius,
-    required this.minPack,
-    required this.maxPack,
-    required this.window,
-    required this.leftDrum,
-    required this.rightDrum,
-    required this.drumRadius,
-    required this.tapeWidth,
-    required this.sticker,
-    required this.ink,
-    required this.darkInk,
-  });
-
-  final String root, darkRoot;
-
-  /// Static layers: under the tape, then over the packs below and above the
-  /// rotating hubs.
-  final List<String> below, underHubs, overHubs;
-  final Offset leftHub, rightHub, leftDrum, rightDrum;
-  final double leftHubRadius, rightHubRadius, minPack, maxPack;
-  final double drumRadius, tapeWidth;
-
-  /// Area the tape packs show through.
-  final RRect window;
-
-  /// Where the track name label is stuck.
-  final Rect sticker;
-  final TapeInk ink, darkInk;
-
-  double packRadius(double fill) =>
-      minPack + (maxPack - minPack) * fill.clamp(0.0, 1.0);
-}
-
-/// The "A:" strip of the TDK shell.
-const _writeOnStrip = Rect.fromLTWH(180, 366, 612, 56);
-
-const _brownTape = (
-  tape: Color(0xff2a1d1a),
-  sheen: Color(0x80c9b2a4),
-  mark: Color(0x66705247),
-);
 
 /// A cassette composed from SVG layers, with progress-driven tape packs, a
 /// moving tape, rotating hubs and a track name sticker.
@@ -173,7 +65,8 @@ class CassetteSkinVariant extends StatelessWidget {
         );
         final underHubs = [for (final name in skin.underHubs) still(name)];
         final overHubs = [for (final name in skin.overHubs) still(name)];
-        final hub = svg('hub');
+        final leftHub = svg(skin.leftHubArt);
+        final rightHub = svg(skin.rightHubArt);
         final hubLight = svg('hub_light');
         final sticker = Positioned.fromRect(
           rect: Rect.fromPoints(
@@ -181,7 +74,8 @@ class CassetteSkinVariant extends StatelessWidget {
             skin.sticker.bottomRight * s,
           ),
           child: _Sticker(
-            width: skin.sticker.width,
+            size: skin.sticker.size,
+            onLabel: skin.onLabel,
             label: formatCassetteLabel(artist: ctx.artist, title: ctx.title),
             scale: s,
             textScale: ctx.config.textScale,
@@ -229,12 +123,12 @@ class CassetteSkinVariant extends StatelessWidget {
                       disc(
                         skin.leftHub,
                         skin.leftHubRadius,
-                        Transform.rotate(angle: -angles[0], child: hub),
+                        Transform.rotate(angle: -angles[0], child: leftHub),
                       ),
                       disc(
                         skin.rightHub,
                         skin.rightHubRadius,
-                        Transform.rotate(angle: -angles[1], child: hub),
+                        Transform.rotate(angle: -angles[1], child: rightHub),
                       ),
                       // The light stays put while the hub turns under it.
                       disc(skin.leftHub, skin.leftHubRadius, hubLight),
@@ -263,28 +157,32 @@ class CassetteSkinVariant extends StatelessWidget {
   }
 }
 
-/// Paper label carrying the track name.
+/// The track name: a paper label stuck on the tape, or handwriting straight on
+/// the label the art already has.
 class _Sticker extends StatelessWidget {
   const _Sticker({
-    required this.width,
+    required this.size,
+    required this.onLabel,
     required this.label,
     required this.scale,
     required this.textScale,
   });
 
-  /// Label width in art units.
-  final double width;
+  /// Label size in art units.
+  final Size size;
+  final bool onLabel;
   final String label;
   final double scale;
   final double textScale;
 
   @override
   Widget build(BuildContext context) {
+    final inset = onLabel ? 8.0 : 20.0;
     final style = TextStyle(
       inherit: false,
       fontFamily: 'Caveat',
       fontWeight: FontWeight.w700,
-      fontSize: _stickerFontSize * textScale * scale,
+      fontSize: size.height * 0.68 * textScale * scale,
       height: 1,
       color: const Color(0xff1c2750),
       textBaseline: TextBaseline.alphabetic,
@@ -295,8 +193,33 @@ class _Sticker extends StatelessWidget {
       textDirection: TextDirection.ltr,
       maxLines: 1,
     )..layout();
-    final fit = ((width - 40) * scale / measure.width).clamp(0.7, 1.0);
+    final fit = ((size.width - 2 * inset) * scale / measure.width).clamp(
+      0.7,
+      1.0,
+    );
     measure.dispose();
+
+    final text = Padding(
+      padding: EdgeInsets.fromLTRB(
+        inset * scale,
+        onLabel ? 0 : 5 * scale,
+        inset * scale,
+        0,
+      ),
+      child: Align(
+        alignment: onLabel ? Alignment.bottomLeft : Alignment.centerLeft,
+        child: Text(
+          label,
+          key: const ValueKey<String>('cassette-sticker'),
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          textScaler: TextScaler.noScaling,
+          style: style.copyWith(fontSize: style.fontSize! * fit),
+        ),
+      ),
+    );
+    if (onLabel) return text;
 
     return Transform.rotate(
       angle: -0.006,
@@ -323,21 +246,7 @@ class _Sticker extends StatelessWidget {
             ),
           ],
         ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20 * scale, 5 * scale, 20 * scale, 0),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              label,
-              key: const ValueKey<String>('cassette-sticker'),
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              textScaler: TextScaler.noScaling,
-              style: style.copyWith(fontSize: style.fontSize! * fit),
-            ),
-          ),
-        ),
+        child: text,
       ),
     );
   }
