@@ -255,13 +255,16 @@ void main() {
       final player = find.byKey(const ValueKey('void-settings-cassette-player'));
       CassetteScreenConfig saved() =>
           SettingsService().screenConfigNotifier.value as CassetteScreenConfig;
+      const fade = ValueKey('void-settings-cassette-transparency');
       expect(player, findsNothing);
+      expect(find.byKey(fade), findsNothing);
 
       await tester.tap(
         find.byKey(const ValueKey('void-settings-cassette-show-player')),
       );
       await tester.pump();
       expect(saved().showPlayer, isTrue);
+      expect(find.byKey(fade), findsOneWidget);
 
       for (final next in ['Coolgeek', 'CP13', 'Tomashi', 'Sony WM-504']) {
         await tester.tap(player);

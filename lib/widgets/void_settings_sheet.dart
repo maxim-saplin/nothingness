@@ -439,13 +439,24 @@ class VoidSettingsSheet extends HookWidget {
               cassette.showPlayer,
               () => settings.saveScreenConfig(
                   cassette.copyWith(showPlayer: !cassette.showPlayer))),
-          if (cassette.showPlayer)
+          if (cassette.showPlayer) ...[
             _Cycle(
                 'void-settings-cassette-player',
                 'player',
                 cassettePlayerLabels[cassette.player]!,
                 () => settings.saveScreenConfig(cassette.copyWith(
                     player: _next(CassettePlayer.values, cassette.player)))),
+            _Slider(
+                'void-settings-cassette-transparency',
+                'cassette transparency',
+                '${(cassette.transparency * 100).round()}%',
+                0.0,
+                CassetteScreenConfig.maxTransparency,
+                16,
+                cassette.transparency,
+                (v) => settings.saveScreenConfig(
+                    cassette.copyWith(transparency: v))),
+          ],
         ],
         _Toggle('void-settings-immersive', 'immersive',
             settings.immersiveNotifier.value,

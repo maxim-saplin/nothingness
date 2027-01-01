@@ -375,11 +375,13 @@ void main() {
         const config = CassetteScreenConfig(
           showPlayer: true,
           player: CassettePlayer.cp13,
+          transparency: 0.5,
         );
         final restored =
             ScreenConfig.fromJson(config.toJson()) as CassetteScreenConfig;
         expect(restored.showPlayer, isTrue);
         expect(restored.player, CassettePlayer.cp13);
+        expect(restored.transparency, 0.5);
       });
 
       test('a saved variant that was removed opens on TDK', () {

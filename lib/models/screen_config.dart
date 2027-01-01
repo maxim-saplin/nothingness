@@ -314,6 +314,12 @@ class CassetteScreenConfig extends ScreenConfig {
   final bool showPlayer;
   final CassettePlayer player;
 
+  /// How far the tape fades to show the player through it. Range 0..[maxTransparency].
+  final double transparency;
+  static const maxTransparency = 0.8;
+
+  double get tapeOpacity => showPlayer ? 1 - transparency : 1;
+
   /// Typography multiplier for track info. Range 0.5..1.5.
   final double textScale;
 
@@ -321,6 +327,7 @@ class CassetteScreenConfig extends ScreenConfig {
     this.variant = CassetteVariant.v7,
     this.showPlayer = false,
     this.player = CassettePlayer.wm504,
+    this.transparency = 0.0,
     this.textScale = 1.0,
   }) : super(type: ScreenType.cassette, name: 'Cassette');
 
@@ -334,6 +341,7 @@ class CassetteScreenConfig extends ScreenConfig {
         'variant': variant.name,
         'showPlayer': showPlayer,
         'player': player.name,
+        'transparency': transparency,
         'textScale': textScale,
       };
 
@@ -349,6 +357,7 @@ class CassetteScreenConfig extends ScreenConfig {
           (v) => v.name == (json['player'] as String?),
           orElse: () => CassettePlayer.wm504,
         ),
+        transparency: _d(json['transparency'], 0.0),
         textScale: _d(json['textScale'], 1.0),
       );
 
@@ -356,12 +365,14 @@ class CassetteScreenConfig extends ScreenConfig {
     CassetteVariant? variant,
     bool? showPlayer,
     CassettePlayer? player,
+    double? transparency,
     double? textScale,
   }) =>
       CassetteScreenConfig(
         variant: variant ?? this.variant,
         showPlayer: showPlayer ?? this.showPlayer,
         player: player ?? this.player,
+        transparency: transparency ?? this.transparency,
         textScale: textScale ?? this.textScale,
       );
 }

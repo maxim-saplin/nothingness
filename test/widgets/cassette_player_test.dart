@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/widgets/heroes/cassette/cassette_hero.dart';
 import 'package:nothingness/widgets/heroes/cassette/cassette_players.dart';
@@ -48,6 +48,33 @@ void main() {
       }
     });
 
+    testWidgets(
+      '${variant.name}: transparency fades the tape, not the player',
+      (tester) async {
+        await pumpAssets(
+          tester,
+          CassetteScreenConfig(
+            variant: variant,
+            showPlayer: true,
+            transparency: 0.5,
+          ),
+        );
+        final faded = find.byWidgetPredicate(
+          (w) => w is Opacity && w.opacity == 0.5,
+        );
+        Finder art(String name) => find.byWidgetPredicate(
+          (w) =>
+              w is SvgPicture &&
+              (w.bytesLoader as SvgAssetLoader).assetName ==
+                  'assets/cassette/players/wm504/$name.svg',
+        );
+        expect(faded, findsOneWidget);
+        for (final name in ['body', 'spindle', 'lid']) {
+          expect(find.descendant(of: faded, matching: art(name)), findsNothing);
+        }
+      },
+    );
+
     testWidgets('${variant.name}: no player art unless asked for', (
       tester,
     ) async {
@@ -62,11 +89,7 @@ void main() {
   test('every layer a player draws is bundled', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     for (final player in CassettePlayer.values) {
-      for (final layer in [
-        'body',
-        'spindle',
-        if (player.hasLid) 'lid',
-      ]) {
+      for (final layer in ['body', 'spindle', if (player.hasLid) 'lid']) {
         final path = 'assets/cassette/players/${player.name}/$layer.svg';
         await expectLater(rootBundle.load(path), completes, reason: path);
       }

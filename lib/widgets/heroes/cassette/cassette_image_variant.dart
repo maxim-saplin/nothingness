@@ -64,15 +64,36 @@ class CassetteImageVariant extends StatelessWidget {
                   fit: StackFit.expand,
                   clipBehavior: Clip.none,
                   children: [
-                    _layer('cassette', palette, _CassettePart.composite),
-                    CustomPaint(
-                      painter: _TitleCoverPainter(color: palette.label),
+                    Opacity(
+                      opacity: ctx.config.tapeOpacity,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          _layer('cassette', palette, _CassettePart.composite),
+                          CustomPaint(
+                            painter: _TitleCoverPainter(color: palette.label),
+                          ),
+                          CustomPaint(
+                            painter: _TapePainter(
+                              palette: palette,
+                              progress: shown,
+                            ),
+                          ),
+                          _rotatingHub(
+                            '05-hub-left',
+                            palette,
+                            _leftHub,
+                            angles[0],
+                          ),
+                          _rotatingHub(
+                            '06-hub-right',
+                            palette,
+                            _rightHub,
+                            angles[1],
+                          ),
+                        ],
+                      ),
                     ),
-                    CustomPaint(
-                      painter: _TapePainter(palette: palette, progress: shown),
-                    ),
-                    _rotatingHub('05-hub-left', palette, _leftHub, angles[0]),
-                    _rotatingHub('06-hub-right', palette, _rightHub, angles[1]),
                     if (spindle != null) ...[
                       drive(_leftHub, angles[0]),
                       drive(_rightHub, angles[1]),

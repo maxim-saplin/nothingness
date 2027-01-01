@@ -97,7 +97,13 @@ class CassetteSkinVariant extends StatelessWidget {
                     borderRadius: BorderRadius.circular(22 * s),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0x55000000),
+                        // A faded tape would show its own shadow through.
+                        color: Color.fromRGBO(
+                          0,
+                          0,
+                          0,
+                          ctx.config.tapeOpacity / 3,
+                        ),
                         blurRadius: 20 * s,
                         offset: Offset(0, 6 * s),
                       ),
@@ -108,49 +114,63 @@ class CassetteSkinVariant extends StatelessWidget {
                     // A player's lid print reaches past the tape.
                     clipBehavior: Clip.none,
                     children: [
-                      ...below,
-                      CustomPaint(
-                        painter: _TapeBeltPainter(
-                          skin: skin,
-                          phase: angles[2] / (2 * math.pi),
-                          leftRadius: skin.packRadius(1 - shown),
-                          rightRadius: skin.packRadius(shown),
-                        ),
-                      ),
-                      ClipRRect(
-                        clipper: _WindowClipper(skin.window, s),
+                      Opacity(
+                        opacity: ctx.config.tapeOpacity,
                         child: Stack(
+                          fit: StackFit.expand,
                           children: [
+                            ...below,
+                            CustomPaint(
+                              painter: _TapeBeltPainter(
+                                skin: skin,
+                                phase: angles[2] / (2 * math.pi),
+                                leftRadius: skin.packRadius(1 - shown),
+                                rightRadius: skin.packRadius(shown),
+                              ),
+                            ),
+                            ClipRRect(
+                              clipper: _WindowClipper(skin.window, s),
+                              child: Stack(
+                                children: [
+                                  disc(
+                                    skin.leftHub,
+                                    skin.packRadius(1 - shown),
+                                    svg('pack'),
+                                  ),
+                                  disc(
+                                    skin.rightHub,
+                                    skin.packRadius(shown),
+                                    svg('pack'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            ...underHubs,
+                            // Counter-clockwise: tape leaves the left reel along the
+                            // bottom and winds onto the right one.
                             disc(
                               skin.leftHub,
-                              skin.packRadius(1 - shown),
-                              svg('pack'),
+                              skin.leftHubRadius,
+                              Transform.rotate(
+                                angle: -angles[0],
+                                child: leftHub,
+                              ),
                             ),
                             disc(
                               skin.rightHub,
-                              skin.packRadius(shown),
-                              svg('pack'),
+                              skin.rightHubRadius,
+                              Transform.rotate(
+                                angle: -angles[1],
+                                child: rightHub,
+                              ),
                             ),
+                            // The light stays put while the hub turns under it.
+                            disc(skin.leftHub, skin.leftHubRadius, hubLight),
+                            disc(skin.rightHub, skin.rightHubRadius, hubLight),
+                            ...overHubs,
                           ],
                         ),
                       ),
-                      ...underHubs,
-                      // Counter-clockwise: tape leaves the left reel along the
-                      // bottom and winds onto the right one.
-                      disc(
-                        skin.leftHub,
-                        skin.leftHubRadius,
-                        Transform.rotate(angle: -angles[0], child: leftHub),
-                      ),
-                      disc(
-                        skin.rightHub,
-                        skin.rightHubRadius,
-                        Transform.rotate(angle: -angles[1], child: rightHub),
-                      ),
-                      // The light stays put while the hub turns under it.
-                      disc(skin.leftHub, skin.leftHubRadius, hubLight),
-                      disc(skin.rightHub, skin.rightHubRadius, hubLight),
-                      ...overHubs,
                       if (spindle != null) ...[
                         disc(
                           skin.leftHub,
