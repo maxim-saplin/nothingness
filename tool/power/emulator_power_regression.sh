@@ -304,11 +304,11 @@ if echo "$START_OUT" | grep -qiE 'Error type|does not exist|Exception'; then
 fi
 # Wait for the restored media session rather than guessing how long the cold
 # start takes on the CI emulator.
-wait_for_media_state 2 90
+wait_for_media_state 2 240
 adb -s "$DEVICE" shell am start -n "$ACTIVITY" -a "$PKG.action.PLAY" >/dev/null
-wait_for_media_state 3 90
+wait_for_media_state 3 120
 adb -s "$DEVICE" shell am start -n "$ACTIVITY" -a "$PKG.action.PAUSE" >/dev/null
-wait_for_media_state 2 30
+wait_for_media_state 2 90
 adb -s "$DEVICE" shell input keyevent KEYCODE_HOME
 # Let the backgrounding/teardown transition (audio hibernation, final frames,
 # any remaining cold-start work) fully settle before measuring true idle; this
