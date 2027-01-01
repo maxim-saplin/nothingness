@@ -56,7 +56,6 @@ class SettingsService {
   static const OperatingMode defaultOperatingMode = OperatingMode.own;
   static const bool defaultSmartFoldersPresentation = true;
   static const bool defaultImmersive = false;
-  static const bool defaultTransportVisible = true;
   static const TransportPosition defaultTransportPosition =
       TransportPosition.bottom;
   static const BrowserPresentation defaultBrowserPresentation =
@@ -257,10 +256,6 @@ class SettingsService {
     await prefs.setString(key, storageKey);
     notifier.value = value;
   }
-
-  /// Persists the active theme id.
-  Future<void> saveThemeId(ThemeId id) =>
-      _saveStorageKey(_themeIdKey, id, id.storageKey, themeIdNotifier);
 
   /// Persists the active theme variant (dark / light / system).
   Future<void> saveThemeVariant(ThemeVariant variant) => _saveStorageKey(

@@ -17,7 +17,6 @@ class CassetteHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final player = context.read<PlaybackController>();
     final info = context.select<PlaybackController, ({String? title, String? artist, int positionMs, int durationMs})>(
       (playback) => (
         title: playback.songInfo?.title,
@@ -36,19 +35,11 @@ class CassetteHero extends StatelessWidget {
       isPlaying: isPlaying,
       positionMs: info.positionMs,
       durationMs: info.durationMs,
-      onPlayPause: player.playPause,
-      onPrevious: player.previous,
-      onNext: player.next,
-      onSeek: player.seek,
-      spectrumListenable: config.usesVisualizer ? player.spectrumListenable : null,
-      haptics: CassetteHaptics(enabled: config.hapticsEnabled),
     );
-
-    final builder = cassetteVariantBuilders[config.variant]!;
 
     return BaseHeroContainer(
       alignment: Alignment.center,
-      child: builder(ctx),
+      child: cassetteVariantBuilders[config.variant]!(ctx),
     );
   }
 }

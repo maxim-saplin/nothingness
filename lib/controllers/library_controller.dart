@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:external_path/external_path.dart';
-import 'package:logging/logging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:on_audio_query/on_audio_query.dart';
@@ -17,11 +16,8 @@ import '../services/media_store_freshness.dart';
 import '../models/supported_extensions.dart';
 import '../models/webdav_source.dart';
 import '../services/metadata_extractor.dart';
-import '../services/platform_channels.dart';
 import '../services/webdav_library_service.dart';
 import '../services/webdav_track_path.dart';
-
-final _log = Logger('nothingness.library');
 
 // Static function for isolate execution.
 Future<List<LibrarySong>> _loadAndroidSongsInIsolate(
@@ -52,26 +48,13 @@ class LibraryController extends ChangeNotifier {
     OnAudioQuery? audioQuery,
     this._androidSongLoader,
     this._androidRootsLoader,
-    Future<bool> Function(String path)? androidFolderRescan,
-    Future<void> Function(Duration duration)? waitForFolderRescan,
-    List<Duration>? folderRescanReloadDelays,
     WebDavLibraryService? webDavService,
   })  : _webDavService = webDavService ?? WebDavLibraryService.instance,
         _audioQuery = audioQuery ?? OnAudioQuery(),
         _mediaStoreFreshness = mediaStoreFreshness ??
             (Platform.isAndroid
                 ? AndroidMediaStoreFreshness()
-                : NoopMediaStoreFreshness()),
-        _androidFolderRescan =
-            androidFolderRescan ?? PlatformChannels().rescanFolder,
-        _waitForFolderRescan =
-            waitForFolderRescan ?? Future<void>.delayed,
-        _folderRescanReloadDelays = folderRescanReloadDelays ??
-            const [
-              Duration(milliseconds: 250),
-              Duration(milliseconds: 500),
-              Duration(milliseconds: 900),
-            ] {
+                : NoopMediaStoreFreshness()) {
     _webDavService.snapshotRevisionNotifier.addListener(_onWebDavSnapshotChanged);
   }
 
@@ -83,9 +66,6 @@ class LibraryController extends ChangeNotifier {
   final bool? _isAndroidOverride;
   final Future<List<LibrarySong>> Function()? _androidSongLoader;
   final Future<List<String>> Function()? _androidRootsLoader;
-  final Future<bool> Function(String path) _androidFolderRescan;
-  final Future<void> Function(Duration duration) _waitForFolderRescan;
-  final List<Duration> _folderRescanReloadDelays;
 
   bool isLoading = false;
   bool isScanning = false;
@@ -140,17 +120,6 @@ class LibraryController extends ChangeNotifier {
     if (await _shouldRefreshLibrary()) _androidSongs = [];
     await _ensureAndroidSongsLoaded();
     await loadRoot();
-  }
-
-  /// On "Folders" tab navigation (Android-only): refresh if MediaStore changed,
-  /// else no-op.
-  Future<void> onFoldersTabVisible() async {
-    if (!isAndroid || !hasPermission || isScanning) return;
-    try {
-      if (await _mediaStoreFreshness.consumeIfChanged()) await refreshLibrary();
-    } catch (e) {
-      debugPrint('Error checking MediaStore freshness: $e');
-    }
   }
 
   /// All MediaStore songs via [_audioQuery], sorted ascending by the external
@@ -339,8 +308,6 @@ class LibraryController extends ChangeNotifier {
     return filtered..sort((a, b) => a.title.compareTo(b.title));
   }
 
-  Future<void> refreshLibrary() => runRefreshLibraryFlow();
-
   Future<List<AudioTrack>> webDavTracksInTree(String path) =>
       _webDavService.tracksInTree(path);
 
@@ -380,68 +347,6 @@ class LibraryController extends ChangeNotifier {
       tracks = listing.tracks;
       _safeNotifyListeners();
     } catch (_) {}
-  }
-
-  Future<void> repairCurrentFolderListing() async {
-    final path = currentPath;
-    if (!isAndroid || !hasPermission || path == null || isScanning) return;
-
-    isScanning = true;
-    error = null;
-    _safeNotifyListeners();
-    try {
-      final initial = _currentListingSignature(path);
-      if (!await _androidFolderRescan(path)) {
-        _log.severe('Folder rescan request failed for $path');
-        error = 'Could not repair this folder listing. Try again in a moment.';
-        return;
-      }
-
-      var latest = initial;
-      for (final delay in _folderRescanReloadDelays) {
-        await _waitForFolderRescan(delay);
-        await runRefreshLibraryFlow(
-          manageScanningState: false,
-          pathToReload: path,
-        );
-        final refreshed = _currentListingSignature(path);
-        if (refreshed != initial || refreshed != latest) break;
-        latest = refreshed;
-      }
-    } catch (e) {
-      _log.severe('Failed to repair folder listing for $path: $e');
-      error = 'Failed to repair this folder listing: $e';
-    } finally {
-      isScanning = false;
-      _safeNotifyListeners();
-    }
-  }
-
-  @visibleForTesting
-  Future<void> runRefreshLibraryFlow({
-    bool manageScanningState = true,
-    String? pathToReload,
-  }) async {
-    if (!isAndroid || !hasPermission) return;
-
-    if (manageScanningState) {
-      isScanning = true;
-      error = null;
-      _safeNotifyListeners();
-    }
-    try {
-      _androidSongs = [];
-      await _ensureAndroidSongsLoaded();
-      final reloadPath = pathToReload ?? currentPath;
-      await (reloadPath != null ? loadFolder(reloadPath) : loadRoot());
-    } catch (e) {
-      error = 'Failed to refresh library: $e';
-    } finally {
-      if (manageScanningState) {
-        isScanning = false;
-        _safeNotifyListeners();
-      }
-    }
   }
 
   /// Like [_ensureAndroidSongsLoaded] but first reloads the cache if MediaStore
@@ -580,13 +485,6 @@ class LibraryController extends ChangeNotifier {
     folders = [];
     tracks = [];
     _safeNotifyListeners();
-  }
-
-  String _currentListingSignature(String expectedPath) {
-    if (currentPath != expectedPath) return 'path=${currentPath ?? ''}';
-    String sorted(Iterable<String> paths) => (paths.toList()..sort()).join(',');
-    return '$expectedPath|folders=${sorted(folders.map((f) => f.path))}'
-        '|tracks=${sorted(tracks.map((t) => t.path))}';
   }
 
   void _safeNotifyListeners() {

@@ -4,24 +4,12 @@
 All coordinates are authored in the 928x586 reference space. Text is converted
 from selected typefaces to outlines and placed manually.
 """
-import json, math, random, os
+import math, random, os
 from svg_util import lin, rad, text_path
 
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 OUT=os.path.join(ROOT,'assets','cassette','tdk')
 os.makedirs(os.path.join(OUT,'layers'),exist_ok=True)
-
-# ---------------- geometry ----------------
-geometry={
- 'viewBox':[0,0,928,586],
- 'window':{'x':26,'y':24,'w':876,'h':382,'r':15},
- 'hubs':{
-   'left':{'cx':268.5,'cy':264.5,'r':79.71},
-   'right':{'cx':661.5,'cy':266.5,'r':83.52},
- },
- 'pack':{'minRadius':96.0,'maxRadius':195.0},
-}
-json.dump(geometry,open(os.path.join(OUT,'geometry.json'),'w'),indent=2)
 
 # ---------------- helpers ----------------
 def text_el(text,font,size,x,y,angle,fill,extra='',sx=1.0):

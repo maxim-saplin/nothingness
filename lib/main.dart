@@ -66,7 +66,7 @@ class _BootstrapApp extends HookWidget {
         await LibraryService().init();
         await WebDavLibraryService.instance.init();
 
-        // Load user settings early so we can choose decoder before starting AudioService.
+        // Load user settings before starting AudioService.
         final settingsService = SettingsService();
         try {
           await settingsService.loadSettings();

@@ -5,7 +5,7 @@
 #
 # Usage:
 #   tool/sloc.sh           # all tracked files, grouped by top-level path
-#   tool/sloc.sh --dart    # only .dart source files (excludes _archive)
+#   tool/sloc.sh --dart    # only .dart source files
 #   tool/sloc.sh --app     # shipping app code: lib + macos + android + linux
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -15,7 +15,7 @@ filter="${1:-}"
 list_files() {
   case "$filter" in
     --dart)
-      git ls-files -z -- '*.dart' ':!:_archive/**'
+      git ls-files -z -- '*.dart'
       ;;
     --app)
       git ls-files -z -- 'lib/**' 'macos/**' 'android/**' 'linux/**'

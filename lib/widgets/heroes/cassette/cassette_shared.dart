@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../../../models/screen_config.dart';
 
@@ -123,35 +121,6 @@ String formatCassetteLabel({String? artist, String? title}) {
 }
 
 // ---------------------------------------------------------------------------
-// CassetteHaptics
-// ---------------------------------------------------------------------------
-
-/// Thin haptic-feedback wrapper that is a NO-OP unless [enabled] is true
-/// AND the current platform is mobile (Android / iOS).
-class CassetteHaptics {
-  const CassetteHaptics({required this.enabled});
-
-  final bool enabled;
-
-  bool get _active =>
-      enabled &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
-
-  Future<void> tap() async {
-    if (_active) await HapticFeedback.selectionClick();
-  }
-
-  Future<void> select() async {
-    if (_active) await HapticFeedback.lightImpact();
-  }
-
-  Future<void> heavy() async {
-    if (_active) await HapticFeedback.heavyImpact();
-  }
-}
-
-// ---------------------------------------------------------------------------
 // CassetteVariantContext
 // ---------------------------------------------------------------------------
 
@@ -163,14 +132,8 @@ class CassetteVariantContext {
     required this.isPlaying,
     required this.positionMs,
     required this.durationMs,
-    required this.onPlayPause,
-    required this.onPrevious,
-    required this.onNext,
-    required this.onSeek,
-    required this.haptics,
     this.title,
     this.artist,
-    this.spectrumListenable,
   });
 
   final CassetteScreenConfig config;
@@ -182,17 +145,6 @@ class CassetteVariantContext {
   final bool isPlaying;
   final int positionMs;
   final int durationMs;
-
-  final VoidCallback onPlayPause;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
-  final void Function(Duration) onSeek;
-
-  /// Optional live spectrum/level source for VU-meter variants.
-  /// Variants that need it declare `usesVisualizer: true` in [cassetteVariantMeta].
-  final Listenable? spectrumListenable;
-
-  final CassetteHaptics haptics;
 }
 
 // ---------------------------------------------------------------------------

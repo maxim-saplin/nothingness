@@ -48,7 +48,7 @@ class HelpScreen extends StatelessWidget {
             _entry('⋮ top-right', 'open settings', palette, typography, geometry),
             _entry('immersive', 'hide chrome — hero fills the screen', palette, typography, geometry),
             _entry('transport', 'collapse the prev/play/next strip', palette, typography, geometry),
-            _entry('screen', 'cycle visualisation (spectrum / polo / dot / void)', palette, typography, geometry),
+            _entry('screen', 'cycle visualisation (spectrum / polo / dot / void / cassette)', palette, typography, geometry),
             const SizedBox(height: 24),
           ],
         ),

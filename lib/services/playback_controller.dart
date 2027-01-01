@@ -711,8 +711,6 @@ class PlaybackController extends ChangeNotifier {
 
   // ---- Library / diagnostics ------------------------------------------------
 
-  Future<int> playlistSizeBytes() => _playlist.persistentSizeBytes();
-
   Future<List<AudioTrack>> scanFolder(String rootPath) async {
     final tracks = <AudioTrack>[];
     final directory = Directory(rootPath);

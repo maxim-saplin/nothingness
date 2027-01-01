@@ -387,13 +387,6 @@ class VoidSettingsSheet extends HookWidget {
           CassetteScreenConfig() => [
               textSize('void-settings-cassette-text-size', cfg.textScale,
                   (v) => cfg.copyWith(textScale: v)),
-              _Toggle(
-                'void-settings-cassette-haptics',
-                'haptics',
-                cfg.hapticsEnabled,
-                () => settings
-                    .saveScreenConfig(cfg.copyWith(hapticsEnabled: !cfg.hapticsEnabled)),
-              ),
             ],
         };
 
@@ -421,7 +414,7 @@ class VoidSettingsSheet extends HookWidget {
           _Cycle(
             'void-settings-cassette-variant',
             'variant',
-            cassetteVariantMeta[cassette.variant]!.label,
+            cassetteVariantLabels[cassette.variant]!,
             () {
               final next = CassetteVariant.values[(cassette.variant.index + 1) %
                   CassetteVariant.values.length];

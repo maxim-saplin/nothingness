@@ -51,18 +51,6 @@ class SoLoudTransport implements AudioTransport {
   static bool shouldPreloadPath(String path) =>
       p.extension(path).toLowerCase() != '.opus';
 
-  static Future<bool> probeAvailable() async {
-    try {
-      final soloud = SoLoud.instance;
-      await soloud.init();
-      if (soloud.isInitialized) soloud.deinit();
-      return true;
-    } catch (e) {
-      debugPrint('[SoLoudTransport] probe failed: $e');
-      return false;
-    }
-  }
-
   late final SoLoud _soloud = SoLoud.instance;
   final StreamController<TransportEvent> _eventController =
       StreamController<TransportEvent>.broadcast();

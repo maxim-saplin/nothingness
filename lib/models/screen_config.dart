@@ -281,44 +281,15 @@ class PoloScreenConfig extends ScreenConfig {
 
 enum CassetteVariant { v1, v2, v3, v4, v5, v6, v7 }
 
-/// Pure-data metadata for each variant.
-const cassetteVariantMeta = <CassetteVariant,
-    ({String label, bool hostsOwnTransport, bool usesVisualizer})>{
-  CassetteVariant.v1: (
-    label: 'Tape · Mono',
-    hostsOwnTransport: false,
-    usesVisualizer: false,
-  ),
-  CassetteVariant.v2: (
-    label: 'Tape · Copper',
-    hostsOwnTransport: false,
-    usesVisualizer: false,
-  ),
-  CassetteVariant.v3: (
-    label: 'Tape · Nightwave',
-    hostsOwnTransport: false,
-    usesVisualizer: false,
-  ),
-  CassetteVariant.v4: (
-    label: 'Minimal',
-    hostsOwnTransport: false,
-    usesVisualizer: false,
-  ),
-  CassetteVariant.v5: (
-    label: 'Tape · Poolside',
-    hostsOwnTransport: false,
-    usesVisualizer: false,
-  ),
-  CassetteVariant.v6: (
-    label: 'Tape · TDK',
-    hostsOwnTransport: false,
-    usesVisualizer: false,
-  ),
-  CassetteVariant.v7: (
-    label: 'Tape · TDK Photo',
-    hostsOwnTransport: false,
-    usesVisualizer: false,
-  ),
+/// Display name of each variant in the settings sheet.
+const cassetteVariantLabels = <CassetteVariant, String>{
+  CassetteVariant.v1: 'Tape · Mono',
+  CassetteVariant.v2: 'Tape · Copper',
+  CassetteVariant.v3: 'Tape · Nightwave',
+  CassetteVariant.v4: 'Minimal',
+  CassetteVariant.v5: 'Tape · Poolside',
+  CassetteVariant.v6: 'Tape · TDK',
+  CassetteVariant.v7: 'Tape · TDK Photo',
 };
 
 class CassetteScreenConfig extends ScreenConfig {
@@ -327,21 +298,13 @@ class CassetteScreenConfig extends ScreenConfig {
   /// Typography multiplier for track info. Range 0.5..1.5.
   final double textScale;
 
-  /// Whether to fire haptic feedback on button taps (mobile only).
-  final bool hapticsEnabled;
-
   const CassetteScreenConfig({
     this.variant = CassetteVariant.v7,
     this.textScale = 1.0,
-    this.hapticsEnabled = true,
   }) : super(type: ScreenType.cassette, name: 'Cassette');
 
   @override
-  bool get hostsChromeTransport =>
-      !(cassetteVariantMeta[variant]!.hostsOwnTransport);
-
-  @override
-  bool get usesVisualizer => cassetteVariantMeta[variant]!.usesVisualizer;
+  bool get usesVisualizer => false;
 
   @override
   Map<String, dynamic> toJson() => {
@@ -349,7 +312,6 @@ class CassetteScreenConfig extends ScreenConfig {
         'name': name,
         'variant': variant.name,
         'textScale': textScale,
-        'hapticsEnabled': hapticsEnabled,
       };
 
   // B-041: fromJson defaults MUST match the const constructor defaults.
@@ -360,17 +322,14 @@ class CassetteScreenConfig extends ScreenConfig {
           orElse: () => CassetteVariant.v7,
         ),
         textScale: _d(json['textScale'], 1.0),
-        hapticsEnabled: json['hapticsEnabled'] as bool? ?? true,
       );
 
   CassetteScreenConfig copyWith({
     CassetteVariant? variant,
     double? textScale,
-    bool? hapticsEnabled,
   }) =>
       CassetteScreenConfig(
         variant: variant ?? this.variant,
         textScale: textScale ?? this.textScale,
-        hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       );
 }

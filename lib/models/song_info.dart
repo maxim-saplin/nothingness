@@ -15,20 +15,4 @@ class SongInfo {
 
   String get title => track.title;
   String get artist => track.artist;
-  String get album => '';
-
-  factory SongInfo.fromMap(Map<dynamic, dynamic> map) {
-    // path may be empty for external players (Android MediaSessionService).
-    final track = AudioTrack(
-      path: map['path'] as String? ?? '',
-      title: map['title'] as String? ?? 'Unknown',
-      artist: map['artist'] as String? ?? '',
-    );
-    return SongInfo(
-      track: track,
-      isPlaying: map['isPlaying'] as bool? ?? false,
-      position: (map['position'] as num?)?.toInt() ?? 0,
-      duration: (map['duration'] as num?)?.toInt() ?? 0,
-    );
-  }
 }

@@ -153,10 +153,6 @@ class FakeAudioTransport implements AudioTransport {
   bool get isPlaying => _playing;
   String? get currentPath => _currentPath;
 
-  void setOutcome(String path, FakeLoadOutcome outcome) {
-    outcomesByPath[path] = outcome;
-  }
-
   void emitEnded({String? path}) {
     final p = path ?? _currentPath;
     _events.add(TransportEndedEvent(path: p));

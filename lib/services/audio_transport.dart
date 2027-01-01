@@ -36,7 +36,7 @@ class TransportPositionEvent extends TransportEvent {
   const TransportPositionEvent({required this.position});
 }
 
-/// Thin abstraction over platform-specific players (just_audio, SoLoud): file
+/// Thin abstraction over the platform player (SoLoud): file
 /// load, play/pause/seek, position/duration, and event emission. No queue,
 /// skip-on-error, or user-intent logic — that lives in PlaybackController.
 abstract class AudioTransport {

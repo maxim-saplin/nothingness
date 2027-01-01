@@ -620,9 +620,6 @@ class WebDavLibraryService extends ChangeNotifier implements TrackFileResolver {
     await _invalidateTrack(WebDavTrackPath.encode(sourceId, relativePath));
   }
 
-  Future<LibraryListing> reloadCurrentPath(String trackPath) =>
-      listFolder(trackPath);
-
   @override
   bool supports(String trackPath) => WebDavTrackPath.isRemote(trackPath);
 
@@ -916,13 +913,6 @@ class WebDavLibraryService extends ChangeNotifier implements TrackFileResolver {
       bytes += utf8.encode(jsonEncode(_indexBox!.get(key))).length;
     }
     return bytes;
-  }
-
-  Future<int> indexedTrackCount(String sourceId) async {
-    final source = sourceForId(sourceId);
-    return source == null
-        ? 0
-        : (await tracksInTree(sourceRootPath(source))).length;
   }
 
   Future<void> setCacheLimitMiB(int mebibytes) async {

@@ -347,20 +347,20 @@ void main() {
           CassetteVariant.v6,
           CassetteVariant.v7,
         ]);
-        expect(cassetteVariantMeta[CassetteVariant.v1]!.label, 'Tape · Mono');
-        expect(cassetteVariantMeta[CassetteVariant.v2]!.label, 'Tape · Copper');
+        expect(cassetteVariantLabels[CassetteVariant.v1], 'Tape · Mono');
+        expect(cassetteVariantLabels[CassetteVariant.v2], 'Tape · Copper');
         expect(
-          cassetteVariantMeta[CassetteVariant.v3]!.label,
+          cassetteVariantLabels[CassetteVariant.v3],
           'Tape · Nightwave',
         );
-        expect(cassetteVariantMeta[CassetteVariant.v4]!.label, 'Minimal');
+        expect(cassetteVariantLabels[CassetteVariant.v4], 'Minimal');
         expect(
-          cassetteVariantMeta[CassetteVariant.v5]!.label,
+          cassetteVariantLabels[CassetteVariant.v5],
           'Tape · Poolside',
         );
-        expect(cassetteVariantMeta[CassetteVariant.v6]!.label, 'Tape · TDK');
+        expect(cassetteVariantLabels[CassetteVariant.v6], 'Tape · TDK');
         expect(
-          cassetteVariantMeta[CassetteVariant.v7]!.label,
+          cassetteVariantLabels[CassetteVariant.v7],
           'Tape · TDK Photo',
         );
       });

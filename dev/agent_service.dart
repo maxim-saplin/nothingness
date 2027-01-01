@@ -675,17 +675,6 @@ class AgentService {
                 ) as CassetteScreenConfig?) ??
                 const CassetteScreenConfig();
         await s.saveScreenConfig(base.copyWith(variant: variant));
-      case 'cassetteHaptics':
-        {
-          final current = s.screenConfigNotifier.value;
-          final base = current is CassetteScreenConfig
-              ? current
-              : (await s.loadScreenConfig(
-                    SettingsService.screenIdForType(ScreenType.cassette),
-                  ) as CassetteScreenConfig?) ??
-                  const CassetteScreenConfig();
-          await s.saveScreenConfig(base.copyWith(hapticsEnabled: value == 'true'));
-        }
       case 'immersive':
         await s.setImmersive(value == 'true');
       case 'transport':
@@ -1198,8 +1187,4 @@ class AgentService {
     return p == null ? Future.value(_error('provider not registered')) : _seek(p, params);
   }
 
-  /// Test-only handle on [_resolveScreenConfig] (B-023 per-skin resolution).
-  @visibleForTesting
-  static Future<ScreenConfig> resolveScreenConfig(ScreenType type) =>
-      _resolveScreenConfig(type);
 }

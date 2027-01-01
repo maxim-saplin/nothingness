@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -128,9 +127,6 @@ class PlaylistStore {
     _scheduleResumeIndexPersist();
   }
 
-  Future<void> setCurrentBaseIndex(int baseIndex) =>
-      setCurrentOrderIndex(orderIndexForBase(baseIndex) ?? baseIndex);
-
   AudioTrack? trackForOrderIndex(int orderIndex) {
     if (orderIndex < 0 || orderIndex >= _playOrder.length) return null;
     final base = _playOrder[orderIndex];
@@ -171,18 +167,6 @@ class PlaylistStore {
         orderIndexForBase(keepBaseIndex) ?? keepBaseIndex;
     _notifyQueue();
     await _persistState();
-  }
-
-  int? orderIndexOfCurrent() => currentOrderIndexNotifier.value;
-
-  Future<int> persistentSizeBytes() async {
-    final box = _box;
-    if (box == null) return 0;
-    final serialized = jsonEncode({
-      'q': box.get(_queueKey) as List? ?? const [],
-      'o': box.get(_orderKey) as List? ?? const [],
-    });
-    return utf8.encode(serialized).length;
   }
 
   List<int> _sequentialOrder() => List.generate(_baseQueue.length, (i) => i);

@@ -188,7 +188,6 @@ class MainActivity : AudioServiceActivity() {
                         null
                     }
                 )
-                "rescanFolder" -> result.success(rescanFolder(call.argument<String>("path")))
                 else -> result.notImplemented()
             }
         }
@@ -265,30 +264,6 @@ class MainActivity : AudioServiceActivity() {
             Log.w(TAG, "Failed to unregister MediaStore observer", e)
         } finally {
             mediaStoreObserver = null
-        }
-    }
-
-    private fun rescanFolder(folderPath: String?): Boolean {
-        if (folderPath.isNullOrBlank()) {
-            Log.w(TAG, "rescanFolder called without a path")
-            return false
-        }
-        return try {
-            val directory = File(folderPath)
-            if (!directory.exists() || !directory.isDirectory) {
-                Log.w(TAG, "rescanFolder target is not a directory: $folderPath")
-                return false
-            }
-            val filePaths = directory.listFiles()
-                ?.filter { it.isFile }?.map { it.absolutePath }?.toTypedArray() ?: emptyArray()
-            if (filePaths.isNotEmpty()) {
-                MediaScannerConnection.scanFile(applicationContext, filePaths, null, null)
-            }
-            Log.d(TAG, "Issued MediaScanner scan requests for ${filePaths.size} file(s) in $folderPath")
-            true
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to rescan folder $folderPath", e)
-            false
         }
     }
 

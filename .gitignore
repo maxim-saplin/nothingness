@@ -36,7 +36,6 @@ android/key.properties
 .tmp/
 
 # drive.py VM service WebSocket cache (per-run, never check in)
-.agents/skills/agent-emulator-debugging/scripts/.vm_ws.txt
 .agents/skills/agent-emulator-debugging/scripts/.vm_ws*.txt
 
 # Python tooling (uv-managed)
@@ -46,4 +45,8 @@ __pycache__/
 
 # IDE folders
 .idea/
+*.iml
+
+# Logs
+*.log
 .claude/scheduled_tasks.lock

@@ -28,11 +28,6 @@ void main() {
       isPlaying: false,
       positionMs: 35 * 1000,
       durationMs: 100 * 1000,
-      onPlayPause: () {},
-      onPrevious: () {},
-      onNext: () {},
-      onSeek: (_) {},
-      haptics: const CassetteHaptics(enabled: false),
     );
 
     for (final palette in [voidPaletteLight, voidPaletteDark]) {
@@ -72,11 +67,6 @@ void main() {
       isPlaying: false,
       positionMs: 35 * 1000,
       durationMs: 100 * 1000,
-      onPlayPause: () {},
-      onPrevious: () {},
-      onNext: () {},
-      onSeek: (_) {},
-      haptics: const CassetteHaptics(enabled: false),
     );
     Widget app() => MaterialApp(
       theme: ThemeData(extensions: [voidPaletteDark]),
