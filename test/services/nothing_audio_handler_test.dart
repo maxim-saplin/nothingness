@@ -42,11 +42,11 @@ void main() {
       controller: controller,
       transport: transport,
     );
+    await handler.ready;
     expect(
       handler.playbackState.value.processingState,
       AudioProcessingState.ready,
     );
-    await handler.ready;
   });
 
   tearDown(() async {

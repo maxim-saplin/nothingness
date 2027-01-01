@@ -230,9 +230,9 @@ _pkg_cpu_snapshot() {
 wait_for_media_state() {
   local expected_state="$1"
   local timeout_sec="$2"
-  local elapsed
+  local deadline=$(( $(date +%s) + timeout_sec ))
 
-  for ((elapsed=0; elapsed<timeout_sec; elapsed++)); do
+  while (( $(date +%s) < deadline )); do
     if adb -s "$DEVICE" shell dumpsys media_session 2>/dev/null \
         | grep -A12 -B2 "package=$PKG" \
         | grep "state=PlaybackState {state=$expected_state," >/dev/null; then
@@ -241,7 +241,13 @@ wait_for_media_state() {
     sleep 1
   done
 
-  echo "Timed out waiting for media session state $expected_state" >&2
+  {
+    echo "reason=timeout waiting for media session state $expected_state"
+    adb -s "$DEVICE" shell dumpsys media_session 2>&1 || true
+    adb -s "$DEVICE" shell dumpsys activity services "$PKG" 2>&1 || true
+    adb -s "$DEVICE" logcat -d -v time 2>&1 || true
+  } >"$OUT_DIR/media_state_timeout.txt"
+  echo "Timed out waiting for media session state $expected_state (see $OUT_DIR/media_state_timeout.txt)" >&2
   return 1
 }
 
@@ -266,7 +272,7 @@ fi
 # start takes on the CI emulator.
 wait_for_media_state 2 90
 adb -s "$DEVICE" shell am start -n "$ACTIVITY" -a "$PKG.action.PLAY" >/dev/null
-wait_for_media_state 3 30
+wait_for_media_state 3 90
 adb -s "$DEVICE" shell am start -n "$ACTIVITY" -a "$PKG.action.PAUSE" >/dev/null
 wait_for_media_state 2 30
 adb -s "$DEVICE" shell input keyevent KEYCODE_HOME

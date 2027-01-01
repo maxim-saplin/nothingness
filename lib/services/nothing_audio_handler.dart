@@ -47,7 +47,8 @@ class NothingAudioHandler extends BaseAudioHandler
     required this._controller,
     required this._transport,
   }) {
-    _updatePlaybackState();
+    // Don't publish a ready/paused MediaSession state before _init() restores
+    // the queue and transport; external automation waits on that state.
     unawaited(_init());
   }
 
