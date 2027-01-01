@@ -40,6 +40,10 @@ when {
 android {
     namespace = "com.saplin.nothingness"
     compileSdk = 37
+    // Compile against API 37.1 (Android 17 QPR1) instead of Flutter's default 36.
+    // API 37 ships only as minor-versioned platforms (android-37.1), so the
+    // minor level is required for AGP to resolve the right platform.
+    compileSdkMinor = 1
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -57,7 +61,8 @@ android {
         // to legacy READ_EXTERNAL_STORAGE on 29-32) covers the library on
         // every supported version. Do NOT lower below 29.
         minSdk = 29
-        targetSdk = flutter.targetSdkVersion
+        // Pin target to the newest stable major. minSdk stays at 29.
+        targetSdk = 37
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         ndk {

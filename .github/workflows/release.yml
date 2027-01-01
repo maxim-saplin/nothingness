@@ -41,7 +41,6 @@ jobs:
     with:
       create-release: true
       release-tag: ${{ needs.check-release.outputs.tag-name }}
-      release-version: ${{ needs.check-release.outputs.version }}
     secrets:
       STOREFILE: ${{ secrets.STOREFILE }}
       STOREPASSWORD: ${{ secrets.STOREPASSWORD }}

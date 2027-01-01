@@ -17,10 +17,6 @@ on:
         description: "Tag name for release (e.g., v1.0.0)"
         required: false
         type: string
-      release-version:
-        description: "Version string for release"
-        required: false
-        type: string
     secrets:
       STOREFILE:
         required: true
@@ -87,7 +83,7 @@ jobs:
         with:
           # Install only the required platform; Gradle/Flutter will install and
           # reuse the matching NDK/CMake into the cached SDK directory.
-          packages: "platforms;android-36"
+          packages: "platforms;android-37.1"
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
