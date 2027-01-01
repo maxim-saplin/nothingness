@@ -263,7 +263,7 @@ void main() {
       await tester.pump();
       expect(saved().showPlayer, isTrue);
 
-      for (final next in ['Coolgeek', 'CP13', 'Sony WM-504']) {
+      for (final next in ['Coolgeek', 'CP13', 'Tomashi', 'Sony WM-504']) {
         await tester.tap(player);
         await tester.pump();
         expect(find.text(next), findsOneWidget);

@@ -66,6 +66,7 @@ class VoidSettingsSheet extends HookWidget {
       settings.immersiveNotifier,
       settings.playPauseHapticsNotifier,
       settings.seekHapticsNotifier,
+      settings.skipHapticsNotifier,
       settings.transportPositionNotifier,
       settings.browserPresentationNotifier,
       settings.fullScreenNotifier,
@@ -467,6 +468,9 @@ class VoidSettingsSheet extends HookWidget {
             settings.playPauseHapticsNotifier.value,
             () => settings.setPlayPauseHaptics(
                 !settings.playPauseHapticsNotifier.value)),
+        _Toggle('void-settings-haptics-skip', 'prev/next haptics',
+            settings.skipHapticsNotifier.value,
+            () => settings.setSkipHaptics(!settings.skipHapticsNotifier.value)),
         _Toggle('void-settings-haptics-seek', 'seek haptics',
             settings.seekHapticsNotifier.value,
             () => settings.setSeekHaptics(!settings.seekHapticsNotifier.value)),

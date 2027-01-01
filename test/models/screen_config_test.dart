@@ -340,7 +340,7 @@ void main() {
       test('keeps stable variant names and distinct labels', () {
         expect(CassetteVariant.values.map((v) => v.name), [
           'v1',
-          for (var i = 7; i <= 16; i++) 'v$i',
+          for (var i = 7; i <= 18; i++) 'v$i',
         ]);
         expect(CassetteVariant.values.map((v) => cassetteVariantLabels[v]), [
           'Tape · Mono',
@@ -354,6 +354,8 @@ void main() {
           'Tape · Svema',
           'Tape · Philips CD One',
           'Tape · TDK MA-R Bare',
+          'Tape · Maxell SX II',
+          'Tape · AIWA',
         ]);
       });
 

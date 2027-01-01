@@ -280,7 +280,7 @@ class PoloScreenConfig extends ScreenConfig {
 // ---------------------------------------------------------------------------
 
 /// Names are persisted, so removed variants leave gaps.
-enum CassetteVariant { v1, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16 }
+enum CassetteVariant { v1, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18 }
 
 /// Display name of each variant in the settings sheet.
 const cassetteVariantLabels = <CassetteVariant, String>{
@@ -295,15 +295,18 @@ const cassetteVariantLabels = <CassetteVariant, String>{
   CassetteVariant.v14: 'Tape · Svema',
   CassetteVariant.v15: 'Tape · Philips CD One',
   CassetteVariant.v16: 'Tape · TDK MA-R Bare',
+  CassetteVariant.v17: 'Tape · Maxell SX II',
+  CassetteVariant.v18: 'Tape · AIWA',
 };
 
 /// The player that can be drawn behind the cassette.
-enum CassettePlayer { wm504, coolgeek, cp13 }
+enum CassettePlayer { wm504, coolgeek, cp13, tomashi }
 
 const cassettePlayerLabels = <CassettePlayer, String>{
   CassettePlayer.wm504: 'Sony WM-504',
   CassettePlayer.coolgeek: 'Coolgeek',
   CassettePlayer.cp13: 'CP13',
+  CassettePlayer.tomashi: 'Tomashi',
 };
 
 class CassetteScreenConfig extends ScreenConfig {

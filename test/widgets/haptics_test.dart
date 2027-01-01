@@ -23,10 +23,12 @@ void main() {
   tearDown(() {
     settings.playPauseHapticsNotifier.value = false;
     settings.seekHapticsNotifier.value = false;
+    settings.skipHapticsNotifier.value = false;
   });
 
   test('silent until switched on', () {
     playPauseHaptic();
+    skipHaptic();
     SeekHaptics()
       ..update(0)
       ..update(0.5)
@@ -37,6 +39,12 @@ void main() {
   test('play/pause buzzes once', () {
     settings.playPauseHapticsNotifier.value = true;
     playPauseHaptic();
+    expect(buzzes, ['mediumImpact']);
+  });
+
+  test('previous/next buzzes once', () {
+    settings.skipHapticsNotifier.value = true;
+    skipHaptic();
     expect(buzzes, ['mediumImpact']);
   });
 

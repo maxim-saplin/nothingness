@@ -62,6 +62,7 @@ class CassetteImageVariant extends StatelessWidget {
                 size: size,
                 child: Stack(
                   fit: StackFit.expand,
+                  clipBehavior: Clip.none,
                   children: [
                     _layer('cassette', palette, _CassettePart.composite),
                     CustomPaint(
@@ -76,6 +77,13 @@ class CassetteImageVariant extends StatelessWidget {
                       drive(_leftHub, angles[0]),
                       drive(_rightHub, angles[1]),
                     ],
+                    if (ctx.config.showPlayer && ctx.config.player.hasLid)
+                      // This drawing is a little shallower than the bay.
+                      cassetteLid(
+                        ctx.config.player,
+                        width / 928,
+                        shift: (586 * width / 928 - size.height) / 2,
+                      ),
                     CustomPaint(
                       painter: _TitlePainter(
                         title: (ctx.title ?? '').trim(),

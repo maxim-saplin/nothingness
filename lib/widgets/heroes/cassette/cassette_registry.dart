@@ -30,4 +30,8 @@ cassetteVariantBuilders = {
       CassetteSkinVariant(ctx, skin: CassetteSkin.philipsCd),
   CassetteVariant.v16: (ctx) =>
       CassetteSkinVariant(ctx, skin: CassetteSkin.tdkMaRBare),
+  CassetteVariant.v17: (ctx) =>
+      CassetteSkinVariant(ctx, skin: CassetteSkin.maxellSx),
+  CassetteVariant.v18: (ctx) =>
+      CassetteSkinVariant(ctx, skin: CassetteSkin.aiwa),
 };

@@ -40,6 +40,7 @@ class SettingsService {
   static const String _lastLibraryPathKey = 'last_library_path';
   static const String _playPauseHapticsKey = 'haptics_play_pause';
   static const String _seekHapticsKey = 'haptics_seek';
+  static const String _skipHapticsKey = 'haptics_skip';
 
   // App defaults (single source of truth).
   static const double defaultNoiseGateDb = -35.0;
@@ -97,6 +98,7 @@ class SettingsService {
   /// Vibrate on play/pause and while seeking.
   final ValueNotifier<bool> playPauseHapticsNotifier = ValueNotifier(false);
   final ValueNotifier<bool> seekHapticsNotifier = ValueNotifier(false);
+  final ValueNotifier<bool> skipHapticsNotifier = ValueNotifier(false);
 
   /// Transport strip anchor (bottom / top / off). Migrated on first load from
   /// the legacy bool `transport_visible` pref.
@@ -196,6 +198,7 @@ class SettingsService {
     playPauseHapticsNotifier.value =
         prefs.getBool(_playPauseHapticsKey) ?? false;
     seekHapticsNotifier.value = prefs.getBool(_seekHapticsKey) ?? false;
+    skipHapticsNotifier.value = prefs.getBool(_skipHapticsKey) ?? false;
 
     // Transport position; one-shot migration from legacy 'transport_visible'
     // bool (true → bottom, false → off) when the new key is unset.
@@ -287,6 +290,9 @@ class SettingsService {
 
   Future<void> setSeekHaptics(bool enable) =>
       _saveBool(_seekHapticsKey, enable, seekHapticsNotifier);
+
+  Future<void> setSkipHaptics(bool enable) =>
+      _saveBool(_skipHapticsKey, enable, skipHapticsNotifier);
 
   /// Sets the transport-strip anchor (top / bottom / off).
   Future<void> setTransportPosition(TransportPosition pos) => _saveStorageKey(

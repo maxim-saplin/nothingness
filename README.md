@@ -40,11 +40,11 @@ Out of the box it opens on a TDK cassette whose reels follow the track, with the
     -   **Polo**: Skeuomorphic retro car dashboard with LCD font.
     -   **Dot**: Minimalist, fluctuating dot interface with an optional song-info overlay (toggle in settings).
     -   **Void**: Text-driven minimalist home with an integrated sliding library browser and full-name recursive search.
-    -   **Cassette** (default): A vertical compact cassette with tape packs that grow and shrink as the track plays and spinning hubs that wind to the new place on a seek. Settings → variant lists a monochrome drawing and ten photo-real tapes (TDK, Sony, BASF, Philips, Svema) that carry the track name on a sticker or handwritten on their own label. **show player** draws the machine behind the tape: a Sony WM-504, a Coolgeek or a CP13 with a live spectrum, its spindles turning the reels.
+    -   **Cassette** (default): A vertical compact cassette with tape packs that grow and shrink as the track plays and spinning hubs that wind to the new place on a seek. Settings → variant lists a monochrome drawing and twelve photo-real tapes (TDK, Sony, BASF, Philips, Svema, Maxell, AIWA) that carry the track name on a sticker or handwritten on their own label. **show player** draws the machine behind the tape: a Sony WM-504, a Coolgeek whose LED bar follows the music, a CP13 or a Tomashi, its spindles turning the reels.
 -   **Unified Chrome**: All skins are pluggable "heroes" hosted by a single shell (`VoidScreen`); skin switching no longer changes the navigation surface. Each hero declares whether it hosts the chrome transport row (Spectrum / Dot / Void / Cassette) or is bespoke (Polo).
 -   **Theming**: Dark / light / auto theme variant, light/dark palettes under `lib/theme/palettes/`.
 -   **Configurable Transport**: Prev/play/next row position (top/bottom/off) plus horizontal swipe gestures (distance OR velocity threshold) on the hero.
--   **Haptics**: Optional vibration for play/pause and seek, each with its own settings toggle (off by default).
+-   **Haptics**: Optional vibration for play/pause, previous/next and seek, each with its own settings toggle (off by default).
 -   **UI Scaling**: "Smart Scale" automatically adjusts button sizes and text for automotive head units and high-DPI displays.
 -   **Full Screen Mode**: Settings-driven immersive mode hiding system bars.
 -   **Universal Press Feedback**: Every tappable surface — rows, buttons, glyphs, toggles — responds to touch-down with a perceptible opacity dip (calibrated for real-device visibility, 120 ms in / 200 ms out).

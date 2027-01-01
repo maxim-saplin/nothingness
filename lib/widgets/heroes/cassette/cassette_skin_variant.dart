@@ -105,6 +105,8 @@ class CassetteSkinVariant extends StatelessWidget {
                   ),
                   child: Stack(
                     fit: StackFit.expand,
+                    // A player's lid print reaches past the tape.
+                    clipBehavior: Clip.none,
                     children: [
                       ...below,
                       CustomPaint(
@@ -161,6 +163,8 @@ class CassetteSkinVariant extends StatelessWidget {
                           Transform.rotate(angle: -angles[1], child: spindle),
                         ),
                       ],
+                      if (ctx.config.showPlayer && ctx.config.player.hasLid)
+                        cassetteLid(ctx.config.player, s),
                       sticker,
                     ],
                   ),

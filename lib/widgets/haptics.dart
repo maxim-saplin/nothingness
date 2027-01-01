@@ -11,6 +11,12 @@ void playPauseHaptic() {
   }
 }
 
+void skipHaptic() {
+  if (SettingsService().skipHapticsNotifier.value) {
+    HapticFeedback.mediumImpact();
+  }
+}
+
 /// A tick at every 5% crossed while seeking, and a click on release.
 class SeekHaptics {
   int? _step;

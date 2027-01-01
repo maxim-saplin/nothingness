@@ -3,7 +3,7 @@ description: "Media controller with spectrum visualizer"
 
 publish_to: "none"
 
-version: 3.19.0+113
+version: 3.20.0+114
 
 environment:
   sdk: ^3.14.0
@@ -79,6 +79,9 @@ flutter:
     - assets/cassette/players/wm504/
     - assets/cassette/players/coolgeek/
     - assets/cassette/players/cp13/
+    - assets/cassette/players/tomashi/
+    - assets/cassette/maxell_sx/
+    - assets/cassette/aiwa/
   fonts:
     - family: Press Start 2P
       fonts:

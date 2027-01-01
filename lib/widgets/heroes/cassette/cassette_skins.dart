@@ -178,6 +178,42 @@ enum CassetteSkin {
     rightDrum: Offset(836, 527),
     drumRadius: 37,
     sticker: Rect.fromLTWH(222, 370, 484, 54),
+  ),
+
+  /// Maxell SX II 90, tinted clear shell.
+  maxellSx(
+    root: 'assets/cassette/maxell_sx',
+    underHubs: ['bore'],
+    leftHub: Offset(272, 264),
+    rightHub: Offset(658, 265),
+    leftHubRadius: 98,
+    rightHubRadius: 98,
+    rightHubArt: 'hub_right',
+    minPack: 100,
+    maxPack: 238,
+    window: RRect.fromLTRBXY(14, 14, 914, 450, 22, 22),
+    leftDrum: Offset(100.5, 529.5),
+    rightDrum: Offset(828.5, 528.5),
+    drumRadius: 38,
+    sticker: Rect.fromLTWH(204, 12, 520, 52),
+  ),
+
+  /// AIWA with metal reels; each whole reel turns over its tape.
+  aiwa(
+    root: 'assets/cassette/aiwa',
+    underHubs: ['bore'],
+    leftHub: Offset(269, 272),
+    rightHub: Offset(661, 272),
+    leftHubRadius: 182,
+    rightHubRadius: 182,
+    rightHubArt: 'hub_right',
+    minPack: 72,
+    maxPack: 170,
+    window: RRect.fromLTRBXY(0, 0, 928, 446, 0, 0),
+    leftDrum: Offset(99, 536),
+    rightDrum: Offset(831, 536),
+    drumRadius: 38,
+    sticker: Rect.fromLTWH(204, 12, 520, 54),
   );
 
   const CassetteSkin({

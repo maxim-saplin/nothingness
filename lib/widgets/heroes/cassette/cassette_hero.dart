@@ -66,7 +66,9 @@ class CassetteHero extends StatelessWidget {
                     player: config.player,
                     cassette: cassette,
                     spectrum: playback.spectrumListenable,
-                    spectrumData: () => playback.spectrumData,
+                    // Pause stops capture on Android, leaving the last frame behind.
+                    spectrumData: () =>
+                        isPlaying ? playback.spectrumData : const [],
                   )
                 : RotatedBox(quarterTurns: 3, child: cassette),
           ),

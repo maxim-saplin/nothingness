@@ -506,8 +506,14 @@ class VoidScreen extends HookWidget {
           playPauseHaptic();
           player.playPause();
         },
-        onPrevious: () => player.previous(),
-        onNext: () => player.next(),
+        onPrevious: () {
+          skipHaptic();
+          player.previous();
+        },
+        onNext: () {
+          skipHaptic();
+          player.next();
+        },
         onSeek: (d) => player.seek(d),
         positionMs: () => player.songInfo?.position ?? 0,
         durationMs: () => player.songInfo?.duration ?? 0,

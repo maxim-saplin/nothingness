@@ -282,7 +282,10 @@ class _IconRow extends StatelessWidget {
         button(
           TransportRow.prevKey,
           Icons.skip_previous_rounded,
-          player.previous,
+          () {
+            skipHaptic();
+            player.previous();
+          },
           'previous',
         ),
         button(
@@ -297,7 +300,10 @@ class _IconRow extends StatelessWidget {
         button(
           TransportRow.nextKey,
           Icons.skip_next_rounded,
-          player.next,
+          () {
+            skipHaptic();
+            player.next();
+          },
           'next',
         ),
       ],

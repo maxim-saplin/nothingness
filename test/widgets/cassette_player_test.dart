@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/widgets/heroes/cassette/cassette_hero.dart';
+import 'package:nothingness/widgets/heroes/cassette/cassette_players.dart';
 
 import 'heroes/_test_helpers.dart';
 
@@ -38,9 +40,10 @@ void main() {
         final root = 'assets/cassette/players/${player.name}';
         expect(assets, contains('$root/body.svg'));
         expect(assets.where((a) => a == '$root/spindle.svg'), hasLength(2));
+        expect(assets.contains('$root/lid.svg'), player.hasLid);
         expect(
-          assets.contains('$root/lid.svg'),
-          player == CassettePlayer.wm504,
+          find.byKey(const ValueKey<String>('cassette-player-leds')),
+          player == CassettePlayer.coolgeek ? findsOneWidget : findsNothing,
         );
       }
     });
@@ -62,7 +65,7 @@ void main() {
       for (final layer in [
         'body',
         'spindle',
-        if (player == CassettePlayer.wm504) 'lid',
+        if (player.hasLid) 'lid',
       ]) {
         final path = 'assets/cassette/players/${player.name}/$layer.svg';
         await expectLater(rootBundle.load(path), completes, reason: path);
