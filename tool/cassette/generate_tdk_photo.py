@@ -12,126 +12,19 @@ light, front. flutter_svg has no filters or blend modes: softness comes from
 gradients and stacked translucent strokes.
 """
 import math
-import os
 import random
 
+from art import (H, W, arc, build, circle, fitted_text, grain, group, line, path, rect, screw,
+                 screw_defs, sliver, svg, zoom)
 from svg_util import lin, rad, text_path, text_width
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-OUT = os.path.join(ROOT, 'assets', 'cassette', 'tdk_photo')
-PREVIEW = os.path.join(ROOT, '.tmp', 'tdk_photo', 'preview.svg')
-
-W, H = 928, 586
 HUBS = ((270, 263), (660, 268))
 HUB_R = 101
-PACK_MIN_R, PACK_MAX_R = 101, 235
+PACK_MAX_R = 235
 WINDOW_BOTTOM = 424
 
 OUTLINE = ('M32 7 L898 4 Q922 5 923 28 L926.5 300 L927 560 Q926 580 905 581.5 L30 581.5 '
            'Q10 580 9 562 L8 541 L1 537 L1 392 L7 387 L8 30 Q10 8 32 7 Z')
-
-
-# ---------------------------------------------------------------- primitives
-def path(d, fill='none', stroke=None, sw=1, op=None, fop=None, sop=None, cap=None, extra=''):
-    a = f'<path d="{d}" fill="{fill}"'
-    if stroke:
-        a += f' stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round"'
-    if op is not None:
-        a += f' opacity="{op}"'
-    if fop is not None:
-        a += f' fill-opacity="{fop}"'
-    if sop is not None:
-        a += f' stroke-opacity="{sop}"'
-    if cap:
-        a += f' stroke-linecap="{cap}"'
-    return a + f' {extra}/>'
-
-
-def line(x1, y1, x2, y2, color, sw, op=1.0, cap='butt'):
-    return path(f'M{x1} {y1} L{x2} {y2}', stroke=color, sw=sw, sop=op, cap=cap)
-
-
-def circle(cx, cy, r, fill='none', stroke=None, sw=1, op=None, fop=None, sop=None):
-    a = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"'
-    if stroke:
-        a += f' stroke="{stroke}" stroke-width="{sw}"'
-    for name, v in (('opacity', op), ('fill-opacity', fop), ('stroke-opacity', sop)):
-        if v is not None:
-            a += f' {name}="{v}"'
-    return a + '/>'
-
-
-def rect(x, y, w, h, fill, rx=0, op=None, stroke=None, sw=1, sop=None):
-    a = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"'
-    if op is not None:
-        a += f' fill-opacity="{op}"'
-    if stroke:
-        a += f' stroke="{stroke}" stroke-width="{sw}"'
-        if sop is not None:
-            a += f' stroke-opacity="{sop}"'
-    return a + '/>'
-
-
-def sliver(x1, y1, x2, y2, w, color, op):
-    """A highlight that swells in the middle and dies out at both ends."""
-    n = math.hypot(x2 - x1, y2 - y1) or 1
-    nx, ny = (y1 - y2) / n * w, (x2 - x1) / n * w
-    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-    d = (f'M{x1:.1f} {y1:.1f} Q{mx + nx:.1f} {my + ny:.1f} {x2:.1f} {y2:.1f} '
-         f'Q{mx - nx:.1f} {my - ny:.1f} {x1:.1f} {y1:.1f} Z')
-    return path(d, color, op=round(op, 2))
-
-
-def crescent(cx, cy, r, a0, a1, w, color, op):
-    """An arc highlight, widest in the middle and pointed at both ends."""
-    outer, inner = [], []
-    for i in range(17):
-        a = math.radians(a0 + (a1 - a0) * i / 16)
-        half = w / 2 * math.sin(math.pi * i / 16) ** 0.7
-        for side, pts in ((half, outer), (-half, inner)):
-            pts.append(f'{cx + (r + side) * math.cos(a):.2f} {cy + (r + side) * math.sin(a):.2f}')
-    return path('M' + ' L'.join(outer + inner[::-1]) + ' Z', color, op=round(op, 2))
-
-
-def arc(cx, cy, r, a0, a1):
-    """Clockwise arc, degrees, 0 = east."""
-    p = [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))) for a in (a0, a1)]
-    return (f'M{p[0][0]:.2f} {p[0][1]:.2f} A{r} {r} 0 {int(a1 - a0 > 180)} 1 '
-            f'{p[1][0]:.2f} {p[1][1]:.2f}')
-
-
-def group(body, transform=None, clip=None, op=None):
-    a = '<g'
-    if transform:
-        a += f' transform="{transform}"'
-    if clip:
-        a += f' clip-path="url(#{clip})"'
-    if op is not None:
-        a += f' opacity="{op}"'
-    return a + '>' + ''.join(body) + '</g>'
-
-
-def zoom(ox, oy, k, body):
-    """Children are authored in the pixels of a crop at (ox, oy) scaled k times."""
-    return group(body, f'translate({ox} {oy}) scale({1 / k:.6f})')
-
-
-def fitted_text(text, font, start, end, cap_height, fill, halo=True, op=None):
-    """Outlined text whose baseline runs exactly from start to end."""
-    size = cap_height / 0.716
-    (x0, y0), (x1, y1) = start, end
-    sx = math.hypot(x1 - x0, y1 - y0) / text_width(text, font, size)
-    d = text_path(text, font, size)
-    t = f'translate({x0} {y0}) rotate({math.degrees(math.atan2(y1 - y0, x1 - x0)):.2f}) scale({sx:.4f} 1)'
-    body = []
-    if halo:
-        body.append(path(d, stroke='#101117', sw=2.6, sop=0.85))
-    body.append(path(d, fill=fill, stroke=fill, sw=0.25))
-    return group(body, t, op=op)
-
-
-def svg(defs, body, view=f'0 0 {W} {H}'):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}"><defs>{defs}</defs>{"".join(body)}</svg>'
 
 
 # ---------------------------------------------------------------- shell (back)
@@ -439,31 +332,6 @@ SCREWS = (
 )
 
 
-def screw(centre, rims, slot, crescents, dots):
-    cx, cy = centre
-    s = [circle(cx, cy, 21, '#14151e', stroke='#05060b', sw=2.2),
-         circle(cx, cy, 17.6, stroke='url(#fr_bevel)', sw=3),
-         circle(cx, cy, 13.8, '#07070c', stroke='#2c2e3c', sw=1.1),
-         circle(cx, cy, 10.6, 'url(#fr_head)')]
-    # cross recess, its lower walls catching a little light
-    for a in (slot, slot + 90):
-        dx, dy = 6.4 * math.cos(math.radians(a)), 6.4 * math.sin(math.radians(a))
-        d = f'M{cx - dx:.1f} {cy - dy:.1f} L{cx + dx:.1f} {cy + dy:.1f}'
-        s += [path(d, stroke='#4a4d5e', sw=3.4, sop=0.45, cap='round', extra='transform="translate(0.6 0.8)"'),
-              path(d, stroke='#020204', sw=2.9, cap='round')]
-    for r, a0, a1, w, color, op in rims:
-        s += [crescent(cx, cy, r, a0 - 8, a1 + 8, w * 2.1, color, op * 0.18),
-              crescent(cx, cy, r, a0, a1, w * 1.15, color, op)]
-    for d in crescents:
-        s += [path(d, stroke='#c9d0e4', sw=2.6, sop=0.1), path(d, stroke='#c9d0e4', sw=1.2, sop=0.3),
-              path(d, '#eceef8', op=0.94)]
-    for x, y, r, op in dots:
-        s += [circle(x, y, round(r * 2.1, 1), '#c9d0e4', op=round(op * 0.13, 2)),
-              f'<ellipse cx="{x}" cy="{y}" rx="{r * 1.2:.1f}" ry="{r * 0.75:.1f}" fill="#eceef8" '
-              f'opacity="{op * 0.9:.2f}" transform="rotate(-35 {x} {y})"/>']
-    return s
-
-
 def walls():
     s = [path(OUTLINE, stroke='#0c0e16', sw=3.4),
          path('M11 120 L11.5 30 Q13 10 34 10 L200 9 M700 7 L896 6.5 Q919 8 920 28 L921.5 120',
@@ -756,18 +624,14 @@ def surface():
         s.append(rect(round(x, 1), round(y, 1), round(rng.uniform(0.8, 3.6), 1), 0.9, '#e6eaf8',
                       op=round(rng.uniform(0.12, 0.55), 2)))
 
-    # grain: one path per tone keeps thousands of specks to a handful of draws
-    for color, count, y0, size, op in (('#dfe4f4', 4600, 8, 0.9, 0.08), ('#03040a', 4600, 8, 1.0, 0.13),
-                                       ('#eef1fc', 500, 8, 0.8, 0.16), ('#dfe4f4', 1100, 430, 1.1, 0.1),
-                                       ('#03040a', 1100, 430, 1.2, 0.18)):
-        d = ''.join(f'M{rng.uniform(10, 921):.1f} {rng.uniform(y0, 579):.1f}h{size}' for _ in range(count))
-        s.append(path(d, stroke=color, sw=size, sop=op))
+    s += grain(rng, (('#dfe4f4', 4600, 8, 0.9, 0.08), ('#03040a', 4600, 8, 1.0, 0.13),
+                     ('#eef1fc', 500, 8, 0.8, 0.16), ('#dfe4f4', 1100, 430, 1.1, 0.1),
+                     ('#03040a', 1100, 430, 1.2, 0.18)))
     return s
 
 
 def front():
-    return svg(lin('fr_bevel', [(0, '#565b6e', 1), (0.45, '#23252f', 1), (1, '#3c4050', 1)], 0, 0, 1, 1)
-               + rad('fr_head', [(0, '#22232d', 1), (1, '#0b0b11', 1)], '0.4', '0.35', '0.7')
+    return svg(screw_defs('fr_bevel', 'fr_head')
                + lin('fr_ink', [(0, '#f6f7f8', 1), (0.55, '#e6e8ea', 1), (1, '#cfd2da', 1)], 0, 0, 0.4, 1)
                + lin('fr_gold', [(0, '#f1e6b4', 1), (0.5, '#ddce95', 1), (1, '#c2ae70', 1)], 0, 0, 0.5, 1)
                + rad('fr_light', [(0, '#c9d2ee', 1), (1, '#c9d2ee', 0)])
@@ -776,43 +640,16 @@ def front():
                + lin('fr_gloss', [(0, '#aab4d0', 0.3), (1, '#aab4d0', 0)], 0, 0, 0.6, 1)
                + rad('fr_lit', [(0, '#ffffff', 0.2), (1, '#ffffff', 0)])
                + rad('fr_shade', [(0, '#1a1a26', 0.18), (1, '#1a1a26', 0)]), walls() + reflections()
-               + sum((screw(*spec) for spec in SCREWS), [])
+               + sum((screw(*spec, bevel='fr_bevel', head='fr_head') for spec in SCREWS), [])
                + prints() + [group(surface(), clip='fr_body')])
 
 
 # ---------------------------------------------------------------- output
-def inner(doc):
-    return doc[doc.index('>') + 1:doc.rindex('</svg>')]
-
-
-def preview(layers, left_fill=1.0):
-    """The stack the app will compose, at one tape position, as a single SVG."""
-    body = [inner(layers['shell'])]
-    packs = []
-    for (cx, cy), fill in zip(HUBS, (left_fill, 1 - left_fill)):
-        r = PACK_MIN_R + (PACK_MAX_R - PACK_MIN_R) * fill
-        # ids repeat across the two copies on purpose: same gradient definitions
-        packs.append(group([inner(layers['pack'])], f'translate({cx - r} {cy - r}) scale({r / 100:.5f})'))
-    body.append(group(packs, clip='pv_window'))
-    for name in ('hub', 'hub_light'):
-        for cx, cy in HUBS:
-            body.append(group([inner(layers[name])],
-                              f'translate({cx - HUB_R} {cy - HUB_R}) scale({HUB_R / 100})'))
-    body.append(inner(layers['front']))
-    return svg(f'<clipPath id="pv_window"><rect x="12" y="10" width="908" height="{WINDOW_BOTTOM - 10}"/></clipPath>',
-               body)
-
-
 def main():
     layers = {'shell': shell(), 'pack': pack(), 'hub': hub(), 'hub_light': hub_light(), 'front': front()}
-    os.makedirs(OUT, exist_ok=True)
-    os.makedirs(os.path.dirname(PREVIEW), exist_ok=True)
-    for name, doc in layers.items():
-        with open(os.path.join(OUT, f'{name}.svg'), 'w') as f:
-            f.write(doc + '\n')
-    with open(PREVIEW, 'w') as f:
-        f.write(preview(layers))
-    print({name: len(doc) for name, doc in layers.items()})
+    build('tdk_photo', layers, hubs=HUBS, hub_r=HUB_R, pack_max=PACK_MAX_R,
+          window=(12, 10, 908, WINDOW_BOTTOM - 10, 0), drums=((98.5, 524), (834, 523.5)), drum_r=37.5,
+          label=(180, 366, 612, 56), on_label=False)
 
 
 if __name__ == '__main__':

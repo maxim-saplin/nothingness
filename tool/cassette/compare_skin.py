@@ -1,5 +1,5 @@
 # /// script
-# dependencies = ["pillow"]
+# dependencies = ["numpy", "pillow"]
 # ///
 """Compare authored cassette art with its reference image.
 
@@ -8,14 +8,21 @@ writes side_by_side.png, overlay.png and zoomed tile pairs.
 
     uv run tool/cassette/compare_skin.py --svg PREVIEW.svg --ref PHOTO.png [--out DIR]
     uv run tool/cassette/compare_skin.py --ref PHOTO.png --crop X0 Y0 X1 Y1 SCALE
+    uv run tool/cassette/compare_skin.py --ref PHOTO.png --corners TLx TLy TRx TRy BRx BRy BLx BLy
+
+--corners takes the shell's corners in the photo and writes it perspective-
+corrected to the 928x586 art space, as .tmp/refs/<photo name>.png.
 """
 import argparse
 import os
 import subprocess
+import tempfile
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ART = (928, 586)
 ZOOM = 4
 COLUMNS, ROWS = 3, 2
 
@@ -56,8 +63,9 @@ void main() {
 
 
 def render(svg, out, size):
-    test = os.path.join(ROOT, 'test', 'tmp_skin_render_test.dart')
-    with open(test, 'w') as f:
+    # a name of its own, so several renders can run at once
+    handle, test = tempfile.mkstemp(prefix='tmp_skin_', suffix='_test.dart', dir=os.path.join(ROOT, 'test'))
+    with os.fdopen(handle, 'w') as f:
         f.write(DART)
     env = dict(os.environ, SKIN_SVG=svg, SKIN_OUT=out,
                SKIN_WIDTH=str(size[0]), SKIN_HEIGHT=str(size[1]))
@@ -68,6 +76,18 @@ def render(svg, out, size):
         os.remove(test)
     if run.returncode:
         raise SystemExit(run.stdout + run.stderr)
+
+
+def rectify(photo, corners):
+    """Warp the quadrilateral TL, TR, BR, BL of the photo onto the art space."""
+    w, h = ART
+    rows, values = [], []
+    # PIL maps output pixels back to input pixels
+    for (x, y), (u, v) in zip(((0, 0), (w, 0), (w, h), (0, h)), zip(corners[::2], corners[1::2])):
+        rows += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+        values += [u, v]
+    coefficients = np.linalg.solve(np.array(rows, float), np.array(values, float))
+    return photo.transform(ART, Image.PERSPECTIVE, list(coefficients), Image.BICUBIC)
 
 
 def pair(ref, out, gap=16, head=46, stacked=False):
@@ -90,7 +110,16 @@ def main():
     ap.add_argument('--ref', required=True, help='reference image')
     ap.add_argument('--out', help='output folder (default .tmp/compare)')
     ap.add_argument('--crop', nargs=5, type=float, metavar=('X0', 'Y0', 'X1', 'Y1', 'SCALE'))
+    ap.add_argument('--corners', nargs=8, type=float, metavar='N',
+                    help='shell corners TL TR BR BL in the photo')
     args = ap.parse_args()
+    if args.corners:
+        folder = os.path.abspath(args.out or os.path.join(ROOT, '.tmp', 'refs'))
+        os.makedirs(folder, exist_ok=True)
+        target = os.path.join(folder, os.path.splitext(os.path.basename(args.ref))[0] + '.png')
+        rectify(Image.open(args.ref).convert('RGB'), args.corners).save(target)
+        print(target)
+        return
     folder = os.path.abspath(args.out or os.path.join(ROOT, '.tmp', 'compare'))
     os.makedirs(os.path.join(folder, 'tiles'), exist_ok=True)
     ref = Image.open(args.ref).convert('RGB')
