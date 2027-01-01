@@ -484,14 +484,8 @@ class VoidSettingsSheet extends HookWidget {
         // ---- Screen-specific cluster: SOUND + DISPLAY grouped at the
         // bottom so per-screen knobs never interleave with the app-wide groups.
 
-        // SOUND — visualizer settings for the active hero (own mode). The whole
-        // group is gated on usesVisualizer so screens without a spectrum
-        // (Dot, Void) don't show an empty header (hid the rows, then the
-        // header too).
-        // Cassette's VU variant consumes raw spectrum data but is not governed
-        // by these bar-rendering knobs, so it opts out of the SOUND group (else
-        // the group buries the cassette variant selector below it).
-        if (isOwn && cfg.usesVisualizer && cfg is! CassetteScreenConfig) ...[
+        // SOUND: visualizer settings, only for screens that draw a spectrum.
+        if (isOwn && cfg.usesVisualizer) ...[
           _Group('SOUND'),
           _Cycle('void-settings-bar-count', 'bar count',
               '${spectrum.barCount.count}',
