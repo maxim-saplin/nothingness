@@ -79,9 +79,12 @@ jobs:
           api-level: 33
           arch: x86_64
           profile: pixel_6
+          # Emulator 37.3.x crashes under software (TCG) rendering; 37.2.13 is
+          # the last version that reliably booted and ran this suite.
+          emulator-build: 16740729
           disable-animations: true
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: |
             flutter build apk --debug --target-platform android-x64
             adb install -r build/app/outputs/flutter-apk/app-debug.apk
