@@ -227,13 +227,28 @@ _pkg_cpu_snapshot() {
   echo "$proc_total|$pids"
 }
 
+bounded_adb() {
+  local seconds="$1"
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$seconds" adb -s "$DEVICE" "$@"
+  else
+    adb -s "$DEVICE" "$@"
+  fi
+}
+
 wait_for_media_state() {
   local expected_state="$1"
   local timeout_sec="$2"
   local deadline=$(( $(date +%s) + timeout_sec ))
+  local reason="timeout waiting for media session state $expected_state"
 
   while (( $(date +%s) < deadline )); do
-    if adb -s "$DEVICE" shell dumpsys media_session 2>/dev/null \
+    if ! bounded_adb 10 get-state 2>/dev/null | grep -qx device; then
+      reason="emulator $DEVICE went offline while waiting for media session state $expected_state"
+      break
+    fi
+    if bounded_adb 20 shell dumpsys media_session 2>/dev/null \
         | grep -A12 -B2 "package=$PKG" \
         | grep "state=PlaybackState {state=$expected_state," >/dev/null; then
       return 0
@@ -241,13 +256,19 @@ wait_for_media_state() {
     sleep 1
   done
 
+  local device_online=false
+  if bounded_adb 10 get-state 2>/dev/null | grep -qx device; then
+    device_online=true
+  fi
   {
-    echo "reason=timeout waiting for media session state $expected_state"
-    adb -s "$DEVICE" shell dumpsys media_session 2>&1 || true
-    adb -s "$DEVICE" shell dumpsys activity services "$PKG" 2>&1 || true
-    adb -s "$DEVICE" logcat -d -v time 2>&1 || true
+    echo "reason=$reason"
+    bounded_adb 15 shell dumpsys media_session 2>&1 || true
+    bounded_adb 15 shell dumpsys activity services "$PKG" 2>&1 || true
+    if [[ "$device_online" == true ]]; then
+      bounded_adb 15 logcat -d -v time 2>&1 || true
+    fi
   } >"$OUT_DIR/media_state_timeout.txt"
-  echo "Timed out waiting for media session state $expected_state (see $OUT_DIR/media_state_timeout.txt)" >&2
+  echo "$reason (see $OUT_DIR/media_state_timeout.txt)" >&2
   return 1
 }
 

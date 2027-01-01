@@ -81,7 +81,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: |
             flutter build apk --debug --target-platform android-x64
             adb install -r build/app/outputs/flutter-apk/app-debug.apk
