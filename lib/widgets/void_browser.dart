@@ -374,8 +374,8 @@ class VoidBrowser extends HookWidget {
               isPlaying: isPlaying,
               onTap: () => playFileFromFolder(track, controller),
               onLongPress: () => playOneShot(track),
-              previewGlyph: '↩'),
-        ), // ↩ — one-shot return marker
+              previewGlyph: '↶'),
+        ), // ↶ — one-shot return marker (↩ renders as emoji)
       );
     }
 
@@ -504,7 +504,7 @@ class VoidBrowser extends HookWidget {
       return ListView.builder(
         controller: scroll,
         reverse: true,
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.only(top: 4),
         scrollCacheExtent: const ScrollCacheExtent.pixels(0),
         clipBehavior: Clip.hardEdge,
         itemCount: results.length,
@@ -549,7 +549,7 @@ class VoidBrowser extends HookWidget {
       return ListView(
         controller: scroll,
         reverse: true,
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.only(top: 4),
         scrollCacheExtent: const ScrollCacheExtent.pixels(0),
         clipBehavior: Clip.hardEdge,
         children: rows.reversed.toList(growable: false),
@@ -756,7 +756,7 @@ class _VoidRowState extends State<_VoidRow> {
       child: Container(
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(
+            top: BorderSide(
               color: widget.palette.divider,
               width: widget.geometry.dividerThickness,
             ),

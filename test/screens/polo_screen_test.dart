@@ -23,23 +23,14 @@ Widget _buildPoloHero({required Brightness brightness}) {
 }
 
 void main() {
-  group('PoloHero variant inversion', () {
-    testWidgets('light variant wraps the body in a ColorFiltered ancestor', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_buildPoloHero(brightness: Brightness.light));
-      await tester.pump();
-
-      expect(find.byType(ColorFiltered), findsOneWidget);
-    });
-
-    testWidgets('dark variant does not wrap the body in a ColorFiltered', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_buildPoloHero(brightness: Brightness.dark));
+  testWidgets('the head unit keeps its own colours in both themes', (
+    tester,
+  ) async {
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(_buildPoloHero(brightness: brightness));
       await tester.pump();
 
       expect(find.byType(ColorFiltered), findsNothing);
-    });
+    }
   });
 }

@@ -6,7 +6,7 @@ description: Efficient app-driving workflow for the real Flutter app on emulator
 
 Drive the **real** app to inspect runtime state and unblock UI/action dead-ends, via the `ext.nothingness.*` VM-service extensions wrapped by `scripts/drive.py`. Works against an Android emulator/device (through `adb`) or a Flutter **desktop** build (`-d linux`/`-d macos`, no ADB) — the extension surface is identical on both. This file is the operational entry point; for the per-extension reference and architecture see `docs/agent-driven-debugging.md`.
 
-`D=.claude/skills/agent-emulator-debugging/scripts/drive.py` is used as shorthand below.
+`D=.agents/skills/agent-emulator-debugging/scripts/drive.py` is used as shorthand below.
 
 ## Step 0: `drive.py preflight`
 
@@ -222,6 +222,6 @@ HOST_IP=$(ip route | awk '/default/ {print $3; exit}')
 ADB_SERVER_SOCKET=tcp:${HOST_IP}:5037 CI_EMULATOR_ABI=x86_64 flutter run -d emulator-5554 --debug -t dev/main_debug.dart
 ```
 
-If `adb devices` shows nothing from WSL2, run the `wsl2-adb-setup` skill first. If the emulator is flaky on this host (a recurring x86 WSL2 issue), prefer the Linux desktop path above — every drive.py command except `reset` and Android perm grants works identically without ADB.
+If `adb devices` shows nothing from WSL2, check mirrored networking first. If the emulator is flaky on this host (a recurring x86 WSL2 issue), prefer the Linux desktop path above — every drive.py command except `reset` and Android perm grants works identically without ADB.
 
 Reference: `docs/agent-driven-debugging.md` (extension reference + architecture), `docs/regression-testing-playbook.md` (QA process).

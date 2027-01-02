@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../models/webdav_source.dart';
 import '../services/webdav_library_service.dart';
 import '../services/webdav_client.dart';
+import '../theme/app_palette.dart';
+import '../theme/app_typography.dart';
+import '../widgets/mono_page.dart';
 
 class WebDavSourcesScreen extends StatefulWidget {
   const WebDavSourcesScreen({super.key, this.service});
@@ -149,101 +152,113 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('WebDAV libraries'),
-        actions: [
-          IconButton(
-            key: const ValueKey('webdav-add-source'),
-            onPressed: _loading ? null : _addSource,
-            tooltip: 'Add source',
-            icon: const Icon(Icons.add),
-          ),
-        ],
+    final base = Theme.of(context);
+    final palette = base.extension<AppPalette>()!;
+    final mono = base.extension<AppTypography>()!.monoFamily;
+    final theme = base.copyWith(
+      textTheme: base.textTheme.apply(
+        fontFamily: mono,
+        bodyColor: palette.fgPrimary,
+        displayColor: palette.fgPrimary,
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : AnimatedBuilder(
-              animation: Listenable.merge([
-                _service.sourcesNotifier,
-                _service.syncProgressNotifier,
-                _service.transferProgressNotifier,
-                _service.snapshotRevisionNotifier,
-                _service.cacheRevisionNotifier,
-              ]),
-              builder: (context, _) {
-                final sources = _service.sources;
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  children: [
-                    Text(
-                      'A local metadata snapshot enables offline browsing. Audio '
-                      'is downloaded when selected and kept in a separate cache.',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    if (sources.isEmpty)
-                      const Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text('No WebDAV sources configured.'),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: palette.fgPrimary,
+        inactiveTrackColor: palette.divider,
+        thumbColor: palette.fgPrimary,
+        trackHeight: 2,
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: palette.fgPrimary),
+      ),
+    );
+    return Theme(
+      data: theme,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([
+          _service.sourcesNotifier,
+          _service.syncProgressNotifier,
+          _service.transferProgressNotifier,
+          _service.snapshotRevisionNotifier,
+          _service.cacheRevisionNotifier,
+        ]),
+        builder: (context, _) {
+          final sources = _service.sources;
+          return DefaultTextStyle.merge(
+            style: theme.textTheme.bodyMedium,
+            child: MonoPage(
+              title: 'Nextcloud / WebDAV',
+              trailing: IconButton(
+                key: const ValueKey('webdav-add-source'),
+                onPressed: _loading ? null : _addSource,
+                tooltip: 'Add source',
+                color: palette.fgPrimary,
+                icon: const Icon(Icons.add),
+              ),
+              children: _loading
+                  ? const []
+                  : [
+                      _padded(const Text(
+                        'A local metadata snapshot enables offline browsing. '
+                        'Audio is downloaded when selected and kept in a '
+                        'separate cache.',
+                      )),
+                      if (sources.isEmpty)
+                        _padded(const Text('No WebDAV sources configured.')),
+                      for (final source in sources) _sourceCard(source, theme),
+                      const MonoGroup('LOCAL STORAGE'),
+                      _padded(_storageStats(theme)),
+                      _padded(Text('Upcoming tracks to preload: $_preloadCount')),
+                      Slider(
+                        key: const ValueKey('webdav-preload-count'),
+                        value: _preloadCount.toDouble(),
+                        min: 1,
+                        max: 10,
+                        divisions: 9,
+                        label: '$_preloadCount',
+                        onChanged: (value) =>
+                            setState(() => _preloadCount = value.round()),
+                        onChangeEnd: (value) => _setPreloadCount(value.round()),
+                      ),
+                      _padded(
+                          Text('Downloaded audio limit: $_cacheLimitMiB MiB')),
+                      Slider(
+                        key: const ValueKey('webdav-cache-limit'),
+                        value: _cacheLimitMiB.toDouble().clamp(64, 4096),
+                        min: 64,
+                        max: 4096,
+                        divisions: 63,
+                        label: '$_cacheLimitMiB MiB',
+                        onChanged: (value) => setState(
+                          () => _cacheLimitMiB = (value / 64).round() * 64,
+                        ),
+                        onChangeEnd: (value) => _service
+                            .setCacheLimitMiB((value / 64).round() * 64),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          key: const ValueKey('webdav-clear-cache'),
+                          onPressed: _clearCache,
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('Clear unused audio cache'),
                         ),
                       ),
-                    for (final source in sources) _sourceCard(source, theme),
-                    const SizedBox(height: 20),
-                    Text('LOCAL STORAGE', style: theme.textTheme.labelLarge),
-                    const SizedBox(height: 8),
-                    _storageStats(theme),
-                    const SizedBox(height: 16),
-                    Text('Upcoming tracks to preload: $_preloadCount'),
-                    Slider(
-                      key: const ValueKey('webdav-preload-count'),
-                      value: _preloadCount.toDouble(),
-                      min: 1,
-                      max: 10,
-                      divisions: 9,
-                      label: '$_preloadCount',
-                      onChanged: (value) =>
-                          setState(() => _preloadCount = value.round()),
-                      onChangeEnd: (value) => _setPreloadCount(value.round()),
-                    ),
-                    Text('Downloaded audio limit: $_cacheLimitMiB MiB'),
-                    Slider(
-                      key: const ValueKey('webdav-cache-limit'),
-                      value: _cacheLimitMiB.toDouble().clamp(64, 4096),
-                      min: 64,
-                      max: 4096,
-                      divisions: 63,
-                      label: '$_cacheLimitMiB MiB',
-                      onChanged: (value) => setState(
-                        () => _cacheLimitMiB = (value / 64).round() * 64,
-                      ),
-                      onChangeEnd: (value) =>
-                          _service.setCacheLimitMiB((value / 64).round() * 64),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        key: const ValueKey('webdav-clear-cache'),
-                        onPressed: _clearCache,
-                        icon: const Icon(Icons.delete_outline),
-                        label: const Text('Clear unused audio cache'),
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
-                      child: Text(
+                      _padded(const Text(
                         'App passwords are stored in secure system storage. '
                         'Remote files are not modified.',
-                      ),
-                    ),
-                  ],
-                );
-              },
+                      )),
+                    ],
             ),
+          );
+        },
+      ),
     );
   }
+
+  static Widget _padded(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+    child: child,
+  );
 
   Widget _sourceCard(WebDavSource source, ThemeData theme) {
     final progress = _service.syncProgressNotifier.value[source.id];
@@ -252,11 +267,17 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
         .map((entry) => entry.value)
         .toList(growable: false);
     final transfer = transfers.isEmpty ? null : transfers.first;
-    return Card(
+    return DecoratedBox(
       key: ValueKey('webdav-source-${source.id}'),
-      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: theme.extension<AppPalette>()!.divider,
+          ),
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

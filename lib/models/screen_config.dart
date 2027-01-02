@@ -221,10 +221,10 @@ class PoloScreenConfig extends ScreenConfig {
     this.backgroundImagePath = 'assets/images/polo.webp',
     this.fontFamily = 'Press Start 2P',
     this.textScale = 1.0,
-    this.lcdRect = const Rect.fromLTWH(0.31, 0.38, 0.37, 0.14),
-    this.playPauseRect = const Rect.fromLTWH(0.15, 0.68, 0.10, 0.10),
-    this.prevRect = const Rect.fromLTWH(0.5, 0.66, 0.11, 0.07),
-    this.nextRect = const Rect.fromLTWH(0.61, 0.66, 0.11, 0.07),
+    this.lcdRect = const Rect.fromLTWH(0.251, 0.319, 0.472, 0.233),
+    this.playPauseRect = const Rect.fromLTWH(0.047, 0.819, 0.128, 0.167),
+    this.prevRect = const Rect.fromLTWH(0.494, 0.785, 0.14, 0.117),
+    this.nextRect = const Rect.fromLTWH(0.634, 0.785, 0.14, 0.117),
     this.textColor = const Color(0xFF000000),
   }) : super(type: ScreenType.polo, name: 'Polo');
 

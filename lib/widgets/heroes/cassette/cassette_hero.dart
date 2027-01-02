@@ -54,23 +54,31 @@ class CassetteHero extends StatelessWidget {
         ? 12.0
         : (config.variant == CassetteVariant.v1 ? 14.0 : 24.0);
     final playback = context.read<PlaybackController>();
+    // Upright screens keep the tape below the ⋮ button, even in a short slot.
+    final top =
+        MediaQuery.orientationOf(context) == Orientation.portrait ? 56.0 : 24.0;
 
     return BaseHeroContainer(
       child: ColoredBox(
         color: Theme.of(context).extension<AppPalette>()!.background,
         child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(side, 56, side, 14),
-            child: config.showPlayer
-                ? CassettePlayerFrame(
-                    player: config.player,
-                    cassette: cassette,
-                    spectrum: playback.spectrumListenable,
-                    // Pause stops capture on Android, leaving the last frame behind.
-                    spectrumData: () =>
-                        isPlaying ? playback.spectrumData : const [],
-                  )
-                : RotatedBox(quarterTurns: 3, child: cassette),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // In a wide slot the tape lies flat; upright it would be tiny.
+              final flat = box.maxWidth > box.maxHeight;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(side, top, side, 14),
+                child: config.showPlayer
+                    ? CassettePlayerFrame(
+                        player: config.player,
+                        flat: flat,
+                        cassette: cassette,
+                        spectrum: playback.spectrumListenable,
+                        spectrumData: () => playback.spectrumData,
+                      )
+                    : RotatedBox(quarterTurns: flat ? 0 : 3, child: cassette),
+              );
+            },
           ),
         ),
       ),

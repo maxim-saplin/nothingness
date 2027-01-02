@@ -38,6 +38,7 @@ const double _transportHeight = TransportRow.transportHeight;
 const double _swipeHintZoneHeight = 56.0;
 // With the browser closed, keeps buttons clear of the hairline's seek area.
 const double _seekClearance = 16.0;
+const double _shortWindowHeight = 500.0;
 
 // hide-only debounce for the crumb's ⊙ jump glyph — filters one-frame
 // races where dirname(songInfo.path) briefly == currentPath on track changes.
@@ -803,8 +804,6 @@ class VoidScreen extends HookWidget {
       final reservedBottom = bottomInset * (1 - t);
       // Only hosted heroes (not bespoke Polo) get a chrome transport row.
       final hostsTransport = resolvedScreenConfig().hostsChromeTransport;
-      final isTransportTop =
-          hostsTransport && transportPosition.value == TransportPosition.top;
       final isTransportBottom =
           hostsTransport && transportPosition.value == TransportPosition.bottom;
       // The path strip belongs to the browser: it slides in with it, and shows
@@ -815,10 +814,7 @@ class VoidScreen extends HookWidget {
       final collapsedBottom = reservedBottom + _seekClearance + transportH;
       final browserBottom = reservedBottom + _crumbHeight + transportH;
       final heroHCollapsed =
-          availableH -
-          collapsedBottom -
-          _swipeHintZoneHeight -
-          (isTransportTop ? _transportHeight : 0.0);
+          availableH - collapsedBottom - _swipeHintZoneHeight;
       // Cassette stays full-size and the browser slides up to OVERLAP it,
       // instead of shrinking the hero as the browser opens.
       // Other screens keep the redistribute-space model.
@@ -828,8 +824,9 @@ class VoidScreen extends HookWidget {
           ? heroHCollapsed
           : heroHCollapsed + (heroHeight - heroHCollapsed) * s;
       final heroH = baseHeroH + (availableH - baseHeroH) * t;
-      final restingBrowserTop =
-          heroHeight + (isTransportTop ? _transportHeight : 0.0);
+      // A short (landscape) window has no room for both: the browser takes it all.
+      final shortWindow = swipeUp && availableH < _shortWindowHeight;
+      final restingBrowserTop = shortWindow ? 0.0 : heroHeight;
       final restingBrowserHeight =
           (availableH - restingBrowserTop - browserBottom).clamp(
             0.0,
@@ -839,12 +836,11 @@ class VoidScreen extends HookWidget {
         s: s,
         reservedBottom: reservedBottom,
         showChildren: t < 0.999,
-        isTransportTop: isTransportTop,
+        shortWindow: shortWindow,
         isTransportBottom: isTransportBottom,
         crumbH: crumbH,
         hintBottom: collapsedBottom,
-        transportBottom:
-            reservedBottom + math.max(_seekClearance, _crumbHeight * s),
+        transportBottom: reservedBottom + math.max(_seekClearance, crumbH),
         heroH: heroH,
         browserTop: availableH + (restingBrowserTop - availableH) * s,
         browserBottomAnimated:
@@ -856,7 +852,6 @@ class VoidScreen extends HookWidget {
     }
 
     Widget buildStack(_Layout m) {
-      final hasTransport = m.isTransportTop || m.isTransportBottom;
       return Stack(
         children: [
           // Hero — anchored top, animated height; gesture surface owns taps + seek.
@@ -886,14 +881,18 @@ class VoidScreen extends HookWidget {
                   // backdrop; fixed mode keeps its transparent anchoring.
                   child: ColoredBox(
                     color: m.swipeUp ? palette.background : Colors.transparent,
-                    child: VoidBrowser(
-                      browserController: browserController,
-                      controller: libCtrl,
-                      searchController: searchController,
-                      // drag-down close only in swipe-up; fixed stays
-                      // anchored (no handle/gesture).
-                      isDismissable: m.swipeUp && browserExpanded.value,
-                      onDragDownClose: collapseSwipeUpBrowser,
+                    child: Padding(
+                      // Keeps a full-height browser clear of the ⋮ button.
+                      padding: EdgeInsets.only(top: m.shortWindow ? 44 : 0),
+                      child: VoidBrowser(
+                        browserController: browserController,
+                        controller: libCtrl,
+                        searchController: searchController,
+                        // drag-down close only in swipe-up; fixed stays
+                        // anchored (no handle/gesture).
+                        isDismissable: m.swipeUp && browserExpanded.value,
+                        onDragDownClose: collapseSwipeUpBrowser,
+                      ),
                     ),
                   ),
                 ),
@@ -915,14 +914,12 @@ class VoidScreen extends HookWidget {
                 ),
               ),
             ),
-          // Transport row — top (below hero) or bottom (above crumb); hidden in
-          // immersive or when position == off.
-          if (m.showChildren && hasTransport)
+          // Transport row above the crumb; hidden in immersive or when off.
+          if (m.showChildren && m.isTransportBottom)
             Positioned(
               left: 0,
               right: 0,
-              top: m.isTransportTop ? m.heroH : null,
-              bottom: m.isTransportBottom ? m.transportBottom : null,
+              bottom: m.transportBottom,
               height: _transportHeight,
               child: const TransportRow(),
             ),
@@ -1001,7 +998,7 @@ class _Layout {
     required this.s,
     required this.reservedBottom,
     required this.showChildren,
-    required this.isTransportTop,
+    required this.shortWindow,
     required this.isTransportBottom,
     required this.crumbH,
     required this.hintBottom,
@@ -1016,7 +1013,7 @@ class _Layout {
   final double s;
   final double reservedBottom;
   final bool showChildren;
-  final bool isTransportTop;
+  final bool shortWindow;
   final bool isTransportBottom;
   final double crumbH;
   final double hintBottom;

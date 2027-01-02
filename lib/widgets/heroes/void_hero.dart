@@ -19,7 +19,6 @@ class VoidHero extends StatelessWidget {
       // HeroTitleBlock owns the horizontal inset that keeps the title clear of
       // the top-right `⋮` settings button.
       padding: const EdgeInsets.symmetric(vertical: 12),
-      showDivider: true,
       alignment: Alignment.center,
       child: HeroTitleBlock(textScale: config.textScale, showIdleHint: true),
     );

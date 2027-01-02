@@ -19,7 +19,7 @@ the index; an un-indexed push would spuriously fail every load.
 """
 import json, os, subprocess, sys, time
 
-D = ".claude/skills/agent-emulator-debugging/scripts/drive.py"
+D = ".agents/skills/agent-emulator-debugging/scripts/drive.py"
 ENV = dict(os.environ)
 ANDROID = ENV.get("DRIVE_TARGET") == "android"
 M = "/storage/emulated/0/Music" if ANDROID else "/home/user/src/nothingness/.tmp"

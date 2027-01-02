@@ -8,7 +8,7 @@ abuse). It is driven by the `agent-emulator-debugging` skill (`drive.py` + the
 `ext.nothingness.*` VM-service extensions) on a Linux desktop build and an
 Android emulator, plus deterministic `flutter test` / `integration_test/`.
 
-See also: `.claude/skills/agent-emulator-debugging/SKILL.md` (the harness:
+See also: `.agents/skills/agent-emulator-debugging/SKILL.md` (the harness:
 `drive.py` commands, the "which lens when" guide, hazards, per-target launch),
 `docs/agent-driven-debugging.md` (per-extension reference + architecture),
 `docs/device-testing.md` (integration tests), `docs/backlog.md` /
@@ -23,7 +23,7 @@ recommendation. The skill documents every command, the runtime-inspection lenses
 playbook covers only the **QA process** layered on top.
 
 ```bash
-D=.claude/skills/agent-emulator-debugging/scripts/drive.py
+D=.agents/skills/agent-emulator-debugging/scripts/drive.py
 $D preflight                      # detect host/devices/live-run; recommends DRIVE_TARGET
 export DRIVE_TARGET=linux         # or android — whatever preflight reports (see skill for launch)
 $D inspect                        # router + library + playback + overflow snapshot
@@ -123,7 +123,7 @@ any change touching the linked area.
 | ID | Plat | Title | Steps | Expected | Link |
 |----|------|-------|-------|----------|------|
 | ST-01 | B | settings sheet open/close | `$D settings open/close` | opens promptly (no RPC hang), closes | B-024 |
-| ST-02 | B | transport position cycle | setSetting transport top/bottom/off | row repositions/hides | B-022 |
+| ST-02 | B | transport position cycle | setSetting transport bottom/off | row repositions/hides | B-022 |
 | ST-03 | B | screen swap preserves per-skin config | set dot showSongInfo, hop dot→spectrum→dot | dot config survives | **B-028/B-023** |
 | ST-04 | B | per-screen text scale | set textScale on dot/void/spectrum | hero typography scales; persists | B-035 |
 | ST-05 | B | SOUND group gated by usesVisualizer | open settings on dot/void | no visualizer rows on dot/void | B-034 |

@@ -681,14 +681,13 @@ class AgentService {
         // Route through the same notifier the in-app settings UI uses
         // so the chrome updates live without an app restart.
         const m = {
-          'top': TransportPosition.top,
           'bottom': TransportPosition.bottom,
           'off': TransportPosition.off,
         };
         final v = m[value];
         if (v == null) {
           return _error(
-            'unknown transport value "$value" (expected top|bottom|off)',
+            'unknown transport value "$value" (expected bottom|off)',
           );
         }
         await s.setTransportPosition(v);

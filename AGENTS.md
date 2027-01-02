@@ -30,12 +30,6 @@ The default bias is *less code*. SLOC is a north-star metric (see `goal-sloc` sk
 - **No speculative flexibility.** Don't add parameters, abstractions, or branches for cases no caller needs today.
 - **Prefer deleting.** When changing behaviour, remove the code it replaces rather than layering new code on top.
 
-### WSL2 + Host Emulator
-
-Precondition: WSL2 mirrored networking must be configured. If `adb devices` shows nothing, run `/wsl2-adb-setup` skill.
-
-Once configured, plain `adb` works from WSL2 with no bridge or shims needed.
-
 ## Python Tooling
 
 Python scripts (e.g. `drive.py`) are managed by `uv` against a repo-root `.venv`. Bootstrap once after checkout with `uv sync`. Deps are declared in `pyproject.toml`; `drive.py` also carries a PEP 723 inline header so it self-installs on first run.

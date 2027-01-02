@@ -87,9 +87,11 @@ class RetroLcdDisplay extends StatelessWidget {
               style: TextStyle(
                 fontFamily: fontFamily,
                 fontSize: h * 0.15 * textScale,
-                letterSpacing: 2.0,
+                letterSpacing: h * 0.014,
                 color: textColor,
               ),
+              maxLines: 1,
+              softWrap: false,
             ),
           ],
         );

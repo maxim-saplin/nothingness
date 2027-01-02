@@ -14,7 +14,7 @@ Out of the box it opens on a TDK cassette whose reels follow the track, with the
 
 ### 🎵 Audio Player
 -   **Local Playback**: Plays audio files from your device's storage.
--   **WebDAV Libraries**: Browse Nextcloud libraries and cache upcoming tracks. Settings → WebDAV libraries lets you preload 1–10 upcoming queue tracks (default 3); pinned tracks can temporarily exceed the audio cache limit.
+-   **WebDAV Libraries**: Browse Nextcloud libraries and cache upcoming tracks. Settings → Nextcloud / WebDAV lets you preload 1–10 upcoming queue tracks (default 3); pinned tracks can temporarily exceed the audio cache limit.
 -   **Library Management**:
     -   **Folder Browsing**: Android browses the MediaStore; tapping a track queues its folder from there.
     -   **Recursive Shuffle**: Long-press a folder to shuffle it with all its subfolders. Long-press a track to play it on its own.

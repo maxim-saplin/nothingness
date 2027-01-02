@@ -299,7 +299,7 @@ http://127.0.0.1:<PORT>/<AUTH>=/
 Then drive it through `drive.py`:
 
 ```bash
-D=.claude/skills/agent-emulator-debugging/scripts/drive.py
+D=.agents/skills/agent-emulator-debugging/scripts/drive.py
 
 $D inspect                # router/library/playback/overflow snapshot
 $D call ext.nothingness.getSettings    # full settings map

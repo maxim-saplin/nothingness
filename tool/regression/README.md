@@ -7,7 +7,7 @@ and `#` comments skipped; aborts on the first non-zero exit). These scripts
 
 ```bash
 export DRIVE_TARGET=linux   # or android
-D=.claude/skills/agent-emulator-debugging/scripts/drive.py
+D=.agents/skills/agent-emulator-debugging/scripts/drive.py
 $D replay tool/regression/smoke.txt
 ```
 

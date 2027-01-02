@@ -76,20 +76,15 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // setSetting name=transport value=<top|bottom|off> routes through
+  // setSetting name=transport value=<bottom|off> routes through
   // SettingsService.setTransportPosition.
   // ---------------------------------------------------------------------------
   group('setSetting transport', () {
-    test('value=top persists transport position as top', () async {
+    test('a removed position is rejected', () async {
       final resp = await AgentService.debugSetSetting(
         const <String, String>{'name': 'transport', 'value': 'top'},
       );
-      expect(resp.isError(), isFalse);
-      expect(SettingsService().transportPositionNotifier.value,
-          TransportPosition.top);
-
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('transport_position'), 'top');
+      expect(resp.isError(), isTrue);
     });
 
     test('value=off persists transport position as off', () async {

@@ -317,7 +317,9 @@ class LibraryController extends ChangeNotifier {
 
   String displayPath(String? path) {
     if (path == null || path.isEmpty) return '~';
-    if (!WebDavTrackPath.isRemote(path)) return path;
+    if (!WebDavTrackPath.isRemote(path)) {
+      return path.replaceFirst(RegExp(r'^/storage/emulated/0(?=/|$)'), '~');
+    }
     final source = _webDavService.sourceForTrackPath(path);
     return source == null
         ? WebDavTrackPath.relativePath(path)

@@ -9,7 +9,7 @@ import '../retro_lcd_display.dart';
 import '../skin_layout.dart';
 import 'base_hero_container.dart';
 
-/// Polo visualisation embedded in the Void hero slot. SkinLayout is fit-contained so the source image keeps its aspect ratio (letterbox bands when the box doesn't match); tap regions stay live — Polo's transport is part of the image, not the chrome.
+/// Polo head unit in the Void hero slot, the same photo in both themes. Polo's transport is part of the image, not the chrome.
 class PoloHero extends StatelessWidget {
   const PoloHero({
     super.key,
@@ -20,24 +20,20 @@ class PoloHero extends StatelessWidget {
   final PoloScreenConfig config;
   final bool debugLayout;
 
-  static const ColorFilter _invertFilter = ColorFilter.matrix(<double>[
-    -1, 0, 0, 0, 255,
-    0, -1, 0, 0, 255,
-    0, 0, -1, 0, 255,
-    0, 0, 0, 1, 0,
-  ]);
-
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
     final songInfo =
         context.select<PlaybackController, SongInfo?>((player) => player.songInfo);
     final transport = context.read<PlaybackController>();
 
-    // SkinLayout assumes a 1080×~2400 aspect; FittedBox(contain) letterboxes it while staying tappable (hit-testing propagates through the inner rects).
-    final Widget skin = SizedBox(
-      width: 1080,
-      height: 2400,
+    return BaseHeroContainer(
+      // Upright screens keep the unit below the ⋮ button, even in a short slot.
+      padding: EdgeInsets.fromLTRB(
+        12,
+        MediaQuery.orientationOf(context) == Orientation.portrait ? 48 : 12,
+        12,
+        12,
+      ),
       child: SkinLayout(
         backgroundImagePath: config.backgroundImagePath,
         lcdRect: config.lcdRect,
@@ -77,17 +73,6 @@ class PoloHero extends StatelessWidget {
             debugLabel: 'Next',
           ),
         ],
-        mediaControls: null,
-      ),
-    );
-
-    return BaseHeroContainer(
-      alignment: Alignment.center,
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: isLight
-            ? ColorFiltered(colorFilter: _invertFilter, child: skin)
-            : skin,
       ),
     );
   }

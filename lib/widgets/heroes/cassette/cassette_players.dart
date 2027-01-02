@@ -87,12 +87,16 @@ class CassettePlayerFrame extends StatelessWidget {
   const CassettePlayerFrame({
     super.key,
     required this.player,
+    required this.flat,
     required this.cassette,
     required this.spectrum,
     required this.spectrumData,
   });
 
   final CassettePlayer player;
+
+  /// Turns the whole assembly so the tape lies flat, for a wide slot.
+  final bool flat;
   final Widget cassette;
   final Listenable spectrum;
   final List<double> Function() spectrumData;
@@ -102,12 +106,13 @@ class CassettePlayerFrame extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final size = player.size;
-        final screen = player.turns.isOdd ? size.flipped : size;
+        final turns = (player.turns + (flat ? 1 : 0)) % 4;
+        final screen = turns.isOdd ? size.flipped : size;
         final s = math.min(
           box.maxWidth / screen.width,
           box.maxHeight / screen.height,
         );
-        // The cassette sits with its tape edge to the right of the screen.
+        // The tape's edge faces right, or down when flat.
         final tapeTurns = (3 - player.turns) % 4;
         final tape = tapeTurns.isOdd
             ? const Size(586, 928)
@@ -115,7 +120,7 @@ class CassettePlayerFrame extends StatelessWidget {
 
         return Center(
           child: RotatedBox(
-            quarterTurns: player.turns,
+            quarterTurns: turns,
             child: Container(
               width: size.width * s,
               height: size.height * s,

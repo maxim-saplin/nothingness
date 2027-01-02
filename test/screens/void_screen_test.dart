@@ -309,18 +309,6 @@ void main() {
           reason: 'Polo is bespoke — chrome transport row must be '
               'suppressed regardless of the global transport setting.');
     });
-
-    testWidgets(
-        'Polo with transport=top: shell does NOT paint TransportRow',
-        (tester) async {
-      SettingsService().transportPositionNotifier.value =
-          TransportPosition.top;
-      await _pump(tester, const PoloScreenConfig());
-
-      expect(find.byType(PoloHero), findsOneWidget);
-      expect(find.byType(TransportRow), findsNothing,
-          reason: 'Polo stays bespoke under transport=top too.');
-    });
   });
 
   group('crumb jump-to-now-playing glyph', () {

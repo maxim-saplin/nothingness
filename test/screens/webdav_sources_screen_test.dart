@@ -6,6 +6,13 @@ import 'package:nothingness/models/webdav_source.dart';
 import 'package:nothingness/screens/webdav_sources_screen.dart';
 import 'package:nothingness/services/webdav_client.dart';
 import 'package:nothingness/services/webdav_library_service.dart';
+import 'package:nothingness/models/theme_id.dart';
+import 'package:nothingness/theme/themes.dart';
+
+Widget _app(WebDavLibraryService service) => MaterialApp(
+  theme: buildAppTheme(id: ThemeId.void_, brightness: Brightness.dark),
+  home: WebDavSourcesScreen(service: service),
+);
 
 void main() {
   late _MemorySecretStore secretStore;
@@ -30,7 +37,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(home: WebDavSourcesScreen(service: service)),
+      _app(service),
     );
     await tester.pumpAndSettle();
 
@@ -82,7 +89,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(home: WebDavSourcesScreen(service: service)),
+      _app(service),
     );
     await tester.pumpAndSettle();
 
@@ -101,7 +108,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(home: WebDavSourcesScreen(service: service)),
+      _app(service),
     );
     await tester.pumpAndSettle();
     final slider = find.byKey(const ValueKey('webdav-preload-count'));
@@ -125,7 +132,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(home: WebDavSourcesScreen(service: service)),
+      _app(service),
     );
     await tester.pumpAndSettle();
     final slider = find.byKey(const ValueKey('webdav-preload-count'));
@@ -140,7 +147,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      MaterialApp(home: WebDavSourcesScreen(service: service)),
+      _app(service),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('webdav-add-source')));
@@ -165,7 +172,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(home: WebDavSourcesScreen(service: service)),
+      _app(service),
     );
     await tester.pumpAndSettle();
 

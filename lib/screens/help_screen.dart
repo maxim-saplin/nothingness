@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_geometry.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
-import '../widgets/press_feedback.dart';
+import '../widgets/mono_page.dart';
 
 /// Inline cheat-sheet of every gesture / control in the Void chrome. Reached from the ABOUT group of [VoidSettingsSheet].
 class HelpScreen extends StatelessWidget {
@@ -18,77 +18,36 @@ class HelpScreen extends StatelessWidget {
     final typography = Theme.of(context).extension<AppTypography>()!;
     final geometry = Theme.of(context).extension<AppGeometry>()!;
 
-    return Scaffold(
-      backgroundColor: palette.background,
-      body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            _header(context, palette, typography),
-            _group('HERO', palette, typography),
-            _entry('tap', 'play / pause the current track', palette, typography, geometry),
-            _entry('swipe →', 'next track', palette, typography, geometry),
-            _entry('swipe ←', 'previous track', palette, typography, geometry),
-            _group('BROWSER', palette, typography),
-            _entry('tap folder', 'enter folder', palette, typography, geometry),
-            _entry('long-press folder', 'recursively shuffle all tracks', palette, typography, geometry),
-            _entry('tap track', 'replace queue with the folder; play this', palette, typography, geometry),
-            _entry('long-press track', 'play once, then resume previous queue', palette, typography, geometry),
-            _entry('< ..', 'go up one folder (bottom of the list)', palette, typography, geometry),
-            _entry('back button', 'go up one folder; exits at root', palette, typography, geometry),
-            _group('CRUMB', palette, typography),
-            _entry('long-press path', 'in the open browser: search the whole library', palette, typography, geometry),
-            _entry('tap a result', 'play it; the rest of the results queue up', palette, typography, geometry),
-            _entry('× in search', 'leave search; original queue is restored', palette, typography, geometry),
-            _group('TRANSPORT', palette, typography),
-            _entry('icons', 'prev / play-pause / next', palette, typography, geometry),
-            _entry('hairline above icons', 'tap or drag to seek', palette, typography, geometry),
-            _entry('hairline at bottom', 'read-only progress', palette, typography, geometry),
-            _group('CHROME', palette, typography),
-            _entry('⋮ top-right', 'open settings', palette, typography, geometry),
-            _entry('immersive', 'hide chrome — hero fills the screen', palette, typography, geometry),
-            _entry('transport', 'collapse the prev/play/next strip', palette, typography, geometry),
-            _entry('screen', 'cycle visualisation (spectrum / polo / dot / void / cassette)', palette, typography, geometry),
-            const SizedBox(height: 24),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _header(BuildContext context, AppPalette palette, AppTypography typography) {
-    final monoStyle = TextStyle(fontFamily: typography.monoFamily, fontSize: typography.rowSize);
-    return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          PressFeedback(
-            onTap: () => Navigator.of(context).maybePop(),
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Text('<', style: monoStyle.copyWith(color: palette.fgSecondary)),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text('help', style: monoStyle.copyWith(color: palette.fgPrimary)),
-        ],
-      ),
-    );
-  }
-
-  Widget _group(String text, AppPalette palette, AppTypography typography) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: palette.fgTertiary,
-          fontFamily: typography.monoFamily,
-          fontSize: typography.crumbSize,
-          letterSpacing: 2,
-        ),
-      ),
+    return MonoPage(
+      title: 'help',
+      children: [
+        const MonoGroup('VISUAL'),
+        _entry('tap middle', 'play / pause the current track', palette, typography, geometry),
+        _entry('tap left side', 'previous track', palette, typography, geometry),
+        _entry('tap right side', 'next track', palette, typography, geometry),
+        _entry('swipe ← →', 'seek', palette, typography, geometry),
+        _entry('swipe ↑', 'open the browser', palette, typography, geometry),
+        const MonoGroup('BROWSER'),
+        _entry('tap folder', 'enter folder', palette, typography, geometry),
+        _entry('long-press folder', 'recursively shuffle all tracks', palette, typography, geometry),
+        _entry('tap track', 'replace queue with the folder; play this', palette, typography, geometry),
+        _entry('long-press track', 'play once, then resume previous queue', palette, typography, geometry),
+        _entry('< ..', 'go up one folder (bottom of the list)', palette, typography, geometry),
+        _entry('back button', 'go up one folder; exits at root', palette, typography, geometry),
+        const MonoGroup('CRUMB'),
+        _entry('long-press path', 'in the open browser: search the whole library', palette, typography, geometry),
+        _entry('tap a result', 'play it; the rest of the results queue up', palette, typography, geometry),
+        _entry('× in search', 'leave search; original queue is restored', palette, typography, geometry),
+        const MonoGroup('TRANSPORT'),
+        _entry('icons', 'prev / play-pause / next', palette, typography, geometry),
+        _entry('bottom hairline', 'tap or drag to seek', palette, typography, geometry),
+        const MonoGroup('CHROME'),
+        _entry('⋮ top-right', 'open settings', palette, typography, geometry),
+        _entry('immersive', 'hide chrome — hero fills the screen', palette, typography, geometry),
+        _entry('transport', 'show or hide the prev/play/next strip', palette, typography, geometry),
+        _entry('screen', 'cycle visualisation (spectrum / polo / dot / void / cassette)', palette, typography, geometry),
+        const SizedBox(height: 24),
+      ],
     );
   }
 
@@ -110,8 +69,9 @@ class HelpScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 140,
+          Container(
+            width: 152,
+            padding: const EdgeInsets.only(right: 12),
             child: Text(
               trigger,
               style: TextStyle(

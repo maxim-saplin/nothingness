@@ -25,7 +25,7 @@ TextStyle heroHeadingStyle(
 /// Two-level hero title shared by Void, Spectrum and Dot: Artist (H1) over Song
 /// (H2), scaled by [textScale]. No artist → the song takes the H1 slot; no track
 /// → the "nothingness" idle headline, plus a gesture hint when [showIdleHint]. A
-/// `↩`/`≈` glyph marks one-shot / shuffle on the lower line.
+/// `↶`/`≈` glyph marks one-shot / shuffle on the lower line.
 class HeroTitleBlock extends StatelessWidget {
   const HeroTitleBlock({
     super.key,
@@ -78,7 +78,7 @@ class HeroTitleBlock extends StatelessWidget {
         if (showIdleHint) ...[
           const SizedBox(height: 12),
           Text(
-            'long-press a folder · ←→ skip · settings ↗',
+            'sides skip · swipe seeks',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
@@ -94,7 +94,7 @@ class HeroTitleBlock extends StatelessWidget {
     } else {
         final artist = track.artist?.trim() ?? '';
         final glyph = isOneShot
-          ? '↩ '
+          ? '↶ '
           : shuffle
               ? '≈ '
               : '';

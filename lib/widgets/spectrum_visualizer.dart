@@ -99,14 +99,20 @@ class SpectrumVisualizer extends StatelessWidget {
       children: List.generate(count, (i) {
         final show = i % every == 0 || i == count - 1;
         return Expanded(
-          child: Text(
-            show ? labels[i] : '',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 9,
-              color: palette.fgSecondary,
-              fontFamily: 'monospace',
-              fontWeight: FontWeight.w500,
+          // A label is wider than one bar's cell, so let it spill evenly.
+          child: SizedBox(
+            height: 14,
+            child: OverflowBox(
+              maxWidth: double.infinity,
+              child: Text(
+                show ? labels[i] : '',
+                style: TextStyle(
+                  fontSize: 9,
+                  color: palette.fgSecondary,
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
           ),
         );

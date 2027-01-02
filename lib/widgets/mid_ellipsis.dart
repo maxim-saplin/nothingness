@@ -46,13 +46,15 @@ class MidEllipsis extends StatelessWidget {
         }
 
         final scaler = MediaQuery.maybeOf(context)?.textScaler ?? TextScaler.noScaling;
+        // What [Text] renders: [style] over the inherited one (letter spacing).
+        final rendered = DefaultTextStyle.of(context).style.merge(style);
         final painter = TextPainter(
           textDirection: TextDirection.ltr,
           maxLines: 1,
           textScaler: scaler,
         );
         double measure(String s) {
-          painter.text = TextSpan(text: s, style: style);
+          painter.text = TextSpan(text: s, style: rendered);
           painter.layout(maxWidth: double.infinity);
           return painter.width;
         }

@@ -1,8 +1,7 @@
 /// Where the transport strip is anchored inside the Void chrome: [bottom]
-/// (above crumb, default), [top] (pinned below hero), or [off] (hidden).
+/// (above crumb, default) or [off] (hidden).
 enum TransportPosition {
   bottom,
-  top,
   off,
 }
 
@@ -12,8 +11,6 @@ extension TransportPositionX on TransportPosition {
     switch (this) {
       case TransportPosition.bottom:
         return 'bottom';
-      case TransportPosition.top:
-        return 'top';
       case TransportPosition.off:
         return 'off';
     }
@@ -24,8 +21,6 @@ extension TransportPositionX on TransportPosition {
 
   static TransportPosition fromStorageKey(String? key) {
     switch (key) {
-      case 'top':
-        return TransportPosition.top;
       case 'off':
         return TransportPosition.off;
       case 'bottom':

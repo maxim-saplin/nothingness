@@ -13,7 +13,9 @@ class SpectrumSource extends ChangeNotifier {
 
   final AudioTransport _transport;
   StreamSubscription<List<double>>? _sub;
-  List<double> _data = List<double>.filled(32, 0.0);
+  static final _silence = List<double>.filled(32, 0.0);
+  List<double> _data = _silence;
+  bool _playing = false;
 
   List<double> get data => _data;
   Stream<List<double>> get stream => _transport.spectrumStream;
@@ -21,10 +23,18 @@ class SpectrumSource extends ChangeNotifier {
   void updateSettings(SpectrumSettings settings) =>
       _transport.updateSpectrumSettings(settings);
 
+  set playing(bool value) {
+    if (_playing == value) return;
+    _playing = value;
+    if (value) return;
+    _data = _silence;
+    notifyListeners();
+  }
+
   /// Begin mirroring the transport's spectrum stream into [data].
   void start() {
     _sub ??= _transport.spectrumStream.listen((d) {
-      _data = d;
+      _data = _playing ? d : _silence;
       notifyListeners();
     });
   }

@@ -23,6 +23,7 @@ import '../services/webdav_library_service.dart';
 import '../theme/app_geometry.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
+import 'mono_page.dart';
 import 'press_feedback.dart';
 
 /// Themed settings surface for the Void chrome.
@@ -292,19 +293,8 @@ class VoidSettingsSheet extends HookWidget {
           ),
         );
 
-    Widget groupHeader(String text) => Container(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-          child: Text(text,
-              style: TextStyle(
-                color: p.fgTertiary,
-                fontFamily: t.monoFamily,
-                fontSize: t.crumbSize,
-                letterSpacing: 2,
-              )),
-        );
-
     Widget buildSpec(Object spec) => switch (spec) {
-          _Group(:final text) => groupHeader(text),
+          _Group(:final text) => MonoGroup(text),
           _Cycle(:final id, :final label, :final value, :final onTap,
                   :final enabled, :final trailing) =>
             row(ValueKey(id), label, value, onTap,
@@ -568,22 +558,6 @@ class VoidSettingsSheet extends HookWidget {
       return rows.map(buildSpec).toList();
     }
 
-    Widget header() => Container(
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(children: [
-            PressFeedback(
-              onTap: () => Navigator.of(context).maybePop(),
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text('<', style: rowStyle(p.fgSecondary)),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text('settings', style: rowStyle(p.fgPrimary)),
-          ]),
-        );
-
     /// Non-scrolling status rows between header and MODE group: queue size
     /// (read-only) and a live shuffle toggle.
     List<Widget> statusStrip(PlaybackController player) {
@@ -597,31 +571,18 @@ class VoidSettingsSheet extends HookWidget {
       ];
     }
 
-    // Status strip + header live OUTSIDE the ListView so they stay pinned. The
-    // provider is nullable so unit tests that don't wrap the sheet in a
+    // The provider is nullable so unit tests that don't wrap the sheet in a
     // ChangeNotifierProvider keep working — the strip is omitted.
     final player = context.watch<PlaybackController?>();
 
-    return Scaffold(
-      backgroundColor: p.background,
-      body: SafeArea(
-        child: ValueListenableBuilder<OperatingMode>(
-          valueListenable: settings.operatingModeNotifier,
-          builder: (context, mode, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              header(),
-              if (player != null && player.queue.isNotEmpty)
-                ...statusStrip(player),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.zero,
-                  children: buildGroups(mode),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return ValueListenableBuilder<OperatingMode>(
+      valueListenable: settings.operatingModeNotifier,
+      builder: (context, mode, _) => MonoPage(
+        title: 'settings',
+        pinned: [
+          if (player != null && player.queue.isNotEmpty) ...statusStrip(player),
+        ],
+        children: buildGroups(mode),
       ),
     );
   }

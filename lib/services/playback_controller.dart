@@ -210,6 +210,7 @@ class PlaybackController extends ChangeNotifier {
     // controller's command methods own _userIntent.
     if (s is PbStopped) _userIntent = PlayIntent.pause;
     isPlayingNotifier.value = s.isPlaying;
+    _spectrum.playing = s.isPlaying;
     isOneShotNotifier.value = _bloc.isOneShot;
     _updateQueueWithNotFoundFlags();
 
