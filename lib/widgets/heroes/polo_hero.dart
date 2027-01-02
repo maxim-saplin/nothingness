@@ -52,7 +52,10 @@ class PoloHero extends StatelessWidget {
           SkinControlArea(
             rect: config.prevRect,
             shape: SkinControlShape.rectangle,
-            onTap: transport.previous,
+            onTap: () {
+              skipHaptic();
+              transport.previous();
+            },
             debugLabel: 'Prev',
           ),
           SkinControlArea(
@@ -67,7 +70,10 @@ class PoloHero extends StatelessWidget {
           SkinControlArea(
             rect: config.nextRect,
             shape: SkinControlShape.rectangle,
-            onTap: transport.next,
+            onTap: () {
+              skipHaptic();
+              transport.next();
+            },
             debugLabel: 'Next',
           ),
         ],

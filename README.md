@@ -44,7 +44,7 @@ Out of the box it opens on a TDK cassette whose reels follow the track, with the
 -   **Unified Chrome**: All skins are pluggable "heroes" hosted by a single shell (`VoidScreen`); skin switching no longer changes the navigation surface. Each hero declares whether it hosts the chrome transport row (Spectrum / Dot / Void / Cassette) or is bespoke (Polo).
 -   **Theming**: Dark / light / auto theme variant, light/dark palettes under `lib/theme/palettes/`.
 -   **Configurable Transport**: Prev/play/next row position (top/bottom/off) plus horizontal swipe gestures (distance OR velocity threshold) on the hero.
--   **Haptics**: Optional vibration for play/pause, previous/next and seek, each with its own settings toggle (off by default).
+-   **Haptics**: Optional tape-deck feel: a two-stage key press for play/pause and previous/next, and a ratchet while seeking, each with its own settings toggle (off by default). Phones whose motor cannot vary strength get the stock click and tick.
 -   **UI Scaling**: "Smart Scale" automatically adjusts button sizes and text for automotive head units and high-DPI displays.
 -   **Full Screen Mode**: Settings-driven immersive mode hiding system bars.
 -   **Universal Press Feedback**: Every tappable surface — rows, buttons, glyphs, toggles — responds to touch-down with a perceptible opacity dip (calibrated for real-device visibility, 120 ms in / 200 ms out).

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.database.ContentObserver
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaScannerConnection
 import android.net.Uri
@@ -16,6 +17,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
@@ -116,6 +119,7 @@ class MainActivity : AudioServiceActivity() {
                     if (keyCode == null) result.error("INVALID", "keyCode required", null)
                     else result.success(dispatchExternalMediaKey(keyCode))
                 }
+                "haptic" -> { haptic(call.arguments == "press"); result.success(null) }
                 "seekTo" -> { mediaSession?.seekTo(call.argument<Long>("position") ?: 0L); result.success(null) }
                 "isNotificationAccessGranted" -> result.success(isNotificationAccessGranted())
                 "openNotificationSettings" -> { openNotificationAccessSettings(); result.success(null) }
@@ -220,6 +224,28 @@ class MainActivity : AudioServiceActivity() {
                 }
             }
         )
+    }
+
+    // "press" is a hit and a latch, like a tape deck key; otherwise a ratchet
+    // tooth. Motors that cannot vary strength get the vendor's stock effect.
+    // The deprecated AudioAttributes call covers every API level we support and
+    // files this as touch feedback, so the system setting applies.
+    @Suppress("DEPRECATION")
+    private fun haptic(press: Boolean) {
+        val vibrator = getSystemService(Vibrator::class.java)
+        val effect = if (!vibrator.hasAmplitudeControl()) {
+            VibrationEffect.createPredefined(
+                if (press) VibrationEffect.EFFECT_HEAVY_CLICK else VibrationEffect.EFFECT_TICK,
+            )
+        } else if (press) {
+            VibrationEffect.createWaveform(longArrayOf(25, 30, 15), intArrayOf(255, 0, 110), -1)
+        } else {
+            VibrationEffect.createWaveform(longArrayOf(10, 12, 8), intArrayOf(180, 0, 70), -1)
+        }
+        val touch = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .build()
+        vibrator.vibrate(effect, touch)
     }
 
     private fun startSpectrumCapture(sessionId: Int? = null) {

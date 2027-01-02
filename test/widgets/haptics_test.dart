@@ -12,12 +12,13 @@ void main() {
   setUp(() {
     buzzes.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-          if (call.method == 'HapticFeedback.vibrate') {
-            buzzes.add((call.arguments as String).split('.').last);
-          }
-          return null;
-        });
+        .setMockMethodCallHandler(
+          const MethodChannel('com.saplin.nothingness/media'),
+          (call) async {
+            if (call.method == 'haptic') buzzes.add(call.arguments as String);
+            return null;
+          },
+        );
   });
 
   tearDown(() {
@@ -39,24 +40,24 @@ void main() {
   test('play/pause buzzes once', () {
     settings.playPauseHapticsNotifier.value = true;
     playPauseHaptic();
-    expect(buzzes, ['mediumImpact']);
+    expect(buzzes, ['press']);
   });
 
   test('previous/next buzzes once', () {
     settings.skipHapticsNotifier.value = true;
     skipHaptic();
-    expect(buzzes, ['mediumImpact']);
+    expect(buzzes, ['press']);
   });
 
-  test('seek ticks per 5% crossed, then clicks on release', () {
+  test('seek ratchets per 2.5% crossed, then presses on release', () {
     settings.seekHapticsNotifier.value = true;
     SeekHaptics()
       ..update(0.12) // where the drag starts: no tick
+      ..update(0.121) // same tooth
       ..update(0.13)
-      ..update(0.16)
       ..update(0.34)
-      ..update(0.33)
+      ..update(0.31)
       ..commit();
-    expect(buzzes, ['selectionClick', 'selectionClick', 'lightImpact']);
+    expect(buzzes, ['tooth', 'tooth', 'tooth', 'press']);
   });
 }
