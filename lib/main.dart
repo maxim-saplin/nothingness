@@ -160,7 +160,6 @@ class _NothingAppState extends State<NothingApp> {
       child: _ThemeListener(
         themeIdNotifier: settings.themeIdNotifier,
         themeVariantNotifier: settings.themeVariantNotifier,
-        operatingModeNotifier: settings.operatingModeNotifier,
         builder: (context, themeId, themeVariant) {
           return MaterialApp(
             title: 'Nothingness',
@@ -234,27 +233,22 @@ class _NothingAppState extends State<NothingApp> {
   }
 }
 
-/// Rebuilds the [MaterialApp] when any of the three theme-driving notifiers change. Operating mode is listened to here (though it doesn't affect [ThemeData]) to keep the tree wired; downstream surfaces read it via [SettingsService].
+/// Rebuilds the [MaterialApp] when a theme-driving notifier changes.
 class _ThemeListener extends HookWidget {
   const _ThemeListener({
     required this.themeIdNotifier,
     required this.themeVariantNotifier,
-    required this.operatingModeNotifier,
     required this.builder,
   });
 
   final ValueListenable<ThemeId> themeIdNotifier;
   final ValueListenable<ThemeVariant> themeVariantNotifier;
-  final ValueListenable<Object> operatingModeNotifier;
   final Widget Function(BuildContext, ThemeId, ThemeVariant) builder;
 
   @override
   Widget build(BuildContext context) {
     final themeId = useValueListenable(themeIdNotifier);
     final themeVariant = useValueListenable(themeVariantNotifier);
-    // Operating mode doesn't affect ThemeData, but we still subscribe so a
-    // change rebuilds the tree (parity with the old explicit listener wiring).
-    useValueListenable(operatingModeNotifier);
     return builder(context, themeId, themeVariant);
   }
 }

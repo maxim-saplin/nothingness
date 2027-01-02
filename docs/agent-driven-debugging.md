@@ -131,7 +131,7 @@ curl -s "${BASE}/ext.nothingness.setQueue?isolateId=${ISOLATE}&paths=/sdcard/a.m
 | `dragByKey` | `key`, `dx`, `dy` | `{...}` | Drag the widget with that `ValueKey<String>`. |
 | `screenshot` | `pixelRatio` (optional) | PNG data | Capture the app surface. |
 | `getSettings` | — | Full settings JSON | Read current app settings, including screen and spectrum configuration. |
-| `setSetting` | `name`, `value` | `{set, value}` | Change a setting. Supported names include `fullScreen`, `debugLayout`, `useFilenameForMetadata`, `screen`, `themeVariant`, `operatingMode`, `uiScale`, `immersive`, `transport`, `browserPresentation`, `browserExpanded`, `cassetteVariant`, `phoneFrame`. |
+| `setSetting` | `name`, `value` | `{set, value}` | Change a setting. Supported names include `fullScreen`, `debugLayout`, `useFilenameForMetadata`, `screen`, `themeVariant`, `uiScale`, `immersive`, `transport`, `browserPresentation`, `browserExpanded`, `cassetteVariant`, `phoneFrame`. |
 
 ### Playback Shortcuts
 

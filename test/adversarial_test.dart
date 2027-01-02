@@ -1,5 +1,5 @@
-// Adversarial QA: hammers the four-axis switch (theme / variant / screen /
-// operating mode) and verifies a) no Timer/listener leaks in the Void screen,
+// Adversarial QA: hammers the four-axis switch (theme / variant / screen)
+// and verifies a) no Timer/listener leaks in the Void screen,
 // b) MaterialApp survives rapid theme rebuilds.
 //
 // We deliberately mount only the parts of the app we can mount without
@@ -16,7 +16,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nothingness/models/operating_mode.dart';
 import 'package:nothingness/models/theme_id.dart';
 import 'package:nothingness/models/theme_variant.dart';
 import 'package:nothingness/models/screen_config.dart';
@@ -43,7 +42,6 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final s = SettingsService();
-    s.operatingModeNotifier.value = OperatingMode.own;
     s.themeVariantNotifier.value = ThemeVariant.dark;
     // The SOUND group only shows for a screen with a visualizer.
     s.screenConfigNotifier.value = const SpectrumScreenConfig();
@@ -70,59 +68,8 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(VoidSettingsSheet), findsOneWidget);
-      expect(find.text('MODE', skipOffstage: false), findsOneWidget);
+      expect(find.text('LOOK', skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('rapid operating-mode flips keep the visible tree consistent',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(800, 2400));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      await tester.pumpWidget(_wrap(const VoidSettingsSheet()));
-      await tester.pump();
-
-      final s = SettingsService();
-      for (var i = 0; i < 20; i++) {
-        s.operatingModeNotifier.value =
-            i.isEven ? OperatingMode.background : OperatingMode.own;
-        await tester.pump(const Duration(milliseconds: 4));
-      }
-      // Settle to a known state.
-      s.operatingModeNotifier.value = OperatingMode.own;
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(tester.takeException(), isNull);
-      // In own mode, Sound + Library are visible, External is hidden.
-      expect(find.text('SOUND', skipOffstage: false), findsOneWidget);
-      expect(find.text('LIBRARY', skipOffstage: false), findsOneWidget);
-      expect(find.text('EXTERNAL', skipOffstage: false), findsNothing);
-    });
-
-    testWidgets(
-        'VoidSettingsSheet dispose removes its operating-mode listener (no leak)',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(800, 2400));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      final s = SettingsService();
-      final pre = s.operatingModeNotifier.hasListeners;
-
-      await tester.pumpWidget(_wrap(const VoidSettingsSheet()));
-      await tester.pump();
-
-      // After mount the sheet should have installed at least one listener
-      // (ValueListenableBuilder + listener for adaptive groups).
-      expect(s.operatingModeNotifier.hasListeners, isTrue);
-
-      // Unmount and verify the listener count returns to baseline.
-      await tester.pumpWidget(_wrap(const SizedBox.shrink()));
-      await tester.pump();
-
-      expect(
-        s.operatingModeNotifier.hasListeners,
-        equals(pre),
-        reason: 'VoidSettingsSheet leaked an operatingMode listener',
-      );
-    });
   });
 }

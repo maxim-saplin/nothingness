@@ -3,7 +3,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
-import '../models/operating_mode.dart';
 import '../models/screen_config.dart';
 import '../services/playback_controller.dart';
 import '../services/platform_channels.dart';
@@ -38,12 +37,8 @@ class MediaControllerPage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final platformChannels = useMemoized(PlatformChannels.new);
     final settingsService = useMemoized(SettingsService.new);
 
-    // Per-session latch so re-toggling background mode doesn't re-open the
-    // Android "Notification access" page.
-    final promptedNotifThisSession = useRef(false);
     final isAppInBackground = useRef(false);
 
     // Build reacts to settings + active screen straight off the notifiers
@@ -60,18 +55,12 @@ class MediaControllerPage extends HookWidget {
       ScreenType.cassette => 'cassette',
     };
 
-    /// Toggle the player's spectrum capture: own mode re-enables capture and
-    /// pushes latest settings; background mode disables it (background
-    /// visualisation deferred — heroes show silence).
+    /// Turns the player's spectrum capture on with the latest settings.
     void attachSpectrumSource() {
       if (isAppInBackground.value) return;
       final player = context.read<PlaybackController>();
-      if (settingsService.operatingModeNotifier.value == OperatingMode.own) {
-        player.updateSpectrumSettings(settingsService.settingsNotifier.value);
-        player.setCaptureEnabled(true);
-      } else {
-        player.setCaptureEnabled(false);
-      }
+      player.updateSpectrumSettings(settingsService.settingsNotifier.value);
+      player.setCaptureEnabled(true);
     }
 
     Future<void> checkPermissions() async {
@@ -82,20 +71,6 @@ class MediaControllerPage extends HookWidget {
         await Permission.notification.request();
       }
       attachSpectrumSource();
-    }
-
-    Future<void> ensureBackgroundPermissions() async {
-      if (!await Permission.microphone.isGranted) {
-        await Permission.microphone.request();
-      }
-      // Notification-listener access needs a manual settings toggle; open it
-      // only the FIRST time per session.
-      final hasListener = await platformChannels.isNotificationAccessGranted();
-      if (!hasListener && !promptedNotifThisSession.value) {
-        promptedNotifThisSession.value = true;
-        await platformChannels.openNotificationSettings();
-      }
-      await checkPermissions();
     }
 
     /// Settings-opener exposed to [AgentService]; all visualisations share the
@@ -123,60 +98,26 @@ class MediaControllerPage extends HookWidget {
       void onChanged() {
         if (!context.mounted) return;
         final next = settingsService.settingsNotifier.value;
-        if (settingsService.operatingModeNotifier.value == OperatingMode.own &&
-            !isAppInBackground.value) {
+        if (!isAppInBackground.value) {
           try {
             context.read<PlaybackController>().updateSpectrumSettings(next);
           } catch (_) {
             // Provider not in scope yet during first-frame bootstrap — fine.
           }
         }
-        platformChannels.updateSpectrumSettings(next);
       }
 
       settingsService.settingsNotifier.addListener(onChanged);
       return () => settingsService.settingsNotifier.removeListener(onChanged);
     }, const []);
 
-    // Re-wire spectrum source on operating-mode toggle: background mode pauses
-    // (not tears down) own playback so the OS shows one now-playing card; first
-    // entry also requests mic + notification-listener access.
-    useEffect(() {
-      Future<void> onChanged() async {
-        if (!context.mounted) return;
-        if (settingsService.operatingModeNotifier.value ==
-            OperatingMode.background) {
-          try {
-            final player = context.read<PlaybackController>();
-            if (player.isPlaying) await player.playPause();
-          } catch (_) {
-            // Provider not in scope — fine; nothing to pause.
-          }
-          if (PlatformChannels.isAndroid) await ensureBackgroundPermissions();
-        }
-        attachSpectrumSource();
-      }
-
-      settingsService.operatingModeNotifier.addListener(onChanged);
-      return () =>
-          settingsService.operatingModeNotifier.removeListener(onChanged);
-    }, const []);
-
     // Bootstrap: load persisted settings + push them through the pipeline.
     useEffect(() {
       var active = true;
       () async {
-        final loaded = await settingsService.loadSettings();
+        await settingsService.loadSettings();
         if (!active) return;
         attachSpectrumSource();
-        platformChannels.updateSpectrumSettings(loaded);
-
-        // Cold-start in background mode: surface permission prompts up front.
-        if (settingsService.operatingModeNotifier.value ==
-                OperatingMode.background &&
-            PlatformChannels.isAndroid) {
-          await ensureBackgroundPermissions();
-        }
       }();
       if (PlatformChannels.isAndroid) checkPermissions();
       return () => active = false;
@@ -188,12 +129,11 @@ class MediaControllerPage extends HookWidget {
       final player = context.read<PlaybackController>();
       if (state == AppLifecycleState.resumed) {
         isAppInBackground.value = false;
-        platformChannels.refreshSessions();
         attachSpectrumSource();
         checkPermissions();
       } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
         isAppInBackground.value = true;
-        // Background-mode visualisation only: drop transport spectrum capture.
+        // Nothing to draw: drop spectrum capture.
         // Timers stay live so the Android handler keeps the MediaSession +
         // background playback updating (the old provider no-op'd suspend here).
         player.setCaptureEnabled(false);

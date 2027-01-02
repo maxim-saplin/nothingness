@@ -135,8 +135,7 @@ any change touching the linked area.
 
 | ID | Plat | Title | Steps | Expected | Link |
 |----|------|-------|-------|----------|------|
-| PC-01 | A | OWN mode audio-only gate | fresh perms, own mode | audio perm only; mic/storage not blocking library | **B-017** |
-| PC-02 | A | BACKGROUND mode external perms | background mode | mic + notification-listener buttons in EXTERNAL group | B-017 |
+| PC-01 | A | audio-only permission gate | fresh perms | audio perm only; storage not blocking library | **B-017** |
 | PC-03 | B | settings entry-point hit target | tap ⋮ (44×44) | opens settings | B-004 |
 | PC-04 | B | press feedback on tappables | tap rows/buttons | opacity dip (PressFeedback) | B-030/B-012 |
 | PC-05 | A | gesture-nav doesn't bleed into chrome | bottom edge | chrome opaque, no bleed | B-002 |

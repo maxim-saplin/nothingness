@@ -52,14 +52,6 @@ real device, or a lower-API / All-files-access emulator.
 
 **Area** — transport
 
-## B-053 (major): background mode shows silence but still asks for the microphone
-
-**Symptom** — `operating mode: background` pauses playback, asks for microphone and notification access, then shows flat visualizers.
-
-**Notes** — `lib/screens/media_controller_page.dart` (`attachSpectrumSource`). The native `AudioCaptureService` and its channel handlers have no Dart caller. Either wire them up or remove the mode.
-
-**Area** — settings
-
 ## B-054 (major): macOS has no way to add a local folder
 
 **Symptom** — the browser lists only WebDAV sources on a fresh macOS install.

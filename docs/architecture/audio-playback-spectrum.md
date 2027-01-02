@@ -33,8 +33,8 @@ This document details audio stack choices, data paths, playback state and spectr
   - Does NOT handle: queue management, skip logic, user intent tracking
 - **`AudioTransport` implementations**:
   - **`SoLoudTransport`**: Thin wrapper around SoLoud for playback and FFT on all platforms. No queue awareness, no skip logic.
-- **Spectrum sourcing** (`SpectrumSource`): SoLoud FFT on every platform. There is no microphone source (see [Background mode](#background-mode-android)).
-- **`MediaControllerPage` / UI**: Watches `PlaybackController` directly and enables spectrum capture only in `own` operating mode, in the foreground.
+- **Spectrum sourcing** (`SpectrumSource`): SoLoud FFT on every platform. There is no microphone source.
+- **`MediaControllerPage` / UI**: Watches `PlaybackController` directly and enables spectrum capture only in the foreground.
 
 ## Required dependency guardrail
 
@@ -75,7 +75,7 @@ flowchart LR
 ### Lifecycle Notes
 - Transports and controller initialize at bootstrap via `PlaybackController.init()` → `AudioTransport.init()`. SoLoud visualization is enabled only while spectrum capture is requested.
 - On play: `PlaybackController` sets `userIntent = PlayIntent.play`, transport stops prior playback/source, loads, plays, and (re)starts spectrum capture (SoLoud FFT).
-- When capture is disabled (for example, in background mode), `SoLoudSpectrumProvider` cancels its event subscription and disables SoLoud visualization; enabling capture starts a fresh subscription and re-enables FFT production. Playback pause alone does not change the capture setting. Error recovery respects `userIntent` - if paused, errors don't trigger auto-skip.
+- When capture is disabled (the app is in the background), `SoLoudSpectrumProvider` cancels its event subscription and disables SoLoud visualization; enabling capture starts a fresh subscription and re-enables FFT production. Playback pause alone does not change the capture setting. Error recovery respects `userIntent` - if paused, errors don't trigger auto-skip.
 - On completion: Transport emits `TransportEndedEvent`; `PlaybackController` checks `userIntent` and advances to next track if `userIntent == play`, otherwise stops.
 - On error / missing file: the transport load is the **single source of truth** for a missing/unreadable track — when it fails, the track is marked `isNotFound` and skipped, consistently across tap/Next/Previous/natural advance (the load's catch path drives the skip; `TransportErrorEvent` marks the pending-load failure safely, no second skip chain). A transient load error retries; a definitive one marks not-found. There is **no** `File.exists()` preflight (removed in 3.7.0 — it false-negatived on Android scoped storage, where the playable source is a content URI, not the raw path).
 - Song info (title/artist) is emitted **synchronously** from the playback state's track the instant a command lands, so the hero name cycles at 60 fps under rapid Next taps; position/duration refine afterward (3.8.0).
@@ -145,13 +145,8 @@ Both are routed through:
 - Integration tests (`integration_test/audio_interruption_test.dart`, via `TestHarness.simulateInterruption` / `simulateBecomingNoisy`)
 - VM service extensions: `ext.nothingness.simulateInterruption?phase=begin|end&kind=pause|duck|unknown`, `ext.nothingness.simulateNoisy`
 
-## Background mode (Android)
-
-`operatingMode: background` pauses own playback, disables spectrum capture and asks for microphone and notification-listener access. The native `AudioCaptureService` and its channels still exist, but nothing in Dart subscribes to them, so visualizers stay flat (see the [backlog](../backlog.md)).
-
 ## Settings Impact
-- `operatingMode` (`own` / `background`): whether the app plays its own files and captures their spectrum.
-- `SpectrumSettings.barCount`, `decaySpeed`, `noiseGateDb`: applied in the spectrum provider; decay also maps to FFT smoothing.
+- `SpectrumSettings.barCount`, `decaySpeed`: applied in the spectrum provider; decay also maps to FFT smoothing.
 - Settings load after transport/controller init to avoid init races.
 
 ## Playlist Management

@@ -88,7 +88,7 @@ adb -s "$DEVICE" shell dumpsys power > .tmp/power/dumpsys_power.txt
 adb -s "$DEVICE" shell dumpsys activity processes > .tmp/power/dumpsys_activity_processes.txt
 adb -s "$DEVICE" shell dumpsys activity services "$PKG" > .tmp/power/dumpsys_activity_services_pkg.txt
 
-# Media + notification wiring (relevant to NotificationListenerService / audio_service)
+# Media + notification wiring (relevant to audio_service)
 adb -s "$DEVICE" shell dumpsys media_session > .tmp/power/dumpsys_media_session.txt
 adb -s "$DEVICE" shell dumpsys notification --noredact > .tmp/power/dumpsys_notification.txt
 
@@ -127,25 +127,7 @@ adb -s "$DEVICE" shell am start -n "$ACTIVITY"
 adb -s "$DEVICE" shell input keyevent KEYCODE_HOME
 ```
 
-### S2: Notification access OFF (isolates listener overhead)
-
-The app registers a `NotificationListenerService` in Android:
-
-- `android/app/src/main/kotlin/com/saplin/nothingness/MediaSessionService.kt`
-
-If notification access is enabled, **other apps’ notifications** can wake this service.
-
-On emulator, check whether the listener is enabled:
-
-```bash
-adb -s "$DEVICE" shell settings get secure enabled_notification_listeners \
-  | tr ':' '\n' \
-  | grep -i "$PKG" || true
-```
-
-Then run S1.
-
-### S3: Playback-related states
+### S2: Playback-related states
 
 This app uses `audio_service` and requests wake/foreground service permissions.
 
@@ -167,18 +149,14 @@ adb -s "$DEVICE" shell dumpsys activity services com.ryanheise.audioservice.Audi
   | sed -n '1,220p'
 ```
 
-### S4: Spectrum / visualization overhead
+### S3: Spectrum / visualization overhead
 
-Two separate spectrum paths exist:
-
-- **Player spectrum (SoLoud FFT in Dart)**: can poll very frequently.
-- **Microphone spectrum (native AudioRecord thread)**: runs ~30fps when started.
+The spectrum is SoLoud FFT in Dart and can poll very frequently.
 
 In code, likely hot loops include:
 
 - 16ms polling timer: `lib/services/soloud_spectrum_provider.dart`
 - 300ms timers: `lib/services/playback_controller.dart`, `lib/services/soloud_transport.dart`
-- Native mic capture thread: `android/app/src/main/kotlin/com/saplin/nothingness/AudioCaptureService.kt`
 
 Run with the spectrum screen visible for a short window, then background it and see if CPU drops.
 
@@ -221,22 +199,12 @@ Look for:
 
 ### 4) “Is notification/media-session plumbing causing churn?”
 
-The app uses a notification listener to discover active media sessions.
-
 Collect:
 
 ```bash
 adb -s "$DEVICE" shell dumpsys media_session | grep -n -i "$PKG" -n || true
 adb -s "$DEVICE" shell dumpsys notification --noredact | grep -n -i "$PKG" -n || true
 ```
-
-Also check logcat for the service tag:
-
-```bash
-adb -s "$DEVICE" logcat -v time | grep -i "MediaSessionService" 
-```
-
-If you see repeated `updateActiveController()` patterns or frequent callbacks while the app is backgrounded, that’s a plausible culprit.
 
 ### 5) “Is MediaStore observation waking the app?”
 
@@ -268,16 +236,12 @@ Use this to prioritize where to look **after** you have evidence.
 - Foreground service persists when paused
   - `lib/main.dart` (`AudioServiceConfig(androidStopForegroundOnPause: false)`)
 
-- Work correlates with other apps’ notifications / media changes
-  - `android/app/src/main/kotlin/com/saplin/nothingness/MediaSessionService.kt` (`NotificationListenerService`)
-
 ## Optional: debug-mode state probing (emulator)
 
 In debug builds, the app registers VM service extensions (see `docs/agent-driven-debugging.md`).
 
 This is not a power baseline, but it helps confirm runtime state like:
 
-- operating mode (`own` or `background`)
 - whether spectrum capture is enabled
 
 Use it when you need to answer “what does the app think it’s doing right now?” while reproducing an idle-CPU symptom.

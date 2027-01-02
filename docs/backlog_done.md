@@ -1511,3 +1511,11 @@ in `docs/android-policy-mute-investigation.md`.
 **Area** — heroes
 
 **Closed**: 2027-01-01 — the clip-art TDK skin and both generators were removed.
+
+## B-053 (major): background mode shows silence but still asks for the microphone
+
+**Symptom** — `operating mode: background` paused playback, asked for microphone and notification access, then showed flat visualizers.
+
+**Area** — settings
+
+**Closed**: 2027-01-02 — the mode, its native services and both permissions were removed.

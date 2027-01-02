@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothingness/models/audio_track.dart';
-import 'package:nothingness/models/operating_mode.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/models/theme_id.dart';
 import 'package:nothingness/services/playback_controller.dart';
@@ -48,31 +47,19 @@ void main() {
     // Reset notifiers on the singleton between tests so visibility predicates
     // don't leak across cases.
     final s = SettingsService();
-    s.operatingModeNotifier.value = OperatingMode.own;
     // Reset the active screen too — tests that switch to Dot/Void persist it on
     // the singleton and would otherwise leak into order-dependent cases.
     s.screenConfigNotifier.value = const SpectrumScreenConfig();
   });
 
   group('VoidSettingsSheet — group visibility predicates', () {
-    testWidgets('own mode: Sound + Library visible, External hidden',
+    testWidgets('spectrum: Look, Sound, Library, Display and About visible',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
-
       await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
-
-      // Mode + Look always present.
-      expect(find.text('MODE', skipOffstage: false), findsOneWidget);
       expect(find.text('LOOK', skipOffstage: false), findsOneWidget);
-
-      // Own mode reveals Sound + Library.
       expect(find.text('SOUND', skipOffstage: false), findsOneWidget);
       expect(find.text('LIBRARY', skipOffstage: false), findsOneWidget);
 
-      // External must be hidden in own mode.
-      expect(find.text('EXTERNAL', skipOffstage: false), findsNothing);
-
-      // Display + About always present.
       expect(find.text('DISPLAY', skipOffstage: false), findsOneWidget);
       expect(find.text('ABOUT', skipOffstage: false), findsOneWidget);
     });
@@ -82,9 +69,8 @@ void main() {
     // at the bottom; no interleave. SOUND header suppressed when the active
     // hero has no visualizer.
     // -------------------------------------------------------------------------
-    testWidgets('own mode (spectrum): groups ordered app-wide then screen',
+    testWidgets('spectrum: groups ordered app-wide then screen',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
       await SettingsService().saveScreenConfig(const SpectrumScreenConfig());
 
       await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
@@ -92,10 +78,9 @@ void main() {
       double y(String header) =>
           tester.getTopLeft(find.text(header, skipOffstage: false)).dy;
 
-      // App-wide first (MODE, LOOK, LIBRARY), then the screen-specific cluster
+      // App-wide first (LOOK, LIBRARY), then the screen-specific cluster
       // (SOUND, DISPLAY), then the ABOUT footer — strictly increasing.
       final order = [
-        y('MODE'),
         y('LOOK'),
         y('LIBRARY'),
         y('SOUND'),
@@ -108,9 +93,8 @@ void main() {
       }
     });
 
-    testWidgets('own mode (dot): SOUND header is suppressed (no empty section)',
+    testWidgets('dot: SOUND header is suppressed (no empty section)',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
       await SettingsService().saveScreenConfig(const DotScreenConfig());
 
       await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
@@ -120,45 +104,11 @@ void main() {
       expect(find.text('DISPLAY', skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('background mode: External and WebDAV visible, Sound hidden',
-        (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.background;
-
-      await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
-
-      expect(find.text('MODE', skipOffstage: false), findsOneWidget);
-      expect(find.text('LOOK', skipOffstage: false), findsOneWidget);
-      expect(find.text('SOUND', skipOffstage: false), findsNothing);
-      expect(find.text('LIBRARY', skipOffstage: false), findsOneWidget);
-      expect(find.text('EXTERNAL', skipOffstage: false), findsOneWidget);
-      expect(find.text('DISPLAY', skipOffstage: false), findsOneWidget);
-      expect(find.text('ABOUT', skipOffstage: false), findsOneWidget);
-    });
-
-    testWidgets('mode flip updates visibility within a frame',
-        (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
-
-      await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
-
-      expect(find.text('SOUND', skipOffstage: false), findsOneWidget);
-      expect(find.text('EXTERNAL', skipOffstage: false), findsNothing);
-
-      // Flip mode directly on the notifier — the sheet must rebuild from the
-      // ValueListenableBuilder, no rebuild trigger from outside.
-      SettingsService().operatingModeNotifier.value = OperatingMode.background;
-      await tester.pump();
-
-      expect(find.text('SOUND', skipOffstage: false), findsNothing);
-      expect(find.text('EXTERNAL', skipOffstage: false), findsOneWidget);
-    });
   });
 
   group('VoidSettingsSheet — reachable rows', () {
-    testWidgets('own mode exposes the mode + look + sound + library + display + about rows',
+    testWidgets('exposes the look + sound + library + display + about rows',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
-
       await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
 
       // Spot-check each group has at least its key row. Many rows sit below
@@ -167,7 +117,6 @@ void main() {
       Finder byK(String k) =>
           find.byKey(ValueKey(k), skipOffstage: false);
 
-      expect(byK('void-settings-mode'), findsOneWidget);
       expect(byK('void-settings-theme'), findsNothing);
       expect(byK('void-settings-color-scheme'), findsOneWidget);
       expect(byK('void-settings-screen'), findsOneWidget);
@@ -177,33 +126,10 @@ void main() {
       expect(byK('void-settings-smart-folders'), findsOneWidget);
       expect(byK('void-settings-webdav'), findsOneWidget);
       expect(byK('void-settings-version'), findsOneWidget);
-
-      // Background-only rows must NOT be reachable in own mode.
-      expect(byK('void-settings-noise-gate'), findsNothing);
-      expect(byK('void-settings-mic-permission'), findsNothing);
-    });
-
-    testWidgets('background mode hides local library preferences + sound rows',
-        (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.background;
-
-      await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
-
-      Finder byK(String k) =>
-          find.byKey(ValueKey(k), skipOffstage: false);
-
-      // Own-only rows must NOT be reachable in background mode.
-      expect(byK('void-settings-smart-folders'), findsNothing);
-      expect(byK('void-settings-scan-on-startup'), findsNothing);
-      expect(byK('void-settings-webdav'), findsOneWidget);
-
-      // Background rows are reachable.
-      expect(byK('void-settings-noise-gate'), findsOneWidget);
     });
 
     testWidgets('cassette variant is directly below screen in LOOK',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
       await SettingsService().saveScreenConfig(
         const CassetteScreenConfig(variant: CassetteVariant.v1),
       );
@@ -247,7 +173,6 @@ void main() {
 
     testWidgets('show player reveals a row that cycles the players',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
       await SettingsService().saveScreenConfig(const CassetteScreenConfig());
 
       await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
@@ -277,7 +202,6 @@ void main() {
   group('VoidSettingsSheet — row interactions persist', () {
     testWidgets('smart folders toggle writes to settings service',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
       // Force a known starting value.
       await SettingsService().setSmartFoldersPresentation(true);
 
@@ -295,28 +219,12 @@ void main() {
       );
     });
 
-    testWidgets('mode row cycles operating mode',
-        (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
-
-      await tester.pumpWidget(_wrap(const VoidSettingsSheet()));
-      await tester.pump();
-
-      await tester.tap(find.byKey(const ValueKey('void-settings-mode')));
-      await tester.pump();
-
-      expect(
-        SettingsService().operatingModeNotifier.value,
-        OperatingMode.background,
-      );
-    });
   });
 
   group('VoidSettingsSheet — status strip', () {
     testWidgets(
-      'status strip is visible above the MODE group when queue is non-empty',
+      'status strip is visible above the first group when queue is non-empty',
       (tester) async {
-        SettingsService().operatingModeNotifier.value = OperatingMode.own;
         final provider = _StubAudioProvider(
           queue: const [
             AudioTrack(path: '/a.mp3', title: 'a', artist: 'A'),
@@ -343,29 +251,28 @@ void main() {
           const ValueKey('void-settings-status-shuffle'),
           skipOffstage: false,
         );
-        final modeHeader = find.text('MODE', skipOffstage: false);
+        final lookHeader = find.text('LOOK', skipOffstage: false);
 
         expect(queueRow, findsOneWidget);
         expect(shuffleRow, findsOneWidget);
-        expect(modeHeader, findsOneWidget);
+        expect(lookHeader, findsOneWidget);
 
-        // The status rows must sit above the MODE group header visually.
+        // The status rows must sit above the first group header visually.
         final queueY =
             tester.getTopLeft(queueRow).dy;
         final shuffleY =
             tester.getTopLeft(shuffleRow).dy;
-        final modeY = tester.getTopLeft(modeHeader).dy;
+        final lookY = tester.getTopLeft(lookHeader).dy;
 
-        expect(queueY < modeY, isTrue,
-            reason: 'queue row should be above MODE header');
-        expect(shuffleY < modeY, isTrue,
-            reason: 'shuffle row should be above MODE header');
+        expect(queueY < lookY, isTrue,
+            reason: 'queue row should be above LOOK header');
+        expect(shuffleY < lookY, isTrue,
+            reason: 'shuffle row should be above LOOK header');
       },
     );
 
     testWidgets('queue count text matches provider queue length',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
       final provider = _StubAudioProvider(
         queue: const [
           AudioTrack(path: '/a.mp3', title: 'a'),
@@ -406,7 +313,6 @@ void main() {
     testWidgets(
       'shuffle toggle reflects provider state and tapping calls correct method',
       (tester) async {
-        SettingsService().operatingModeNotifier.value = OperatingMode.own;
         final provider = _StubAudioProvider(
           queue: const [
             AudioTrack(path: '/a.mp3', title: 'a'),
@@ -466,7 +372,6 @@ void main() {
     testWidgets(
         'dot screen exposes show-song-info toggle that persists the flip',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
       // Force the active screen to dot so the DISPLAY group renders the
       // Dot rows (which now include the show-song-info toggle).
       await SettingsService().saveScreenConfig(const DotScreenConfig());
@@ -507,7 +412,6 @@ void main() {
         WidgetTester tester,
         ScreenConfig cfg,
       ) async {
-        SettingsService().operatingModeNotifier.value = OperatingMode.own;
         await SettingsService().saveScreenConfig(cfg);
         await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
       }
@@ -567,7 +471,6 @@ void main() {
     group('text-size slider in DISPLAY group', () {
       testWidgets('dot screen exposes the void-settings-dot-text-size slider',
           (tester) async {
-        SettingsService().operatingModeNotifier.value = OperatingMode.own;
         await SettingsService().saveScreenConfig(const DotScreenConfig());
 
         await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
@@ -583,7 +486,6 @@ void main() {
 
       testWidgets('void screen exposes the void-settings-void-text-size slider',
           (tester) async {
-        SettingsService().operatingModeNotifier.value = OperatingMode.own;
         await SettingsService().saveScreenConfig(const VoidScreenConfig());
 
         await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
@@ -601,7 +503,6 @@ void main() {
       // (whose LCD font is bespoke). The old "no options" placeholder is gone.
       testWidgets('polo screen exposes the void-settings-polo-text-size slider',
           (tester) async {
-        SettingsService().operatingModeNotifier.value = OperatingMode.own;
         await SettingsService().saveScreenConfig(const PoloScreenConfig());
 
         await _pumpInTallViewport(tester, _wrap(const VoidSettingsSheet()));
@@ -629,7 +530,6 @@ void main() {
 
     testWidgets('status strip hides when queue is empty',
         (tester) async {
-      SettingsService().operatingModeNotifier.value = OperatingMode.own;
       final provider = _StubAudioProvider(
         queue: const <AudioTrack>[],
         shuffle: false,

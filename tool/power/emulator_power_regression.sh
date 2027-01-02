@@ -168,7 +168,6 @@ grant_runtime_permissions() {
   adb -s "$DEVICE" shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
   adb -s "$DEVICE" shell pm grant "$PKG" android.permission.READ_MEDIA_AUDIO >/dev/null 2>&1 || true
   adb -s "$DEVICE" shell pm grant "$PKG" android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1 || true
-  adb -s "$DEVICE" shell pm grant "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
 }
 
 action_pkg_cpu_sample() {

@@ -44,14 +44,12 @@ enum DecaySpeed {
 }
 
 class SpectrumSettings {
-  final double noiseGateDb;
   final BarCount barCount;
   final SpectrumColorScheme colorScheme;
   final BarStyle barStyle;
   final DecaySpeed decaySpeed;
 
   const SpectrumSettings({
-    this.noiseGateDb = SettingsService.defaultNoiseGateDb,
     this.barCount = SettingsService.defaultBarCount,
     this.colorScheme = SettingsService.defaultColorScheme,
     this.barStyle = SettingsService.defaultBarStyle,
@@ -59,14 +57,12 @@ class SpectrumSettings {
   });
 
   SpectrumSettings copyWith({
-    double? noiseGateDb,
     BarCount? barCount,
     SpectrumColorScheme? colorScheme,
     BarStyle? barStyle,
     DecaySpeed? decaySpeed,
   }) =>
       SpectrumSettings(
-        noiseGateDb: noiseGateDb ?? this.noiseGateDb,
         barCount: barCount ?? this.barCount,
         colorScheme: colorScheme ?? this.colorScheme,
         barStyle: barStyle ?? this.barStyle,
@@ -74,7 +70,6 @@ class SpectrumSettings {
       );
 
   Map<String, dynamic> toJson() => {
-    'noiseGateDb': noiseGateDb,
     'barCount': barCount.count,
     'colorScheme': colorScheme.name,
     'barStyle': barStyle.name,
@@ -83,9 +78,6 @@ class SpectrumSettings {
 
   factory SpectrumSettings.fromJson(Map<String, dynamic> json) {
     return SpectrumSettings(
-      noiseGateDb:
-          (json['noiseGateDb'] as num?)?.toDouble() ??
-          SettingsService.defaultNoiseGateDb,
       barCount: BarCount.values.firstWhere(
         (b) => b.count == json['barCount'],
         orElse: () => SettingsService.defaultBarCount,

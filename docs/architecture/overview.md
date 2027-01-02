@@ -37,7 +37,6 @@ Widgets are `flutter_hooks` `HookWidget`s — state lives in hooks (`useState`, 
 ### 2. Service Layer
 -   **`SettingsService`**: A singleton service responsible for managing application state.
     -   **Spectrum Settings**: Visualizer configuration (colors, bar count, decay speed).
-    -   **Operating mode**: `own` playback or `background` (see [Audio](audio-playback-spectrum.md#background-mode-android)).
     -   **UI Scale**: System-wide scaling factor.
     -   **Screen Configuration**: Manages active screen/skin selection (see [Skins & Screens](skins.md)).
     -   **Full Screen Mode**: Immersive sticky mode that hides system status/navigation bars via `SystemChrome`.
@@ -53,12 +52,11 @@ Widgets are `flutter_hooks` `HookWidget`s — state lives in hooks (`useState`, 
     -   `becomingNoisyEventStream`: treats headphones/BT disconnect mid-playback as an explicit user pause (flips `PlayIntent` to `pause`); no auto-resume on subsequent focus regain.
     -   `devicesChangedEventStream`: logs added/removed output devices into the audio-event ring buffer (used to diagnose BT route swaps).
 -   **`PlaybackBloc`**: The playback state machine behind the controller.
--   **`PlatformChannels`**: Android bridge for MediaStore changes, content URIs, APK install and notification access.
+-   **`PlatformChannels`**: Android bridge for MediaStore changes, content URIs, APK install and haptics.
 -   **WebDAV** (`webdav_library_service.dart`, `webdav_preloader.dart`): Nextcloud libraries with a preload cache.
 -   **`UpdateService`**: In-app update from GitHub Releases (see [Android Self-Update](android-self-update.md)).
 
 ### 3. Native Layer (Android)
--   **`AudioCaptureService`**: Captures system or microphone audio levels. Currently unused by Dart.
 -   **Method Channels**: Standard Flutter mechanism for passing messages between Dart and Kotlin/Java.
 
 ## Data Flow

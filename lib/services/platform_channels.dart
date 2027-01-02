@@ -4,8 +4,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../models/spectrum_settings.dart';
-
 class PlatformChannels {
   static const _mediaChannel = MethodChannel('com.saplin.nothingness/media');
   static const _mediaStoreChannel = MethodChannel(
@@ -41,27 +39,6 @@ class PlatformChannels {
     }
   }
 
-  Future<bool> isNotificationAccessGranted() => _invoke(
-    _mediaChannel,
-    'isNotificationAccessGranted',
-    'Error checking notification access',
-    false,
-  );
-
-  Future<bool> hasAudioPermission() => _invoke(
-    _mediaChannel,
-    'hasAudioPermission',
-    'Error checking audio permission',
-    false,
-  );
-
-  Future<void> openNotificationSettings() => _invoke<void>(
-    _mediaChannel,
-    'openNotificationSettings',
-    'Error opening notification settings',
-    null,
-  );
-
   /// True if this app may install APKs. Otherwise opens the system "Install
   /// unknown apps" screen for the app and returns false.
   Future<bool> ensureInstallPermission() => _invoke(
@@ -87,22 +64,6 @@ class PlatformChannels {
     'Error abandoning install sessions',
     null,
   );
-
-  Future<void> refreshSessions() => _invoke<void>(
-    _mediaChannel,
-    'refreshSessions',
-    'Error refreshing sessions',
-    null,
-  );
-
-  Future<void> updateSpectrumSettings(SpectrumSettings settings) =>
-      _invoke<void>(
-        _mediaChannel,
-        'updateSpectrumSettings',
-        'Error updating spectrum settings',
-        null,
-        arguments: settings.toJson(),
-      );
 
   /// Android 11+ MediaStore version string. Returns null if unavailable.
   Future<String?> getMediaStoreVersion() async {

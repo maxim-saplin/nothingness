@@ -18,7 +18,6 @@ import 'package:nothingness/controllers/library_controller.dart';
 import 'package:nothingness/debug_hooks.dart';
 import 'package:nothingness/models/audio_track.dart';
 import 'package:nothingness/models/browser_presentation.dart';
-import 'package:nothingness/models/operating_mode.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/models/theme_variant.dart';
 import 'package:nothingness/models/transport_position.dart';
@@ -573,9 +572,7 @@ class AgentService {
         'colorScheme': s.settingsNotifier.value.colorScheme.name,
         'barStyle': s.settingsNotifier.value.barStyle.name,
         'decaySpeed': s.settingsNotifier.value.decaySpeed.name,
-        'noiseGateDb': s.settingsNotifier.value.noiseGateDb,
       },
-      'operatingMode': s.operatingModeNotifier.value.name,
     });
   }
 
@@ -639,18 +636,6 @@ class AgentService {
           );
         }
         await s.saveThemeVariant(v);
-      case 'operatingMode':
-        const m = {
-          'own': OperatingMode.own,
-          'background': OperatingMode.background,
-        };
-        final v = m[value];
-        if (v == null) {
-          return _error(
-            'unknown operatingMode value "$value" (expected own|background)',
-          );
-        }
-        await s.saveOperatingMode(v);
       case 'uiScale':
         final parsed = double.tryParse(value);
         if (parsed == null) {
@@ -878,7 +863,6 @@ class AgentService {
           s.screenConfigNotifier.value.type.name,
       'themeId': s.themeIdNotifier.value.storageKey,
       'themeVariant': s.themeVariantNotifier.value.name,
-      'operatingMode': s.operatingModeNotifier.value.name,
       'immersive': DebugHooks.immersiveLookup?.call() ?? false,
       'fullScreen': s.fullScreenNotifier.value,
     });

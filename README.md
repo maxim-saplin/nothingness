@@ -78,8 +78,7 @@ See [docs/architecture/overview.md](docs/architecture/overview.md) for a deep di
 ## Permissions
 
 -   **Android** (minimum **Android 10 / API 29**):
-    -   `READ_MEDIA_AUDIO` (API 33+) / `READ_EXTERNAL_STORAGE` (API 29–32): Required to access and play local music files. The first-launch gate requests only the audio permission — denying microphone or notifications does **not** block library access.
-    -   `RECORD_AUDIO`: Requested only in `background` operating mode, which does not visualize yet.
+    -   `READ_MEDIA_AUDIO` (API 33+) / `READ_EXTERNAL_STORAGE` (API 29–32): Required to access and play local music files. The first-launch gate requests only the audio permission — denying notifications does **not** block library access.
     -   `POST_NOTIFICATIONS`: Requested silently on API 33+ for playback controls in the notification shade.
     -   `INTERNET`: WebDAV libraries and the update check.
     -   `REQUEST_INSTALL_PACKAGES`: Installing an update you asked for.

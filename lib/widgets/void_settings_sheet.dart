@@ -4,11 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 import '../models/browser_presentation.dart';
-import '../models/operating_mode.dart';
 import '../models/screen_config.dart';
 import '../models/spectrum_settings.dart';
 import '../models/theme_variant.dart';
@@ -29,11 +27,10 @@ import 'press_feedback.dart';
 /// Themed settings surface for the Void chrome.
 ///
 /// The single settings UI for the app. App-wide groups come first
-/// (MODE / LOOK / LIBRARY / EXTERNAL), then the screen-specific cluster
+/// (LOOK / LIBRARY), then the screen-specific cluster
 /// (SOUND / DISPLAY) so the two never interleave, with ABOUT as the footer.
-/// Groups adapt to the active operating mode and active home-screen so
-/// per-visualisation knobs only appear when relevant. A pinned status strip
-/// (queue size + shuffle toggle) sits between the header and the MODE group
+/// Groups adapt to the active home-screen so per-visualisation knobs only appear when relevant. A pinned status strip
+/// (queue size + shuffle toggle) sits between the header and the first group
 /// when the queue is non-empty.
 ///
 /// Rows are data-driven: each is a [_Cycle], [_Toggle] or [_Slider] spec that a
@@ -60,7 +57,6 @@ class VoidSettingsSheet extends HookWidget {
     useListenable(Listenable.merge(<Listenable>[
       update.phase,
       update.percent,
-      settings.operatingModeNotifier,
       settings.themeIdNotifier,
       settings.themeVariantNotifier,
       settings.screenConfigNotifier,
@@ -81,9 +77,6 @@ class VoidSettingsSheet extends HookWidget {
 
     final versionLabel = useState('...');
     final variantsOpen = useState(false);
-    final hasNotification = useState(false);
-    final hasAudio = useState(false);
-
     useEffect(() {
       var active = true;
       () async {
@@ -97,16 +90,7 @@ class VoidSettingsSheet extends HookWidget {
       return () => active = false;
     }, const []);
 
-    // Permission probe — re-runnable from external-settings rows.
-    final refreshPermissions = useCallback(() async {
-      if (!PlatformChannels.isAndroid) return;
-      final p = PlatformChannels();
-      hasNotification.value = await p.isNotificationAccessGranted();
-      hasAudio.value = await p.hasAudioPermission();
-    }, const []);
-
     useEffect(() {
-      refreshPermissions();
       if (PlatformChannels.isAndroid) update.check();
       return null;
     }, const []);
@@ -155,17 +139,6 @@ class VoidSettingsSheet extends HookWidget {
           ScreenType.void_ => 'void',
           ScreenType.cassette => 'cassette',
         };
-
-    Future<void> openNotificationSettings() async {
-      await PlatformChannels().openNotificationSettings();
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      await refreshPermissions();
-    }
-
-    Future<void> requestMicPermission() async {
-      await Permission.microphone.request();
-      await refreshPermissions();
-    }
 
     double effectiveAutoUiScale() {
       final dpr = View.of(context).devicePixelRatio;
@@ -384,18 +357,11 @@ class VoidSettingsSheet extends HookWidget {
             ],
         };
 
-    List<Widget> buildGroups(OperatingMode mode) {
-      final isOwn = mode == OperatingMode.own;
-      final isBackground = mode == OperatingMode.background;
+    List<Widget> buildGroups() {
       final cfg = settings.screenConfigNotifier.value;
       final spectrum = settings.settingsNotifier.value;
 
       final rows = <Object>[
-        // MODE
-        _Group('MODE'),
-        _Cycle('void-settings-mode', 'operating mode', mode.name,
-            () => settings.saveOperatingMode(_next(OperatingMode.values, mode))),
-
         // LOOK
         _Group('LOOK'),
         _Cycle('void-settings-color-scheme', 'color scheme',
@@ -491,38 +457,20 @@ class VoidSettingsSheet extends HookWidget {
           '${WebDavLibraryService.instance.sources.length} sources',
           () => WebDavSourcesScreen.push(context),
         ),
-        if (isOwn) ...[
-          _Toggle('void-settings-scan-on-startup', 'prefer filename over tags',
-              settings.useFilenameForMetadataNotifier.value,
-              () => settings.setUseFilenameForMetadata(
-                  !settings.useFilenameForMetadataNotifier.value)),
-          _Toggle('void-settings-smart-folders', 'smart folders',
-              settings.smartFoldersPresentationNotifier.value,
-              () => settings.setSmartFoldersPresentation(
-                  !settings.smartFoldersPresentationNotifier.value)),
-        ],
-
-        // EXTERNAL — app-wide (background mode).
-        if (isBackground) ...[
-          _Group('EXTERNAL'),
-          if (Platform.isAndroid) ...[
-            _Cycle('void-settings-notification-listener', 'notification listener',
-                hasNotification.value ? 'granted' : 'open settings',
-                openNotificationSettings),
-            _Cycle('void-settings-mic-permission', 'mic permission',
-                hasAudio.value ? 'granted' : 'request', requestMicPermission),
-          ],
-          _Slider('void-settings-noise-gate', 'noise gate',
-              '${spectrum.noiseGateDb.toStringAsFixed(0)} dB', -60, -20, 40,
-              spectrum.noiseGateDb,
-              (v) => settings.saveSettings(spectrum.copyWith(noiseGateDb: v))),
-        ],
+        _Toggle('void-settings-scan-on-startup', 'prefer filename over tags',
+            settings.useFilenameForMetadataNotifier.value,
+            () => settings.setUseFilenameForMetadata(
+                !settings.useFilenameForMetadataNotifier.value)),
+        _Toggle('void-settings-smart-folders', 'smart folders',
+            settings.smartFoldersPresentationNotifier.value,
+            () => settings.setSmartFoldersPresentation(
+                !settings.smartFoldersPresentationNotifier.value)),
 
         // ---- Screen-specific cluster: SOUND + DISPLAY grouped at the
         // bottom so per-screen knobs never interleave with the app-wide groups.
 
         // SOUND: visualizer settings, only for screens that draw a spectrum.
-        if (isOwn && cfg.usesVisualizer) ...[
+        if (cfg.usesVisualizer) ...[
           _Group('SOUND'),
           _Cycle('void-settings-bar-count', 'bar count',
               '${spectrum.barCount.count}',
@@ -558,7 +506,7 @@ class VoidSettingsSheet extends HookWidget {
       return rows.map(buildSpec).toList();
     }
 
-    /// Non-scrolling status rows between header and MODE group: queue size
+    /// Non-scrolling status rows between header and first group: queue size
     /// (read-only) and a live shuffle toggle.
     List<Widget> statusStrip(PlaybackController player) {
       final count = player.queue.length;
@@ -575,15 +523,12 @@ class VoidSettingsSheet extends HookWidget {
     // ChangeNotifierProvider keep working — the strip is omitted.
     final player = context.watch<PlaybackController?>();
 
-    return ValueListenableBuilder<OperatingMode>(
-      valueListenable: settings.operatingModeNotifier,
-      builder: (context, mode, _) => MonoPage(
-        title: 'settings',
-        pinned: [
-          if (player != null && player.queue.isNotEmpty) ...statusStrip(player),
-        ],
-        children: buildGroups(mode),
-      ),
+    return MonoPage(
+      title: 'settings',
+      pinned: [
+        if (player != null && player.queue.isNotEmpty) ...statusStrip(player),
+      ],
+      children: buildGroups(),
     );
   }
 }

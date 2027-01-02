@@ -9,10 +9,7 @@ shoot settings_transport_top
 call ext.nothingness.setSetting name=transport value=off
 shoot settings_transport_off
 call ext.nothingness.setSetting name=transport value=bottom
-# operating mode + variant
-mode background
-shoot settings_mode_bg
-mode own
+# theme variant
 variant system
 # screen hop: dot -> spectrum -> dot (per-skin persistence)
 screen dot

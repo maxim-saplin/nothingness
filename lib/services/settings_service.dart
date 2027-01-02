@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/browser_presentation.dart';
-import '../models/operating_mode.dart';
 import '../models/screen_config.dart';
 import '../models/spectrum_settings.dart';
 import '../models/theme_id.dart';
@@ -31,7 +30,6 @@ class SettingsService {
   static const String _useFilenameForMetadataKey = 'use_filename_for_metadata';
   static const String _themeIdKey = 'theme_id';
   static const String _themeVariantKey = 'theme_variant';
-  static const String _operatingModeKey = 'operating_mode';
   static const String _smartFoldersPresentationKey = 'smart_folders_presentation';
   static const String _immersiveKey = 'immersive';
   static const String _transportVisibleKey = 'transport_visible';
@@ -56,7 +54,6 @@ class SettingsService {
   static const ScreenConfig defaultScreenConfig = CassetteScreenConfig();
   static const ThemeId defaultThemeId = ThemeId.void_;
   static const ThemeVariant defaultThemeVariant = ThemeVariant.system;
-  static const OperatingMode defaultOperatingMode = OperatingMode.own;
   static const bool defaultSmartFoldersPresentation = true;
   static const bool defaultImmersive = false;
   static const TransportPosition defaultTransportPosition =
@@ -83,8 +80,6 @@ class SettingsService {
   final ValueNotifier<ThemeId> themeIdNotifier = ValueNotifier(defaultThemeId);
   final ValueNotifier<ThemeVariant> themeVariantNotifier =
       ValueNotifier(defaultThemeVariant);
-  final ValueNotifier<OperatingMode> operatingModeNotifier =
-      ValueNotifier(defaultOperatingMode);
 
   /// When true, library surfaces show friendly labels for Android storage roots
   /// instead of raw paths.
@@ -221,35 +216,6 @@ class SettingsService {
     themeVariantNotifier.value =
         ThemeVariant.fromStorageKey(prefs.getString(_themeVariantKey));
 
-    // Operating mode; one-shot migration from legacy spectrum_settings
-    // .audioSource when the new key is absent (idempotent thereafter).
-    if (prefs.containsKey(_operatingModeKey)) {
-      operatingModeNotifier.value =
-          OperatingMode.fromStorageKey(prefs.getString(_operatingModeKey));
-    } else {
-      var mode = defaultOperatingMode;
-      if (jsonString != null) {
-        try {
-          final json = jsonDecode(jsonString) as Map<String, dynamic>;
-          final legacy = json['audioSource'] as String?;
-          if (legacy != null) {
-            mode = legacy == 'microphone'
-                ? OperatingMode.background
-                : OperatingMode.own;
-            // Strip legacy field so the migration can't run twice.
-            json.remove('audioSource');
-            await prefs.setString(_settingsKey, jsonEncode(json));
-            debugPrint(
-                '[Settings] Migrated audioSource=$legacy -> operatingMode=${mode.name}');
-          }
-        } catch (_) {
-          // Corrupted legacy JSON — keep default; new key wins on next save.
-        }
-      }
-      await prefs.setString(_operatingModeKey, mode.storageKey);
-      operatingModeNotifier.value = mode;
-    }
-
     return settings;
   }
 
@@ -272,10 +238,6 @@ class SettingsService {
   /// Persists the active theme variant (dark / light / system).
   Future<void> saveThemeVariant(ThemeVariant variant) => _saveStorageKey(
       _themeVariantKey, variant, variant.storageKey, themeVariantNotifier);
-
-  /// Persists the operating mode (own / background).
-  Future<void> saveOperatingMode(OperatingMode mode) => _saveStorageKey(
-      _operatingModeKey, mode, mode.storageKey, operatingModeNotifier);
 
   /// Sets the smart-folders presentation toggle (friendly storage-root labels).
   Future<void> setSmartFoldersPresentation(bool enable) => _saveBool(

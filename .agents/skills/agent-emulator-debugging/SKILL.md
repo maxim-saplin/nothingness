@@ -61,7 +61,6 @@ $D shoot before_x     # PNG → .tmp/agent_shots/before_x.png (adb screencap on 
 # Navigation (Void shell)
 $D screen void                                # active hero: spectrum|polo|dot|void|cassette
 $D variant dark                               # dark|light|system
-$D mode own                                   # own|background
 $D nav /home/user/Music                       # navigate the library to a path
 $D up                                         # navigateVoidUp
 $D settings open                              # settings sheet open|close
@@ -188,7 +187,7 @@ flutter run -d emulator-5554 --debug -t dev/main_debug.dart
 Then prepare the device once (idempotent — fine to re-run after a reinstall):
 
 ```bash
-for P in RECORD_AUDIO READ_MEDIA_AUDIO READ_EXTERNAL_STORAGE POST_NOTIFICATIONS; do
+for P in READ_MEDIA_AUDIO READ_EXTERNAL_STORAGE POST_NOTIFICATIONS; do
   adb -s emulator-5554 shell pm grant com.saplin.nothingness "android.permission.$P" || true
 done
 adb -s emulator-5554 push .tmp/test_tone.wav \

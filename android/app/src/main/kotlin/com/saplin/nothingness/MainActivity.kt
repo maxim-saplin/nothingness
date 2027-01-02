@@ -1,30 +1,23 @@
 package com.saplin.nothingness
 
-import android.Manifest
 import android.app.PendingIntent
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
-import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.media.AudioAttributes
-import android.media.AudioManager
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
-import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
-import android.view.KeyEvent
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -36,11 +29,9 @@ class MainActivity : AudioServiceActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val MEDIA_CHANNEL = "com.saplin.nothingness/media"
-        private const val SPECTRUM_CHANNEL = "com.saplin.nothingness/spectrum"
         private const val MEDIASTORE_CHANNEL = "com.saplin.nothingness/mediastore"
         private const val MEDIASTORE_EVENTS_CHANNEL = "com.saplin.nothingness/mediastore/events"
         private const val AUTOMATION_CHANNEL = "com.saplin.nothingness/automation"
-        private const val PERMISSION_REQUEST_CODE = 1001
 
         // External automation actions (MacroDroid / Tasker / adb).
         private const val ACTION_PLAY = "com.saplin.nothingness.action.PLAY"
@@ -48,9 +39,6 @@ class MainActivity : AudioServiceActivity() {
         private const val ACTION_PLAY_PAUSE = "com.saplin.nothingness.action.PLAY_PAUSE"
     }
 
-    private var audioCaptureService: AudioCaptureService? = null
-    private var spectrumEventSink: EventChannel.EventSink? = null
-    private var lastSpectrumSessionId: Int? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var mediaStoreEventSink: EventChannel.EventSink? = null
@@ -62,8 +50,6 @@ class MainActivity : AudioServiceActivity() {
     // `consumePendingAutomationAction` on startup.
     private var pendingAutomationAction: String? = null
     private var automationReady = false
-
-    private val mediaSession get() = MediaSessionService.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,35 +80,11 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
         automationReady = false
         val messenger = flutterEngine.dartExecutor.binaryMessenger
-        audioCaptureService = AudioCaptureService(this)
 
-        // Method channel for media controls and song info
+        // Method channel for haptics, APK install and audio file access
         MethodChannel(messenger, MEDIA_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
-                "getSongInfo" -> result.success(mediaSession?.getCurrentSongInfo()?.let {
-                    mapOf(
-                        "title" to it.title,
-                        "artist" to it.artist,
-                        "album" to it.album,
-                        "isPlaying" to it.isPlaying,
-                        "position" to it.position,
-                        "duration" to it.duration,
-                    )
-                })
-                "play" -> { mediaSession?.play(); result.success(null) }
-                "pause" -> { mediaSession?.pause(); result.success(null) }
-                "playPause" -> { mediaSession?.playPause(); result.success(null) }
-                "next" -> { mediaSession?.next(); result.success(null) }
-                "previous" -> { mediaSession?.previous(); result.success(null) }
-                "dispatchExternalMediaKey" -> {
-                    val keyCode = call.argument<Number>("keyCode")?.toInt()
-                    if (keyCode == null) result.error("INVALID", "keyCode required", null)
-                    else result.success(dispatchExternalMediaKey(keyCode))
-                }
                 "haptic" -> { haptic(call.arguments == "press"); result.success(null) }
-                "seekTo" -> { mediaSession?.seekTo(call.argument<Long>("position") ?: 0L); result.success(null) }
-                "isNotificationAccessGranted" -> result.success(isNotificationAccessGranted())
-                "openNotificationSettings" -> { openNotificationAccessSettings(); result.success(null) }
                 "ensureInstallPermission" -> result.success(ensureInstallPermission())
                 "installApk" -> {
                     val path = call.argument<String>("path")
@@ -130,9 +92,6 @@ class MainActivity : AudioServiceActivity() {
                     else installApk(path, result)
                 }
                 "abandonInstallSessions" -> { abandonInstallSessions(); result.success(null) }
-                "refreshSessions" -> { mediaSession?.refreshSessions(); result.success(null) }
-                "hasAudioPermission" -> result.success(audioCaptureService?.hasPermission() ?: false)
-                "requestAudioPermission" -> { requestAudioPermission(); result.success(null) }
                 "readAudioBytes" -> {
                     val path = call.argument<String>("path")
                     if (path.isNullOrEmpty()) result.error("INVALID", "path required", null)
@@ -145,17 +104,6 @@ class MainActivity : AudioServiceActivity() {
                 }
                 "closeAudioFd" -> {
                     call.argument<Int>("fd")?.let { closeAudioFd(it) }
-                    result.success(null)
-                }
-                "updateSpectrumSettings" -> {
-                    @Suppress("UNCHECKED_CAST")
-                    (call.arguments as? Map<String, Any>)?.let { s ->
-                        audioCaptureService?.updateSettings(
-                            (s["noiseGateDb"] as? Number)?.toDouble() ?: -35.0,
-                            (s["barCount"] as? Number)?.toInt() ?: 12,
-                            (s["decaySpeed"] as? Number)?.toDouble() ?: 0.12,
-                        )
-                    }
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -209,21 +157,6 @@ class MainActivity : AudioServiceActivity() {
             }
         )
 
-        // Event channel for spectrum data stream
-        EventChannel(messenger, SPECTRUM_CHANNEL).setStreamHandler(
-            object : EventChannel.StreamHandler {
-                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
-                    spectrumEventSink = events
-                    lastSpectrumSessionId = (arguments as? Number)?.toInt()
-                    startSpectrumCapture(lastSpectrumSessionId)
-                }
-                override fun onCancel(arguments: Any?) {
-                    stopSpectrumCapture()
-                    spectrumEventSink = null
-                    lastSpectrumSessionId = null
-                }
-            }
-        )
     }
 
     // "press" is a hit and a latch, like a tape deck key; otherwise a ratchet
@@ -247,24 +180,6 @@ class MainActivity : AudioServiceActivity() {
             .build()
         vibrator.vibrate(effect, touch)
     }
-
-    private fun startSpectrumCapture(sessionId: Int? = null) {
-        // Player spectrum is handled by SoLoud FFT in Dart.
-        // Native capture is only used for the microphone path (sessionId == null).
-        if (sessionId != null) {
-            Log.d(TAG, "Ignoring native spectrum request for player sessionId=$sessionId (handled by SoLoud)")
-            return
-        }
-        if (audioCaptureService?.hasPermission() != true) {
-            Log.w(TAG, "Cannot start spectrum capture (mic) - no permission")
-            return
-        }
-        audioCaptureService?.startCapture { spectrumData ->
-            mainHandler.post { spectrumEventSink?.success(spectrumData) }
-        }
-    }
-
-    private fun stopSpectrumCapture() = audioCaptureService?.stopCapture()
 
     private fun registerMediaStoreObserver() {
         if (mediaStoreObserver != null) return
@@ -357,33 +272,6 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
-    /// Dispatch a media-button key event to whichever external session is
-    /// currently active. Preferred path: the NotificationListenerService that
-    /// already holds the active MediaController (single permission, already
-    /// requested for `getSongInfo`). Falls back to AudioManager broadcast for
-    /// older vendor stacks or when the listener has not connected yet. Returns
-    /// `true` if any path accepted the dispatch.
-    private fun dispatchExternalMediaKey(keyCode: Int): Boolean {
-        val listenerDispatched = try {
-            mediaSession?.dispatchMediaButtonEvent(keyCode) == true
-        } catch (e: Exception) {
-            Log.w(TAG, "dispatchExternalMediaKey listener path failed", e)
-            false
-        }
-        if (listenerDispatched) return true
-
-        return try {
-            val am = applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            val now = SystemClock.uptimeMillis()
-            am.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
-            am.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
-            true
-        } catch (e: Exception) {
-            Log.w(TAG, "dispatchExternalMediaKey AudioManager fallback failed", e)
-            false
-        }
-    }
-
     /// Map an incoming intent's action to one of the short tokens
     /// Dart understands (`play`, `pause`, `playPause`). Returns null for
     /// MAIN/LAUNCHER and anything else we don't own.
@@ -392,19 +280,6 @@ class MainActivity : AudioServiceActivity() {
         ACTION_PAUSE -> "pause"
         ACTION_PLAY_PAUSE -> "playPause"
         else -> null
-    }
-
-    private fun isNotificationAccessGranted(): Boolean =
-        Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
-            ?.contains(packageName) == true
-
-    private fun openNotificationAccessSettings() =
-        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-
-    private fun requestAudioPermission() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), PERMISSION_REQUEST_CODE)
-        }
     }
 
     /// True if we may install APKs. Otherwise opens the per-app "Install unknown
@@ -469,27 +344,8 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != PERMISSION_REQUEST_CODE) return
-        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            Log.d(TAG, "Audio permission granted")
-            // Restart spectrum capture if event sink is active
-            if (spectrumEventSink != null) startSpectrumCapture(lastSpectrumSessionId)
-        } else {
-            Log.w(TAG, "Audio permission denied")
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // Refresh sessions when returning to the app (e.g., after granting notification access)
-        mediaSession?.refreshSessions()
-    }
-
     override fun onDestroy() {
         super.onDestroy()
-        stopSpectrumCapture()
         unregisterMediaStoreObserver()
     }
 }

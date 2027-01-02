@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 import '../models/spectrum_settings.dart';
+import 'settings_service.dart';
 import 'spectrum_analyzer.dart';
 
 typedef VoiceHandleProvider = Future<SoundHandle?> Function();
@@ -19,7 +20,7 @@ abstract class SpectrumProvider {
   /// Stop producing spectrum data and release resources.
   Future<void> stop();
 
-  /// Update noise gate / bar count / decay tuning.
+  /// Update bar count / decay tuning.
   void updateSettings(SpectrumSettings settings);
 }
 
@@ -91,7 +92,7 @@ class SoLoudSpectrumProvider implements SpectrumProvider {
       final bars = _analyzer.transform(
         fft: fft,
         barCount: _settings.barCount.count,
-        noiseGateDb: _settings.noiseGateDb,
+        noiseGateDb: SettingsService.defaultNoiseGateDb,
         previousValues: _lastValues,
         smoothing: _settings.decaySpeed.value,
       );
