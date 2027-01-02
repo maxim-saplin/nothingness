@@ -1,0 +1,275 @@
+{
+  "@@locale": "en",
+  "settings": "settings",
+  "help": "help",
+  "version": "version",
+  "groupLook": "LOOK",
+  "groupLibrary": "LIBRARY",
+  "groupSound": "SOUND",
+  "groupDisplay": "DISPLAY",
+  "groupAbout": "ABOUT",
+  "language": "language",
+  "themeSystem": "system",
+  "themeDark": "dark",
+  "themeLight": "light",
+  "colorScheme": "color scheme",
+  "screen": "screen",
+  "screenSpectrum": "spectrum",
+  "screenPolo": "polo",
+  "screenDot": "dot",
+  "screenVoid": "void",
+  "screenCassette": "cassette",
+  "variant": "variant",
+  "showPlayer": "show player",
+  "player": "player",
+  "cassetteTransparency": "cassette transparency",
+  "immersive": "immersive",
+  "transport": "transport",
+  "transportBottom": "bottom",
+  "on": "on",
+  "off": "off",
+  "browser": "browser",
+  "browserFixed": "fixed",
+  "browserSwipeUp": "drag up",
+  "fullScreen": "full screen",
+  "hapticsPlayPause": "play/pause haptics",
+  "hapticsSkip": "prev/next haptics",
+  "hapticsSeek": "seek haptics",
+  "uiScale": "ui scale",
+  "auto": "auto",
+  "autoChip": "AUTO",
+  "sourcesCount": "{count, plural, =1{1 source} other{{count} sources}}",
+  "@sourcesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tracksCount": "{count, plural, =1{1 track} other{{count} tracks}}",
+  "@tracksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preferFilename": "prefer filename over tags",
+  "smartFolders": "smart folders",
+  "barCount": "bar count",
+  "barStyle": "bar style",
+  "styleSegmented": "segmented",
+  "styleSolid": "solid",
+  "styleGlow": "glow",
+  "decaySpeed": "decay speed",
+  "speedSlow": "slow",
+  "speedMedium": "medium",
+  "speedFast": "fast",
+  "visualizerColor": "visualizer color",
+  "colorClassic": "Classic",
+  "colorCyan": "Cyan",
+  "colorPurple": "Purple",
+  "colorMono": "Mono",
+  "debugLayout": "debug layout",
+  "textSize": "text size",
+  "textColor": "text color",
+  "mediaControlsColor": "media controls color",
+  "visualizerWidth": "visualizer width",
+  "visualizerHeight": "visualizer height",
+  "showSongInfo": "show song info",
+  "sensitivity": "sensitivity",
+  "maxSize": "max size",
+  "dotOpacity": "dot opacity",
+  "textOpacity": "text opacity",
+  "getUpdate": "GET {version}",
+  "@getUpdate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "queue": "queue",
+  "shuffle": "shuffle",
+  "permissionLocalAudio": "local audio permission required",
+  "noMatches": "no matches",
+  "emptyFolder": "empty",
+  "permissionsRequired": "permissions required",
+  "tapToGrant": "press to grant",
+  "storageInternal": "Internal",
+  "storageRemovable": "Removable",
+  "jumpToPlaying": "jump to now-playing folder",
+  "closeSearch": "close search",
+  "swipeToBrowse": "↑ drag to browse",
+  "launchHint": "press · hold · drag",
+  "idleHint": "sides skip · drag seeks",
+  "previous": "previous",
+  "play": "play",
+  "pause": "pause",
+  "next": "next",
+  "notificationChannel": "Audio playback",
+  "helpVisual": "VISUAL",
+  "helpBrowser": "BROWSER",
+  "helpCrumb": "CRUMB",
+  "helpTransport": "TRANSPORT",
+  "helpChrome": "CHROME",
+  "tapMiddle": "press middle",
+  "tapMiddleDo": "play / pause the current track",
+  "tapLeft": "press left side",
+  "previousTrack": "previous track",
+  "tapRight": "press right side",
+  "nextTrack": "next track",
+  "swipeSides": "drag ← →",
+  "seek": "seek",
+  "swipeUpGesture": "drag ↑",
+  "openBrowser": "open the browser",
+  "tapFolder": "press folder",
+  "enterFolder": "enter folder",
+  "holdFolder": "hold folder",
+  "shuffleFolder": "recursively shuffle all tracks",
+  "tapTrack": "press track",
+  "tapTrackDo": "replace queue with the folder; play this",
+  "holdTrack": "hold track",
+  "playOnce": "play once, then resume previous queue",
+  "upRow": "go up one folder (bottom of the list)",
+  "backButton": "back button",
+  "backButtonDo": "go up one folder; exits at root",
+  "holdPath": "hold path",
+  "searchLibrary": "in the open browser: search the whole library",
+  "tapResult": "press a result",
+  "tapResultDo": "play it; the rest of the results queue up",
+  "closeInSearch": "× in search",
+  "closeInSearchDo": "leave search; original queue is restored",
+  "icons": "icons",
+  "iconsDo": "prev / play-pause / next",
+  "hairline": "bottom hairline",
+  "hairlineDo": "press or drag to seek",
+  "topRight": "⋮ top-right",
+  "openSettings": "open settings",
+  "immersiveDo": "hide chrome — hero fills the screen",
+  "transportDo": "show or hide the prev/play/next strip",
+  "cycleScreens": "cycle visualisation ({screens})",
+  "@cycleScreens": {
+    "placeholders": {
+      "screens": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceAdded": "WebDAV source added; indexing started.",
+  "removeSourceTitle": "Remove source?",
+  "removeSourceBody": "Remove {name} and its local snapshot?",
+  "@removeSourceBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "remove": "Remove",
+  "clearTitle": "Clear downloaded audio?",
+  "clearBody": "This removes unused local audio files. The metadata snapshot and currently playing or preloaded tracks are kept.",
+  "clear": "Clear",
+  "preloadSaveFailed": "Could not save preload setting: {error}",
+  "@preloadSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "addSource": "Add source",
+  "refreshIndex": "Refresh index",
+  "removeSource": "Remove source",
+  "webdavIntro": "A local metadata snapshot enables offline browsing. Audio is downloaded when selected and kept in a separate cache.",
+  "noSources": "No WebDAV sources configured.",
+  "localStorage": "LOCAL STORAGE",
+  "preloadCount": "Upcoming tracks to preload: {count}",
+  "@preloadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cacheLimit": "Downloaded audio limit: {mib} MiB",
+  "@cacheLimit": {
+    "placeholders": {
+      "mib": {
+        "type": "int"
+      }
+    }
+  },
+  "clearCache": "Clear unused audio cache",
+  "passwordsNote": "App passwords are stored in secure system storage. Remote files are not modified.",
+  "indexReady": "Index ready",
+  "indexing": "Indexing: {folders} folders, {tracks} audio files checked",
+  "@indexing": {
+    "placeholders": {
+      "folders": {
+        "type": "int"
+      },
+      "tracks": {
+        "type": "int"
+      }
+    }
+  },
+  "preloading": "Preloading: {progress}",
+  "@preloading": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "downloading": "Downloading: {progress}",
+  "@downloading": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "metadataSnapshot": "Metadata snapshot",
+  "metadataSnapshotSub": "Directory and filename data only",
+  "downloadedAudio": "Downloaded audio",
+  "downloadedAudioSub": "Current/next tracks are pinned",
+  "required": "Required",
+  "addSourceTitle": "Add WebDAV source",
+  "sourceName": "Name",
+  "serverUrl": "Nextcloud server URL",
+  "username": "Username",
+  "appPassword": "Nextcloud app password",
+  "folderPath": "Folder path inside your account",
+  "connect": "Connect",
+  "passwordHelp": "Create an app password in Nextcloud. The password is stored in secure device storage and is never included in the library snapshot.",
+  "errBadAddress": "Use an HTTPS server URL and a valid folder path.",
+  "errConnect": "Could not connect. Check the server, folder, and app password.",
+  "errRequest": "WebDAV request failed (HTTP {status})",
+  "@errRequest": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "errNotFolder": "WebDAV path is not a folder.",
+  "errMissingPassword": "WebDAV app password is unavailable. Reconnect the source.",
+  "errOther": "WebDAV request failed: {type}",
+  "@errOther": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "allMusic": "{name} — all music",
+  "@allMusic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

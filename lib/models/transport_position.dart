@@ -16,9 +16,6 @@ extension TransportPositionX on TransportPosition {
     }
   }
 
-  /// Human label for the settings row.
-  String get label => storageKey;
-
   static TransportPosition fromStorageKey(String? key) {
     switch (key) {
       case 'off':

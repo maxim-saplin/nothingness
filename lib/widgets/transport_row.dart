@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/l10n.dart';
 import '../services/playback_controller.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
@@ -260,6 +261,8 @@ class _IconRow extends StatelessWidget {
       (playback) => playback.isPlaying,
     );
 
+    final l10n = context.l10n;
+
     Widget button(Key key, IconData icon, VoidCallback onTap, String label) {
       return Expanded(
         child: Semantics(
@@ -286,7 +289,7 @@ class _IconRow extends StatelessWidget {
             skipHaptic();
             player.previous();
           },
-          'previous',
+          l10n.previous,
         ),
         button(
           TransportRow.playKey,
@@ -295,7 +298,7 @@ class _IconRow extends StatelessWidget {
             playPauseHaptic();
             player.playPause();
           },
-          isPlaying ? 'pause' : 'play',
+          isPlaying ? l10n.pause : l10n.play,
         ),
         button(
           TransportRow.nextKey,
@@ -304,7 +307,7 @@ class _IconRow extends StatelessWidget {
             skipHaptic();
             player.next();
           },
-          'next',
+          l10n.next,
         ),
       ],
     );

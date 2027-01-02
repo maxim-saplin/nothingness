@@ -16,6 +16,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/models/theme_id.dart';
 import 'package:nothingness/models/theme_variant.dart';
 import 'package:nothingness/models/screen_config.dart';
@@ -27,7 +28,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 Widget _wrap(Widget child, {ThemeVariant variant = ThemeVariant.dark}) {
   final brightness =
       variant == ThemeVariant.light ? Brightness.light : Brightness.dark;
-  return MaterialApp(
+  return MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
     theme: buildAppTheme(id: ThemeId.void_, brightness: brightness),
     home: child,
   );

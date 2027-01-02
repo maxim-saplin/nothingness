@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/models/theme_id.dart';
 import 'package:nothingness/services/playback_controller.dart';
@@ -13,7 +14,7 @@ Widget _buildPoloHero({required Brightness brightness}) {
   final provider = PlaybackController(transport: MockAudioTransport());
   return ChangeNotifierProvider<PlaybackController>.value(
     value: provider,
-    child: MaterialApp(
+    child: MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildAppTheme(id: ThemeId.void_, brightness: brightness),
       home: const Scaffold(
         body: PoloHero(config: PoloScreenConfig()),

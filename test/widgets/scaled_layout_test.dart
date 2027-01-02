@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/services/settings_service.dart';
 import 'package:nothingness/widgets/scaled_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,7 +20,7 @@ void main() {
       SettingsService().uiScaleNotifier.value = 1.0;
 
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
           home: ScaledLayout(
             child: SizedBox(width: 100, height: 100, child: Text('Test')),
           ),
@@ -45,7 +46,7 @@ void main() {
       SettingsService().uiScaleNotifier.value = scale;
 
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
           home: ScaledLayout(
             child: SizedBox(width: 100, height: 100, child: Text('Scaled')),
           ),
@@ -73,7 +74,7 @@ void main() {
       SettingsService().uiScaleNotifier.value = 4.0;
 
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
           home: ScaledLayout(
             child: SizedBox(width: 100, height: 100, child: Text('Clamped')),
           ),
@@ -91,7 +92,7 @@ void main() {
       SettingsService().uiScaleNotifier.value = 0.0; // Invalid
 
       await tester.pumpWidget(
-        const MaterialApp(home: ScaledLayout(child: Text('Fallback'))),
+        MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: ScaledLayout(child: Text('Fallback'))),
       );
 
       expect(find.text('Fallback'), findsOneWidget);

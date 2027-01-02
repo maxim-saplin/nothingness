@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 
 import '../controllers/library_controller.dart';
+import '../l10n/l10n.dart';
 import '../models/browser_presentation.dart';
 import '../models/screen_config.dart';
 import '../models/spectrum_settings.dart';
@@ -544,7 +545,7 @@ class VoidScreen extends HookWidget {
     // "jump to what's playing" tap target — `⊙` in fgPrimary at rowSize
     // (contrast bump), 44×44 hit target.
     Widget buildJumpGlyph(String playingPath) => glyphButton(
-      semanticsLabel: 'jump to now-playing folder',
+      semanticsLabel: context.l10n.jumpToPlaying,
       buttonKey: const ValueKey('void-crumb-jump-to-playing'),
       onTap: () => jumpToNowPlaying(playingPath),
       box: 44,
@@ -583,7 +584,7 @@ class VoidScreen extends HookWidget {
               ),
             ),
             glyphButton(
-              semanticsLabel: 'close search',
+              semanticsLabel: context.l10n.closeSearch,
               buttonKey: const ValueKey('void-search-close'),
               onTap: exitSearchMode,
               box: 44,
@@ -730,7 +731,7 @@ class VoidScreen extends HookWidget {
         top: 4,
         right: 4,
         child: glyphButton(
-          semanticsLabel: 'settings',
+          semanticsLabel: context.l10n.settings,
           buttonKey: const ValueKey('void-settings-button'),
           onTap: () => VoidSettingsSheet.push(context),
           box: 48,
@@ -757,7 +758,7 @@ class VoidScreen extends HookWidget {
               opacity: swipeHintFaded.value ? 0.0 : 1.0,
               duration: const Duration(milliseconds: 800),
               child: Text(
-                '↑ swipe to browse',
+                context.l10n.swipeToBrowse,
                 style: mono(
                   palette.fgTertiary,
                   typography.hintSize,
@@ -780,7 +781,7 @@ class VoidScreen extends HookWidget {
             opacity: hintFaded.value ? 0.0 : 1.0,
             duration: const Duration(milliseconds: 800),
             child: Text(
-              'tap · long-press · swipe',
+              context.l10n.launchHint,
               style: mono(
                 palette.fgQuaternary,
                 typography.hintSize,

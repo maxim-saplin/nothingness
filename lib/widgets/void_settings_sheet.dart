@@ -7,6 +7,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../models/browser_presentation.dart';
+import '../l10n/l10n.dart';
+import '../l10n/labels.dart';
+import '../models/app_language.dart';
 import '../models/screen_config.dart';
 import '../models/spectrum_settings.dart';
 import '../models/theme_variant.dart';
@@ -59,6 +62,7 @@ class VoidSettingsSheet extends HookWidget {
       update.percent,
       settings.themeIdNotifier,
       settings.themeVariantNotifier,
+      settings.languageNotifier,
       settings.screenConfigNotifier,
       settings.immersiveNotifier,
       settings.playPauseHapticsNotifier,
@@ -77,6 +81,8 @@ class VoidSettingsSheet extends HookWidget {
 
     final versionLabel = useState('...');
     final variantsOpen = useState(false);
+    final languagesOpen = useState(false);
+    final l10n = context.l10n;
     useEffect(() {
       var active = true;
       () async {
@@ -129,16 +135,12 @@ class VoidSettingsSheet extends HookWidget {
 
     String uiScaleLabel() {
       final v = settings.uiScaleNotifier.value;
-      return v < 0 ? 'auto' : '${v.toStringAsFixed(2)}x';
+      return v < 0 ? l10n.auto : '${v.toStringAsFixed(2)}x';
     }
 
-    String labelFor(ScreenType type) => switch (type) {
-          ScreenType.spectrum => 'spectrum',
-          ScreenType.polo => 'polo',
-          ScreenType.dot => 'dot',
-          ScreenType.void_ => 'void',
-          ScreenType.cassette => 'cassette',
-        };
+    String languageName(AppLanguage language) => language == AppLanguage.system
+        ? l10n.themeSystem
+        : language.nativeName;
 
     double effectiveAutoUiScale() {
       final dpr = View.of(context).devicePixelRatio;
@@ -188,7 +190,7 @@ class VoidSettingsSheet extends HookWidget {
     Widget? updateChip() {
       final label = switch (update.phase.value) {
         UpdatePhase.none => null,
-        UpdatePhase.available => 'GET ${update.version}',
+        UpdatePhase.available => l10n.getUpdate(update.version),
         UpdatePhase.downloading => '${update.percent.value}%',
         UpdatePhase.installing => '...',
       };
@@ -212,8 +214,14 @@ class VoidSettingsSheet extends HookWidget {
             Expanded(
                 child: Text(label,
                     style: rowStyle(enabled ? p.fgPrimary : p.fgTertiary))),
-            Text(value,
-                style: rowStyle(enabled ? p.fgSecondary : p.fgTertiary)),
+            const SizedBox(width: 12),
+            // Long translations wrap instead of squeezing out the label.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: Text(value,
+                  textAlign: TextAlign.right,
+                  style: rowStyle(enabled ? p.fgSecondary : p.fgTertiary)),
+            ),
             if (trailing != null) ...[
               const SizedBox(width: 8),
               trailing,
@@ -273,7 +281,7 @@ class VoidSettingsSheet extends HookWidget {
             row(ValueKey(id), label, value, onTap,
                 enabled: enabled, trailing: trailing),
           _Toggle(:final id, :final label, :final value, :final onTap) =>
-            row(ValueKey(id), label, value ? 'on' : 'off', onTap),
+            row(ValueKey(id), label, value ? l10n.on : l10n.off, onTap),
           _Slider s => sliderRow(s),
           _ => const SizedBox.shrink(),
         };
@@ -285,7 +293,7 @@ class VoidSettingsSheet extends HookWidget {
     /// the updated config to persist.
     _Slider textSize(
             String keyId, double scale, ScreenConfig Function(double) build) =>
-        _Slider(keyId, 'text size', '${(scale * 100).round()}%', 0.5, 1.5, 10,
+        _Slider(keyId, l10n.textSize, '${(scale * 100).round()}%', 0.5, 1.5, 10,
             scale, (v) => settings.saveScreenConfig(build(v)));
 
     /// A 0..1 slider rendered as a percentage. [min] defaults to 0.
@@ -297,23 +305,23 @@ class VoidSettingsSheet extends HookWidget {
 
     List<Object> displayRows(ScreenConfig cfg) => switch (cfg) {
           SpectrumScreenConfig() => [
-              _Cycle('void-settings-spectrum-text-color', 'text color',
-                  cfg.textColorScheme.label,
+              _Cycle('void-settings-spectrum-text-color', l10n.textColor,
+                  l10n.colorName(cfg.textColorScheme),
                   () => cycleSpectrum(SpectrumColorScheme.values,
                       cfg.textColorScheme, (v) => cfg.copyWith(textColorScheme: v))),
-              _Cycle('void-settings-spectrum-media-color', 'media controls color',
-                  cfg.mediaControlColorScheme.label,
+              _Cycle('void-settings-spectrum-media-color', l10n.mediaControlsColor,
+                  l10n.colorName(cfg.mediaControlColorScheme),
                   () => cycleSpectrum(
                       SpectrumColorScheme.values, cfg.mediaControlColorScheme,
                       (v) => cfg.copyWith(mediaControlColorScheme: v))),
               textSize('void-settings-spectrum-text-size', cfg.textScale,
                   (v) => cfg.copyWith(textScale: v)),
-              percent('void-settings-spectrum-vis-width', 'visualizer width',
+              percent('void-settings-spectrum-vis-width', l10n.visualizerWidth,
                   cfg.spectrumWidthFactor,
                   (v) => settings.saveScreenConfig(
                       cfg.copyWith(spectrumWidthFactor: v)),
                   min: 0.2, divisions: 16),
-              percent('void-settings-spectrum-vis-height', 'visualizer height',
+              percent('void-settings-spectrum-vis-height', l10n.visualizerHeight,
                   cfg.spectrumHeightFactor,
                   (v) => settings.saveScreenConfig(
                       cfg.copyWith(spectrumHeightFactor: v)),
@@ -321,21 +329,21 @@ class VoidSettingsSheet extends HookWidget {
             ],
           DotScreenConfig() => [
               // opt-in title + parent-folder overlay (default off).
-              _Toggle('void-settings-dot-show-song-info', 'show song info',
+              _Toggle('void-settings-dot-show-song-info', l10n.showSongInfo,
                   cfg.showSongInfo,
                   () => settings.saveScreenConfig(
                       cfg.copyWith(showSongInfo: !cfg.showSongInfo))),
-              _Slider('void-settings-dot-sensitivity', 'sensitivity',
+              _Slider('void-settings-dot-sensitivity', l10n.sensitivity,
                   '${cfg.sensitivity.toStringAsFixed(1)}x', 0.5, 5.0, 45,
                   cfg.sensitivity,
                   (v) => settings.saveScreenConfig(cfg.copyWith(sensitivity: v))),
-              _Slider('void-settings-dot-max-size', 'max size',
+              _Slider('void-settings-dot-max-size', l10n.maxSize,
                   '${cfg.maxDotSize.toStringAsFixed(0)} px', 50.0, 300.0, 50,
                   cfg.maxDotSize,
                   (v) => settings.saveScreenConfig(cfg.copyWith(maxDotSize: v))),
-              percent('void-settings-dot-opacity', 'dot opacity', cfg.dotOpacity,
+              percent('void-settings-dot-opacity', l10n.dotOpacity, cfg.dotOpacity,
                   (v) => settings.saveScreenConfig(cfg.copyWith(dotOpacity: v))),
-              percent('void-settings-dot-text-opacity', 'text opacity',
+              percent('void-settings-dot-text-opacity', l10n.textOpacity,
                   cfg.textOpacity,
                   (v) => settings.saveScreenConfig(cfg.copyWith(textOpacity: v))),
               // per-hero text size, shown always so users can tune before
@@ -363,17 +371,34 @@ class VoidSettingsSheet extends HookWidget {
 
       final rows = <Object>[
         // LOOK
-        _Group('LOOK'),
-        _Cycle('void-settings-color-scheme', 'color scheme',
-            settings.themeVariantNotifier.value.name,
+        _Group(l10n.groupLook),
+        _Cycle(
+          'void-settings-language',
+          l10n.language,
+          languageName(settings.languageNotifier.value),
+          () => languagesOpen.value = !languagesOpen.value,
+        ),
+        if (languagesOpen.value)
+          for (final language in AppLanguage.values)
+            _Cycle(
+              'void-settings-language-${language.name}',
+              '  ${languageName(language)}',
+              language == settings.languageNotifier.value ? '✓' : '',
+              () {
+                languagesOpen.value = false;
+                settings.saveLanguage(language);
+              },
+            ),
+        _Cycle('void-settings-color-scheme', l10n.colorScheme,
+            l10n.themeName(settings.themeVariantNotifier.value),
             () => settings.saveThemeVariant(_next(
                 const [ThemeVariant.dark, ThemeVariant.light, ThemeVariant.system],
                 settings.themeVariantNotifier.value))),
-        _Cycle('void-settings-screen', 'screen', labelFor(cfg.type), cycleScreen),
+        _Cycle('void-settings-screen', l10n.screen, l10n.screenName(cfg.type), cycleScreen),
         if (cfg case final CassetteScreenConfig cassette) ...[
           _Cycle(
             'void-settings-cassette-variant',
-            'variant',
+            l10n.variant,
             cassetteVariantLabels[cassette.variant]!,
             () => variantsOpen.value = !variantsOpen.value,
           ),
@@ -391,20 +416,20 @@ class VoidSettingsSheet extends HookWidget {
               ),
           _Toggle(
               'void-settings-cassette-show-player',
-              'show player',
+              l10n.showPlayer,
               cassette.showPlayer,
               () => settings.saveScreenConfig(
                   cassette.copyWith(showPlayer: !cassette.showPlayer))),
           if (cassette.showPlayer) ...[
             _Cycle(
                 'void-settings-cassette-player',
-                'player',
+                l10n.player,
                 cassettePlayerLabels[cassette.player]!,
                 () => settings.saveScreenConfig(cassette.copyWith(
                     player: _next(CassettePlayer.values, cassette.player)))),
             _Slider(
                 'void-settings-cassette-transparency',
-                'cassette transparency',
+                l10n.cassetteTransparency,
                 '${(cassette.transparency * 100).round()}%',
                 0.0,
                 CassetteScreenConfig.maxTransparency,
@@ -414,54 +439,54 @@ class VoidSettingsSheet extends HookWidget {
                     cassette.copyWith(transparency: v))),
           ],
         ],
-        _Toggle('void-settings-immersive', 'immersive',
+        _Toggle('void-settings-immersive', l10n.immersive,
             settings.immersiveNotifier.value,
             () => settings.setImmersive(!settings.immersiveNotifier.value)),
         // Transport strip — bottom / top / off. Browser — fixed vs swipe-up.
-        _Cycle('void-settings-transport', 'transport',
-            settings.transportPositionNotifier.value.label,
+        _Cycle('void-settings-transport', l10n.transport,
+            l10n.transportName(settings.transportPositionNotifier.value),
             () => settings.setTransportPosition(_next(TransportPosition.values,
                 settings.transportPositionNotifier.value))),
-        _Cycle('void-settings-browser', 'browser',
-            settings.browserPresentationNotifier.value.label,
+        _Cycle('void-settings-browser', l10n.browser,
+            l10n.browserName(settings.browserPresentationNotifier.value),
             () => settings.setBrowserPresentation(_next(
                 BrowserPresentation.values,
                 settings.browserPresentationNotifier.value))),
-        _Toggle('void-settings-full-screen', 'full screen',
+        _Toggle('void-settings-full-screen', l10n.fullScreen,
             settings.fullScreenNotifier.value,
             () => settings.setFullScreen(!settings.fullScreenNotifier.value,
                 save: true)),
-        _Toggle('void-settings-haptics-play-pause', 'play/pause haptics',
+        _Toggle('void-settings-haptics-play-pause', l10n.hapticsPlayPause,
             settings.playPauseHapticsNotifier.value,
             () => settings.setPlayPauseHaptics(
                 !settings.playPauseHapticsNotifier.value)),
-        _Toggle('void-settings-haptics-skip', 'prev/next haptics',
+        _Toggle('void-settings-haptics-skip', l10n.hapticsSkip,
             settings.skipHapticsNotifier.value,
             () => settings.setSkipHaptics(!settings.skipHapticsNotifier.value)),
-        _Toggle('void-settings-haptics-seek', 'seek haptics',
+        _Toggle('void-settings-haptics-seek', l10n.hapticsSeek,
             settings.seekHapticsNotifier.value,
             () => settings.setSeekHaptics(!settings.seekHapticsNotifier.value)),
-        _Slider('void-settings-ui-scale', 'ui scale', uiScaleLabel(), 0.75, 3.0, 9,
+        _Slider('void-settings-ui-scale', l10n.uiScale, uiScaleLabel(), 0.75, 3.0, 9,
             settings.uiScaleNotifier.value < 0
                 ? effectiveAutoUiScale()
                 : settings.uiScaleNotifier.value.clamp(0.75, 3.0),
             settings.saveUiScale,
-            trailing: chip('AUTO', () => settings.saveUiScale(-1.0),
+            trailing: chip(l10n.autoChip, () => settings.saveUiScale(-1.0),
                 filled: settings.uiScaleNotifier.value < 0)),
 
         // LIBRARY — app-wide.
-        _Group('LIBRARY'),
+        _Group(l10n.groupLibrary),
         _Cycle(
           'void-settings-webdav',
           'Nextcloud / WebDAV',
-          '${WebDavLibraryService.instance.sources.length} sources',
+          l10n.sourcesCount(WebDavLibraryService.instance.sources.length),
           () => WebDavSourcesScreen.push(context),
         ),
-        _Toggle('void-settings-scan-on-startup', 'prefer filename over tags',
+        _Toggle('void-settings-scan-on-startup', l10n.preferFilename,
             settings.useFilenameForMetadataNotifier.value,
             () => settings.setUseFilenameForMetadata(
                 !settings.useFilenameForMetadataNotifier.value)),
-        _Toggle('void-settings-smart-folders', 'smart folders',
+        _Toggle('void-settings-smart-folders', l10n.smartFolders,
             settings.smartFoldersPresentationNotifier.value,
             () => settings.setSmartFoldersPresentation(
                 !settings.smartFoldersPresentationNotifier.value)),
@@ -471,35 +496,35 @@ class VoidSettingsSheet extends HookWidget {
 
         // SOUND: visualizer settings, only for screens that draw a spectrum.
         if (cfg.usesVisualizer) ...[
-          _Group('SOUND'),
-          _Cycle('void-settings-bar-count', 'bar count',
+          _Group(l10n.groupSound),
+          _Cycle('void-settings-bar-count', l10n.barCount,
               '${spectrum.barCount.count}',
               () => settings.saveSettings(spectrum.copyWith(
                   barCount: _next(BarCount.values, spectrum.barCount)))),
-          _Cycle('void-settings-bar-style', 'bar style', spectrum.barStyle.name,
+          _Cycle('void-settings-bar-style', l10n.barStyle, l10n.barStyleName(spectrum.barStyle),
               () => settings.saveSettings(spectrum.copyWith(
                   barStyle: _next(BarStyle.values, spectrum.barStyle)))),
-          _Cycle('void-settings-decay-speed', 'decay speed',
-              spectrum.decaySpeed.name,
+          _Cycle('void-settings-decay-speed', l10n.decaySpeed,
+              l10n.decayName(spectrum.decaySpeed),
               () => settings.saveSettings(spectrum.copyWith(
                   decaySpeed: _next(DecaySpeed.values, spectrum.decaySpeed)))),
-          _Cycle('void-settings-visualizer-color', 'visualizer color',
-              spectrum.colorScheme.label,
+          _Cycle('void-settings-visualizer-color', l10n.visualizerColor,
+              l10n.colorName(spectrum.colorScheme),
               () => settings.saveSettings(spectrum.copyWith(colorScheme:
                   _next(SpectrumColorScheme.values, spectrum.colorScheme)))),
         ],
 
         // DISPLAY — per-screen knobs.
-        _Group('DISPLAY'),
+        _Group(l10n.groupDisplay),
         if (kDebugMode || (!kIsWeb && Platform.isMacOS))
-          _Toggle('void-settings-debug-layout', 'debug layout',
+          _Toggle('void-settings-debug-layout', l10n.debugLayout,
               settings.debugLayoutNotifier.value, settings.toggleDebugLayout),
         ...displayRows(cfg),
 
         // ABOUT
-        _Group('ABOUT'),
-        _Cycle('void-settings-help', 'help', '>', () => HelpScreen.push(context)),
-        _Cycle('void-settings-version', 'version', versionLabel.value, () {},
+        _Group(l10n.groupAbout),
+        _Cycle('void-settings-help', l10n.help, '>', () => HelpScreen.push(context)),
+        _Cycle('void-settings-version', l10n.version, versionLabel.value, () {},
             enabled: false, trailing: updateChip()),
       ];
 
@@ -511,9 +536,9 @@ class VoidSettingsSheet extends HookWidget {
     List<Widget> statusStrip(PlaybackController player) {
       final count = player.queue.length;
       return [
-        buildSpec(_Cycle('void-settings-status-queue', 'queue',
-            '$count ${count == 1 ? 'track' : 'tracks'}', () {}, enabled: false)),
-        buildSpec(_Toggle('void-settings-status-shuffle', 'shuffle',
+        buildSpec(_Cycle('void-settings-status-queue', l10n.queue,
+            l10n.tracksCount(count), () {}, enabled: false)),
+        buildSpec(_Toggle('void-settings-status-shuffle', l10n.shuffle,
             player.shuffle,
             () => player.shuffle ? player.disableShuffle() : player.shuffleQueue())),
       ];
@@ -524,7 +549,7 @@ class VoidSettingsSheet extends HookWidget {
     final player = context.watch<PlaybackController?>();
 
     return MonoPage(
-      title: 'settings',
+      title: l10n.settings,
       pinned: [
         if (player != null && player.queue.isNotEmpty) ...statusStrip(player),
       ],

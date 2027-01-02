@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/theme/palettes/void_dark.dart';
 import 'package:nothingness/widgets/heroes/cassette/cassette_registry.dart';
@@ -100,7 +101,7 @@ void main() {
     // All but Mono compose their own layers.
     for (final variant in CassetteVariant.values.skip(1)) {
       await tester.pumpWidget(
-        MaterialApp(
+        MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
           theme: ThemeData(extensions: [voidPaletteDark]),
           home: cassetteVariantBuilders[variant]!(
             CassetteVariantContext(

@@ -229,7 +229,7 @@ class WebDavLibraryService extends ChangeNotifier implements TrackFileResolver {
             foldersScanned: 0,
             tracksIndexed: 0,
             isComplete: true,
-            error: _safeError(error),
+            error: error,
           ),
         );
       }),
@@ -478,7 +478,7 @@ class WebDavLibraryService extends ChangeNotifier implements TrackFileResolver {
           foldersScanned: foldersScanned,
           tracksIndexed: tracksIndexed,
           isComplete: true,
-          error: _safeError(error),
+          error: error,
         ),
       );
       rethrow;
@@ -968,8 +968,9 @@ class WebDavLibraryService extends ChangeNotifier implements TrackFileResolver {
   Future<WebDavClient> _clientFor(WebDavSource source) async {
     final password = await _secretStore.read(_passwordKey(source.id));
     if (password == null || password.isEmpty) {
-      throw StateError(
+      throw const WebDavException(
         'WebDAV app password is unavailable. Reconnect the source.',
+        failure: WebDavFailure.missingPassword,
       );
     }
     return WebDavClient(
@@ -1054,13 +1055,6 @@ class WebDavLibraryService extends ChangeNotifier implements TrackFileResolver {
   String _baseServerPath(String serverUrl) {
     final uri = Uri.parse(serverUrl.trim());
     return '/${uri.pathSegments.where((segment) => segment.isNotEmpty).join('/')}';
-  }
-
-  String _safeError(Object error) {
-    if (error is WebDavException) return error.toString();
-    if (error is FormatException) return error.message.toString();
-    if (error is StateError) return error.message.toString();
-    return 'WebDAV request failed: ${error.runtimeType}';
   }
 
   @override

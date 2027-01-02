@@ -1,0 +1,5 @@
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+nullable-getter: false
+# Without this the alphabetically first language (be) is the fallback.
+preferred-supported-locales: [en]

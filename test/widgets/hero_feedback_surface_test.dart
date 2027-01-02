@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/models/theme_id.dart';
 import 'package:nothingness/theme/themes.dart';
 import 'package:nothingness/widgets/hero_feedback_surface.dart';
@@ -8,7 +9,7 @@ import 'package:nothingness/widgets/hero_feedback_surface.dart';
 /// tap-ring / edge-flash feedback overlays.
 void main() {
   Widget host(Widget child) {
-    return MaterialApp(
+    return MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildAppTheme(id: ThemeId.void_, brightness: Brightness.dark),
       home: Scaffold(body: child),
     );

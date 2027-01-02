@@ -25,6 +25,7 @@ Out of the box it opens on a TDK cassette whose reels follow the track, with the
     -   **Android**: Full media session support, background playback, lock screen controls, and notification controls. Cached audio-session avoids redundant focus IPC on every play/pause — sub-150 ms transport response in the common case.
     -   **macOS**: Native playback via SoLoud. Libraries are WebDAV only for now; there is no local folder picker yet.
 -   **Self-Update (Android)**: The settings sheet offers new GitHub releases and installs them.
+-   **Languages**: English, Русский, Беларуская, Français, Deutsch and 简体中文. Follows the system language; **settings → language** overrides it. Skin lettering stays English. To add a string, put it in every `lib/l10n/app_*.arb` file and read it with `context.l10n`.
 
 ### 📊 Spectrum Visualizer
 -   **Playback-Driven**: Visualizer reacts directly to the music being played; no microphone needed.

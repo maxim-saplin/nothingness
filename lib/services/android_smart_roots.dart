@@ -174,14 +174,18 @@ class _TrieNode {
   }
 }
 
+/// Device roots whose name the UI translates.
+enum DeviceRoot { internal, removable }
+
 /// Presentation-layer label for an Android smart-root entry. [display] is what
 /// the user reads; the optional [subtitle] is the dim path / parent hint shown
 /// underneath (null means no second line).
 class SmartRootLabel {
-  const SmartRootLabel({required this.display, this.subtitle});
+  const SmartRootLabel({required this.display, this.subtitle, this.device});
 
   final String display;
   final String? subtitle;
+  final DeviceRoot? device;
 
   @override
   bool operator ==(Object other) =>
@@ -224,9 +228,15 @@ SmartRootLabel labelForPath(String absolutePath, {bool isRemovable = false}) {
   if (path.isEmpty) return const SmartRootLabel(display: '/');
 
   // Device-root cases first.
-  if (path == '/storage/emulated/0') return const SmartRootLabel(display: 'Internal');
+  if (path == '/storage/emulated/0') {
+    return const SmartRootLabel(
+        display: 'Internal', device: DeviceRoot.internal);
+  }
   if (_isStorageDeviceRoot(path)) {
-    return SmartRootLabel(display: isRemovable ? 'USB' : 'Removable');
+    return isRemovable
+        ? const SmartRootLabel(display: 'USB')
+        : const SmartRootLabel(
+            display: 'Removable', device: DeviceRoot.removable);
   }
 
   final base = p.basename(path);

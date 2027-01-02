@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/widgets/press_feedback.dart';
 
 /// PressFeedback wraps any tappable child and dips its opacity on
@@ -8,7 +9,7 @@ import 'package:nothingness/widgets/press_feedback.dart';
 /// constants were too subtle on a phone).
 void main() {
   Widget host(Widget child) {
-    return MaterialApp(
+    return MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       home: Scaffold(body: Center(child: child)),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/app_language.dart';
 import '../models/browser_presentation.dart';
 import '../models/screen_config.dart';
 import '../models/spectrum_settings.dart';
@@ -32,6 +33,7 @@ class SettingsService {
   static const String _themeVariantKey = 'theme_variant';
   static const String _smartFoldersPresentationKey = 'smart_folders_presentation';
   static const String _immersiveKey = 'immersive';
+  static const String _languageKey = 'language';
   static const String _transportVisibleKey = 'transport_visible';
   static const String _transportPositionKey = 'transport_position';
   static const String _browserPresentationKey = 'browser_presentation';
@@ -78,6 +80,8 @@ class SettingsService {
       ValueNotifier(defaultScreenConfig);
   final ValueNotifier<bool> debugLayoutNotifier = ValueNotifier(false);
   final ValueNotifier<ThemeId> themeIdNotifier = ValueNotifier(defaultThemeId);
+  final ValueNotifier<AppLanguage> languageNotifier =
+      ValueNotifier(AppLanguage.system);
   final ValueNotifier<ThemeVariant> themeVariantNotifier =
       ValueNotifier(defaultThemeVariant);
 
@@ -215,6 +219,8 @@ class SettingsService {
     themeIdNotifier.value = ThemeId.fromStorageKey(prefs.getString(_themeIdKey));
     themeVariantNotifier.value =
         ThemeVariant.fromStorageKey(prefs.getString(_themeVariantKey));
+    languageNotifier.value =
+        AppLanguage.fromStorageKey(prefs.getString(_languageKey));
 
     return settings;
   }
@@ -238,6 +244,9 @@ class SettingsService {
   /// Persists the active theme variant (dark / light / system).
   Future<void> saveThemeVariant(ThemeVariant variant) => _saveStorageKey(
       _themeVariantKey, variant, variant.storageKey, themeVariantNotifier);
+
+  Future<void> saveLanguage(AppLanguage language) => _saveStorageKey(
+      _languageKey, language, language.storageKey, languageNotifier);
 
   /// Sets the smart-folders presentation toggle (friendly storage-root labels).
   Future<void> setSmartFoldersPresentation(bool enable) => _saveBool(

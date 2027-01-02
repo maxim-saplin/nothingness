@@ -554,7 +554,7 @@ void main() {
       SettingsService().browserPresentationNotifier.value =
           BrowserPresentation.swipeUp;
       await _pump(tester, const SpectrumScreenConfig());
-      final hint = find.text('↑ swipe to browse');
+      final hint = find.text('↑ drag to browse');
       expect(hint, findsOneWidget,
           reason: 'swipe-up hint must be rendered with '
               'BrowserPresentation.swipeUp and the browser collapsed.');
@@ -572,7 +572,7 @@ void main() {
           BrowserPresentation.swipeUp;
       await _pump(tester, const SpectrumScreenConfig());
 
-      final hint = find.text('↑ swipe to browse');
+      final hint = find.text('↑ drag to browse');
       double hintOpacity() => tester
           .widget<AnimatedOpacity>(
             find
@@ -601,7 +601,7 @@ void main() {
           BrowserPresentation.swipeUp;
       await _pump(tester, const SpectrumScreenConfig());
 
-      final hint = find.text('↑ swipe to browse');
+      final hint = find.text('↑ drag to browse');
       double hintOpacity() => tester
           .widget<AnimatedOpacity>(
             find
@@ -775,11 +775,11 @@ void _b031Tests() {
 /// Helper: open the swipe-up browser via the hint band tap so each test
 /// starts from the canonical "browser expanded" state.
 Future<void> _openSwipeUpBrowser(WidgetTester tester) async {
-  expect(find.text('↑ swipe to browse'), findsOneWidget,
+  expect(find.text('↑ drag to browse'), findsOneWidget,
       reason: 'precondition — hint band visible before opening.');
-  await tester.tap(find.text('↑ swipe to browse'));
+  await tester.tap(find.text('↑ drag to browse'));
   await tester.pumpAndSettle();
-  expect(find.text('↑ swipe to browse'), findsNothing,
+  expect(find.text('↑ drag to browse'), findsNothing,
       reason: 'browser must be open after the hint tap.');
 }
 
@@ -833,7 +833,7 @@ void _b032Tests() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('↑ swipe to browse'), findsOneWidget,
+      expect(find.text('↑ drag to browse'), findsOneWidget,
           reason: 'distance-threshold drag DOWN on the handle '
               'region must close the browser.');
     });
@@ -856,7 +856,7 @@ void _b032Tests() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('↑ swipe to browse'), findsOneWidget,
+      expect(find.text('↑ drag to browse'), findsOneWidget,
           reason: 'velocity-escape flick DOWN must close the browser.');
     });
 
@@ -876,7 +876,7 @@ void _b032Tests() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('↑ swipe to browse'), findsNothing,
+      expect(find.text('↑ drag to browse'), findsNothing,
           reason: 'upward drag must NOT collapse the browser '
               '(sign check: only downward drags close).');
     });
@@ -921,7 +921,7 @@ void _b032Tests() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('↑ swipe to browse'), findsNothing,
+      expect(find.text('↑ drag to browse'), findsNothing,
           reason: 'vertical drag inside the scrollable list region '
               'must NOT close the browser (list scrolls instead).');
     });
@@ -933,7 +933,7 @@ void _b032Tests() {
       await _pump(tester, const SpectrumScreenConfig());
 
       // Fixed presentation: browser always visible, hint band absent.
-      expect(find.text('↑ swipe to browse'), findsNothing,
+      expect(find.text('↑ drag to browse'), findsNothing,
           reason: 'fixed presentation never paints the hint band.');
       expect(find.byKey(handleKey), findsNothing,
           reason: 'fixed presentation must NOT render the drag '
@@ -992,9 +992,9 @@ void _b033Tests() {
       expect(startTop, greaterThanOrEqualTo(1600.0 - 1.0),
           reason: 'precondition — browser offscreen pre-expand.');
 
-      expect(find.text('↑ swipe to browse'), findsOneWidget,
+      expect(find.text('↑ drag to browse'), findsOneWidget,
           reason: 'hint band must be tappable in the collapsed state.');
-      await tester.tap(find.text('↑ swipe to browse'));
+      await tester.tap(find.text('↑ drag to browse'));
       // First pump (zero duration) lets the tap callback run + builds the
       // first frame of the animation.
       await tester.pump();
@@ -1073,7 +1073,7 @@ void _b033Tests() {
 void _b043Tests() {
   group('path strip belongs to the swipe-up browser', () {
     Future<void> open(WidgetTester tester) async {
-      await tester.tap(find.text('↑ swipe to browse'));
+      await tester.tap(find.text('↑ drag to browse'));
       await tester.pumpAndSettle();
     }
 

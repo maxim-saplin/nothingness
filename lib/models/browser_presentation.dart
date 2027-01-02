@@ -15,15 +15,6 @@ extension BrowserPresentationX on BrowserPresentation {
     }
   }
 
-  String get label {
-    switch (this) {
-      case BrowserPresentation.fixed:
-        return 'fixed';
-      case BrowserPresentation.swipeUp:
-        return 'swipe up';
-    }
-  }
-
   /// Anything but an explicit "fixed" is the default, swipe-up.
   static BrowserPresentation fromStorageKey(String? key) => key == 'fixed'
       ? BrowserPresentation.fixed

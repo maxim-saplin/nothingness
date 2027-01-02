@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../models/webdav_source.dart';
 import '../services/webdav_library_service.dart';
 import '../services/webdav_client.dart';
@@ -81,7 +82,7 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
     );
     if (added == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('WebDAV source added; indexing started.')),
+        SnackBar(content: Text(context.l10n.sourceAdded)),
       );
     }
   }
@@ -90,16 +91,16 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove source?'),
-        content: Text('Remove ${source.name} and its local snapshot?'),
+        title: Text(context.l10n.removeSourceTitle),
+        content: Text(context.l10n.removeSourceBody(source.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.remove),
           ),
         ],
       ),
@@ -111,19 +112,16 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Clear downloaded audio?'),
-        content: const Text(
-          'This removes unused local audio files. The metadata snapshot and '
-          'currently playing or preloaded tracks are kept.',
-        ),
+        title: Text(context.l10n.clearTitle),
+        content: Text(context.l10n.clearBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Clear'),
+            child: Text(context.l10n.clear),
           ),
         ],
       ),
@@ -138,7 +136,7 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
       if (!mounted) return;
       setState(() => _preloadCount = _service.preloadCountNotifier.value);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save preload setting: $error')),
+        SnackBar(content: Text(context.l10n.preloadSaveFailed('$error'))),
       );
     }
   }
@@ -190,24 +188,20 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
               trailing: IconButton(
                 key: const ValueKey('webdav-add-source'),
                 onPressed: _loading ? null : _addSource,
-                tooltip: 'Add source',
+                tooltip: context.l10n.addSource,
                 color: palette.fgPrimary,
                 icon: const Icon(Icons.add),
               ),
               children: _loading
                   ? const []
                   : [
-                      _padded(const Text(
-                        'A local metadata snapshot enables offline browsing. '
-                        'Audio is downloaded when selected and kept in a '
-                        'separate cache.',
-                      )),
+                      _padded(Text(context.l10n.webdavIntro)),
                       if (sources.isEmpty)
-                        _padded(const Text('No WebDAV sources configured.')),
+                        _padded(Text(context.l10n.noSources)),
                       for (final source in sources) _sourceCard(source, theme),
-                      const MonoGroup('LOCAL STORAGE'),
+                      MonoGroup(context.l10n.localStorage),
                       _padded(_storageStats(theme)),
-                      _padded(Text('Upcoming tracks to preload: $_preloadCount')),
+                      _padded(Text(context.l10n.preloadCount(_preloadCount))),
                       Slider(
                         key: const ValueKey('webdav-preload-count'),
                         value: _preloadCount.toDouble(),
@@ -219,8 +213,7 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
                             setState(() => _preloadCount = value.round()),
                         onChangeEnd: (value) => _setPreloadCount(value.round()),
                       ),
-                      _padded(
-                          Text('Downloaded audio limit: $_cacheLimitMiB MiB')),
+                      _padded(Text(context.l10n.cacheLimit(_cacheLimitMiB))),
                       Slider(
                         key: const ValueKey('webdav-cache-limit'),
                         value: _cacheLimitMiB.toDouble().clamp(64, 4096),
@@ -240,13 +233,10 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
                           key: const ValueKey('webdav-clear-cache'),
                           onPressed: _clearCache,
                           icon: const Icon(Icons.delete_outline),
-                          label: const Text('Clear unused audio cache'),
+                          label: Text(context.l10n.clearCache),
                         ),
                       ),
-                      _padded(const Text(
-                        'App passwords are stored in secure system storage. '
-                        'Remote files are not modified.',
-                      )),
+                      _padded(Text(context.l10n.passwordsNote)),
                     ],
             ),
           );
@@ -288,7 +278,7 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
                 ),
                 IconButton(
                   key: ValueKey('webdav-refresh-${source.id}'),
-                  tooltip: 'Refresh index',
+                  tooltip: context.l10n.refreshIndex,
                   onPressed: progress?.isComplete == false
                       ? null
                       : () => _service
@@ -298,7 +288,7 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
                 ),
                 IconButton(
                   key: ValueKey('webdav-remove-${source.id}'),
-                  tooltip: 'Remove source',
+                  tooltip: context.l10n.removeSource,
                   onPressed: () => _removeSource(source),
                   icon: const Icon(Icons.delete_outline),
                 ),
@@ -312,11 +302,14 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
               const SizedBox(height: 8),
               if (!progress.isComplete) const LinearProgressIndicator(),
               Text(
-                progress.error ??
-                    (progress.isComplete
-                        ? 'Index ready'
-                        : 'Indexing: ${progress.foldersScanned} folders, '
-                              '${progress.tracksIndexed} audio files checked'),
+                progress.error != null
+                    ? _describe(context.l10n, progress.error!)
+                    : progress.isComplete
+                    ? context.l10n.indexReady
+                    : context.l10n.indexing(
+                        progress.foldersScanned,
+                        progress.tracksIndexed,
+                      ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: progress.error == null
                       ? null
@@ -328,9 +321,12 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
               const SizedBox(height: 8),
               LinearProgressIndicator(value: transfer.fraction),
               Text(
-                '${transfer.isPreload ? 'Preloading' : 'Downloading'}: '
-                '${_formatBytes(transfer.bytesReceived)}'
-                '${transfer.totalBytes == null ? '' : ' / ${_formatBytes(transfer.totalBytes!)}'}',
+                (transfer.isPreload
+                    ? context.l10n.preloading
+                    : context.l10n.downloading)(
+                  '${_formatBytes(transfer.bytesReceived)}'
+                  '${transfer.totalBytes == null ? '' : ' / ${_formatBytes(transfer.totalBytes!)}'}',
+                ),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -349,8 +345,8 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
           ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
-            title: const Text('Metadata snapshot'),
-            subtitle: const Text('Directory and filename data only'),
+            title: Text(context.l10n.metadataSnapshot),
+            subtitle: Text(context.l10n.metadataSnapshotSub),
             trailing: Text(
               sizes == null ? '—' : _formatBytes(sizes.$1),
               style: theme.textTheme.bodyMedium,
@@ -359,8 +355,8 @@ class _WebDavSourcesScreenState extends State<WebDavSourcesScreen> {
           ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
-            title: const Text('Downloaded audio'),
-            subtitle: const Text('Current/next tracks are pinned'),
+            title: Text(context.l10n.downloadedAudio),
+            subtitle: Text(context.l10n.downloadedAudioSub),
             trailing: Text(
               sizes == null ? '—' : _formatBytes(sizes.$2),
               style: theme.textTheme.bodyMedium,
@@ -402,7 +398,7 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
   }
 
   String? _required(String? value) =>
-      value == null || value.trim().isEmpty ? 'Required' : null;
+      value == null || value.trim().isEmpty ? context.l10n.required : null;
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -424,9 +420,11 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
       setState(() {
         _saving = false;
         _error = switch (error) {
-          WebDavException() => error.toString(),
-          FormatException() => 'Use an HTTPS server URL and a valid folder path.',
-          _ => 'Could not connect. Check the server, folder, and app password.',
+          WebDavException() || FormatException() => _describe(
+            context.l10n,
+            error,
+          ),
+          _ => context.l10n.errConnect,
         };
       });
     }
@@ -434,7 +432,7 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Add WebDAV source'),
+    title: Text(context.l10n.addSourceTitle),
     content: SizedBox(
       width: 480,
       child: Form(
@@ -446,14 +444,14 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
               TextFormField(
                 key: const ValueKey('webdav-name'),
                 controller: _name,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: InputDecoration(labelText: context.l10n.sourceName),
               ),
               TextFormField(
                 key: const ValueKey('webdav-server'),
                 controller: _server,
                 keyboardType: TextInputType.url,
-                decoration: const InputDecoration(
-                  labelText: 'Nextcloud server URL',
+                decoration: InputDecoration(
+                  labelText: context.l10n.serverUrl,
                   hintText: 'https://cloud.example.com',
                 ),
                 validator: _required,
@@ -461,7 +459,7 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
               TextFormField(
                 key: const ValueKey('webdav-username'),
                 controller: _username,
-                decoration: const InputDecoration(labelText: 'Username'),
+                decoration: InputDecoration(labelText: context.l10n.username),
                 validator: _required,
                 autocorrect: false,
               ),
@@ -471,8 +469,8 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
                 obscureText: true,
                 keyboardType: TextInputType.visiblePassword,
                 enableSuggestions: false,
-                decoration: const InputDecoration(
-                  labelText: 'Nextcloud app password',
+                decoration: InputDecoration(
+                  labelText: context.l10n.appPassword,
                 ),
                 validator: _required,
                 autocorrect: false,
@@ -480,8 +478,8 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
               TextFormField(
                 key: const ValueKey('webdav-folder'),
                 controller: _folder,
-                decoration: const InputDecoration(
-                  labelText: 'Folder path inside your account',
+                decoration: InputDecoration(
+                  labelText: context.l10n.folderPath,
                   hintText: 'Music',
                 ),
                 autocorrect: false,
@@ -494,10 +492,7 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
                 ),
               ],
               const SizedBox(height: 8),
-              const Text(
-                'Create an app password in Nextcloud. The password is stored '
-                'in secure device storage and is never included in the library snapshot.',
-              ),
+              Text(context.l10n.passwordHelp),
             ],
           ),
         ),
@@ -506,7 +501,7 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
     actions: [
       TextButton(
         onPressed: _saving ? null : () => Navigator.pop(context, false),
-        child: const Text('Cancel'),
+        child: Text(context.l10n.cancel),
       ),
       FilledButton(
         key: const ValueKey('webdav-save-source'),
@@ -517,8 +512,19 @@ class _AddWebDavSourceDialogState extends State<_AddWebDavSourceDialog> {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Text('Connect'),
+            : Text(context.l10n.connect),
       ),
     ],
   );
 }
+
+/// Words an indexing or connection failure without echoing its raw text, which
+/// may carry the server address.
+String _describe(AppLocalizations l10n, Object error) => switch (error) {
+  WebDavException(failure: WebDavFailure.notFolder) => l10n.errNotFolder,
+  WebDavException(failure: WebDavFailure.missingPassword) =>
+    l10n.errMissingPassword,
+  WebDavException(:final statusCode?) => l10n.errRequest(statusCode),
+  FormatException() => l10n.errBadAddress,
+  _ => l10n.errOther('${error.runtimeType}'),
+};

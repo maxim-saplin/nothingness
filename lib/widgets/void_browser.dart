@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
 import '../controllers/library_controller.dart';
+import '../l10n/l10n.dart';
 import '../models/audio_track.dart';
 import '../services/playback_controller.dart';
 import '../services/android_smart_roots.dart';
@@ -391,11 +392,12 @@ class VoidBrowser extends HookWidget {
       if (!friendly) {
         label = path;
       } else if (isDeviceRootFallback) {
-        label = fallbackDeviceLabel(path);
+        label = context.l10n
+            .allMusic(_deviceName(context.l10n, labelForPath(path)));
         subLabel = path;
       } else {
         final l = labelForPath(path);
-        label = l.display;
+        label = _deviceName(context.l10n, l);
         subLabel = l.subtitle;
       }
       return row(t,
@@ -436,7 +438,7 @@ class VoidBrowser extends HookWidget {
       if (controller.isAndroid && !controller.hasPermission) {
         yield row(t,
             key: const ValueKey('void-local-permission'),
-            label: 'local audio permission required',
+            label: context.l10n.permissionLocalAudio,
             glyph: '!',
             onTap: controller.requestPermission);
       }
@@ -499,7 +501,7 @@ class VoidBrowser extends HookWidget {
     }
 
     Widget searchList(_BrowserTheme t) {
-      if (searchResults.value.isEmpty) return empty('no matches', t);
+      if (searchResults.value.isEmpty) return empty(context.l10n.noMatches, t);
       final results = searchResults.value;
       return ListView.builder(
         controller: scroll,
@@ -540,7 +542,7 @@ class VoidBrowser extends HookWidget {
         if (controller.currentPath == null) ...rootRows(controller, t),
       ];
 
-      if (rows.isEmpty) return empty('empty', t);
+      if (rows.isEmpty) return empty(context.l10n.emptyFolder, t);
 
       // Bottom-anchored: reverse so the first DOM child sits at the visual bottom,
       // and reverse the children so on-screen order matches reading order.
@@ -563,13 +565,13 @@ class VoidBrowser extends HookWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('permissions required',
+              Text(context.l10n.permissionsRequired,
                   style: t.mono(t.palette.fgPrimary, t.type.rowSize),
                   textAlign: TextAlign.center),
               const SizedBox(height: 12),
               PressFeedback(
                 onTap: controller.requestPermission,
-                child: Text('tap to grant',
+                child: Text(context.l10n.tapToGrant,
                     style: t.mono(t.palette.fgSecondary, t.type.rowSize)),
               ),
             ],
@@ -785,3 +787,10 @@ class _VoidRowState extends State<_VoidRow> {
     );
   }
 }
+
+String _deviceName(AppLocalizations l10n, SmartRootLabel label) =>
+    switch (label.device) {
+      DeviceRoot.internal => l10n.storageInternal,
+      DeviceRoot.removable => l10n.storageRemovable,
+      null => label.display,
+    };

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/widgets/mid_ellipsis.dart';
 
 /// Tests for [MidEllipsis] — the head-truncating widget used by the crumb
@@ -12,7 +13,7 @@ void main() {
   const monoStyle = TextStyle(fontFamily: 'monospace', fontSize: 14);
 
   Widget wrap({required Widget child, TextDirection dir = TextDirection.ltr}) {
-    return MaterialApp(
+    return MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       home: Directionality(
         textDirection: dir,
         child: Scaffold(body: Center(child: child)),

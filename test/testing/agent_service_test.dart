@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/debug_hooks.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/models/transport_position.dart';
@@ -257,7 +258,7 @@ void main() {
       var tapCount = 0;
 
       await tester.pumpWidget(
-        MaterialApp(
+        MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
           home: Scaffold(
             body: Center(
               // Keyed node carries the ValueKey but doesn't handle taps.
@@ -297,7 +298,7 @@ void main() {
     });
 
     testWidgets('missing key returns an error', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: SizedBox()));
       final resp = await AgentService.debugTapByKey(
         const <String, String>{'key': 'no-such-key'},
       );

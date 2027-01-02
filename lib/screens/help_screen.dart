@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
+import '../l10n/labels.dart';
+import '../models/screen_config.dart';
+import '../services/platform_channels.dart';
 import '../theme/app_geometry.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
@@ -18,34 +22,41 @@ class HelpScreen extends StatelessWidget {
     final typography = Theme.of(context).extension<AppTypography>()!;
     final geometry = Theme.of(context).extension<AppGeometry>()!;
 
+    final l10n = context.l10n;
+    Widget entry(String trigger, String effect) =>
+        _entry(trigger, effect, palette, typography, geometry);
+
     return MonoPage(
-      title: 'help',
+      title: l10n.help,
       children: [
-        const MonoGroup('VISUAL'),
-        _entry('tap middle', 'play / pause the current track', palette, typography, geometry),
-        _entry('tap left side', 'previous track', palette, typography, geometry),
-        _entry('tap right side', 'next track', palette, typography, geometry),
-        _entry('swipe ← →', 'seek', palette, typography, geometry),
-        _entry('swipe ↑', 'open the browser', palette, typography, geometry),
-        const MonoGroup('BROWSER'),
-        _entry('tap folder', 'enter folder', palette, typography, geometry),
-        _entry('long-press folder', 'recursively shuffle all tracks', palette, typography, geometry),
-        _entry('tap track', 'replace queue with the folder; play this', palette, typography, geometry),
-        _entry('long-press track', 'play once, then resume previous queue', palette, typography, geometry),
-        _entry('< ..', 'go up one folder (bottom of the list)', palette, typography, geometry),
-        _entry('back button', 'go up one folder; exits at root', palette, typography, geometry),
-        const MonoGroup('CRUMB'),
-        _entry('long-press path', 'in the open browser: search the whole library', palette, typography, geometry),
-        _entry('tap a result', 'play it; the rest of the results queue up', palette, typography, geometry),
-        _entry('× in search', 'leave search; original queue is restored', palette, typography, geometry),
-        const MonoGroup('TRANSPORT'),
-        _entry('icons', 'prev / play-pause / next', palette, typography, geometry),
-        _entry('bottom hairline', 'tap or drag to seek', palette, typography, geometry),
-        const MonoGroup('CHROME'),
-        _entry('⋮ top-right', 'open settings', palette, typography, geometry),
-        _entry('immersive', 'hide chrome — hero fills the screen', palette, typography, geometry),
-        _entry('transport', 'show or hide the prev/play/next strip', palette, typography, geometry),
-        _entry('screen', 'cycle visualisation (spectrum / polo / dot / void / cassette)', palette, typography, geometry),
+        MonoGroup(l10n.helpVisual),
+        entry(l10n.tapMiddle, l10n.tapMiddleDo),
+        entry(l10n.tapLeft, l10n.previousTrack),
+        entry(l10n.tapRight, l10n.nextTrack),
+        entry(l10n.swipeSides, l10n.seek),
+        entry(l10n.swipeUpGesture, l10n.openBrowser),
+        MonoGroup(l10n.helpBrowser),
+        entry(l10n.tapFolder, l10n.enterFolder),
+        entry(l10n.holdFolder, l10n.shuffleFolder),
+        entry(l10n.tapTrack, l10n.tapTrackDo),
+        entry(l10n.holdTrack, l10n.playOnce),
+        entry('< ..', l10n.upRow),
+        // Only Android has a system back button.
+        if (PlatformChannels.isAndroid)
+          entry(l10n.backButton, l10n.backButtonDo),
+        MonoGroup(l10n.helpCrumb),
+        entry(l10n.holdPath, l10n.searchLibrary),
+        entry(l10n.tapResult, l10n.tapResultDo),
+        entry(l10n.closeInSearch, l10n.closeInSearchDo),
+        MonoGroup(l10n.helpTransport),
+        entry(l10n.icons, l10n.iconsDo),
+        entry(l10n.hairline, l10n.hairlineDo),
+        MonoGroup(l10n.helpChrome),
+        entry(l10n.topRight, l10n.openSettings),
+        entry(l10n.immersive, l10n.immersiveDo),
+        entry(l10n.transport, l10n.transportDo),
+        entry(l10n.screen, l10n.cycleScreens(
+            ScreenType.values.map(l10n.screenName).join(' / '))),
         const SizedBox(height: 24),
       ],
     );

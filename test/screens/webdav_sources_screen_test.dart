@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/models/webdav_source.dart';
 import 'package:nothingness/screens/webdav_sources_screen.dart';
 import 'package:nothingness/services/webdav_client.dart';
@@ -9,7 +10,7 @@ import 'package:nothingness/services/webdav_library_service.dart';
 import 'package:nothingness/models/theme_id.dart';
 import 'package:nothingness/theme/themes.dart';
 
-Widget _app(WebDavLibraryService service) => MaterialApp(
+Widget _app(WebDavLibraryService service) => MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
   theme: buildAppTheme(id: ThemeId.void_, brightness: Brightness.dark),
   home: WebDavSourcesScreen(service: service),
 );
@@ -160,6 +161,46 @@ void main() {
     expect(find.textContaining('Use an HTTPS server URL'), findsOneWidget);
     expect(service.sources, isEmpty);
   });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('$locale fits a narrow phone, with a failed source', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(360, 2000));
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.binding.setSurfaceSize(null);
+      });
+      tester.platformDispatcher.localesTestValue = [locale];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      service.sourcesNotifier.value = const [
+        WebDavSource(
+          id: 'a',
+          name: 'Music',
+          serverUrl: 'https://cloud.example',
+          username: 'alice',
+          folderPath: 'Music',
+        ),
+      ];
+      service.syncProgressNotifier.value = const {
+        'a': WebDavSyncProgress(
+          sourceId: 'a',
+          foldersScanned: 1,
+          tracksIndexed: 0,
+          isComplete: true,
+          error: WebDavException('denied', statusCode: 401),
+        ),
+      };
+
+      await tester.pumpWidget(_app(service));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('401'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('webdav-add-source')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('connection errors do not reveal the app password', (
     tester,

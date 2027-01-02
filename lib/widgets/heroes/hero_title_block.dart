@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/l10n.dart';
 import '../../services/playback_controller.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_typography.dart';
@@ -78,7 +79,7 @@ class HeroTitleBlock extends StatelessWidget {
         if (showIdleHint) ...[
           const SizedBox(height: 12),
           Text(
-            'sides skip · swipe seeks',
+            context.l10n.idleHint,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,

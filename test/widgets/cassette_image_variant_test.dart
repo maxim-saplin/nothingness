@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/theme/palettes/void_dark.dart';
 import 'package:nothingness/theme/palettes/void_light.dart';
@@ -32,7 +33,7 @@ void main() {
 
     for (final palette in [voidPaletteLight, voidPaletteDark]) {
       await tester.pumpWidget(
-        MaterialApp(
+        MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
           theme: ThemeData(extensions: [palette]),
           home: Center(
             child: SizedBox(
@@ -62,7 +63,7 @@ void main() {
         positionMs: 35 * 1000,
         durationMs: 100 * 1000,
       );
-      Widget app() => MaterialApp(
+      Widget app() => MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
         theme: ThemeData(extensions: [voidPaletteDark]),
         home: Center(
           child: SizedBox(

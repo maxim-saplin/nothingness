@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/models/audio_track.dart';
 import 'package:nothingness/models/song_info.dart';
 import 'package:nothingness/models/theme_id.dart';
@@ -88,7 +89,7 @@ Widget wrapWithProvider(
 }) {
   return ChangeNotifierProvider<PlaybackController>.value(
     value: provider,
-    child: MaterialApp(
+    child: MaterialApp(localizationsDelegates: appLocalizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, 
       theme: buildAppTheme(id: themeId, brightness: brightness),
       home: Scaffold(body: child),
     ),

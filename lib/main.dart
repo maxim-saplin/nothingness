@@ -15,6 +15,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:nothingness/services/library_service.dart';
 import 'package:nothingness/services/settings_service.dart';
 import 'package:nothingness/widgets/phone_frame.dart';
+import 'l10n/l10n.dart';
+import 'models/app_language.dart';
 import 'services/automation_intent_service.dart';
 import 'services/nothing_audio_handler.dart';
 import 'services/playback_controller.dart';
@@ -81,12 +83,19 @@ class _BootstrapApp extends HookWidget {
         // transport + controller and init it here.
         final PlaybackController controller;
         if (Platform.isAndroid) {
+          // Android shows the channel name in system settings.
+          final l10n = lookupAppLocalizations(basicLocaleListResolution(
+            settingsService.languageNotifier.value.locale == null
+                ? PlatformDispatcher.instance.locales
+                : [settingsService.languageNotifier.value.locale!],
+            AppLocalizations.supportedLocales,
+          ));
           final handler = await AudioService.init(
             builder: () => NothingAudioHandler(),
-            config: const AudioServiceConfig(
+            config: AudioServiceConfig(
               androidNotificationChannelId:
                   'com.saplin.nothingness.channel.audio',
-              androidNotificationChannelName: 'Audio playback',
+              androidNotificationChannelName: l10n.notificationChannel,
               androidNotificationIcon: 'drawable/ic_stat_nothingness',
               androidStopForegroundOnPause: false,
             ),
@@ -160,12 +169,16 @@ class _NothingAppState extends State<NothingApp> {
       child: _ThemeListener(
         themeIdNotifier: settings.themeIdNotifier,
         themeVariantNotifier: settings.themeVariantNotifier,
-        builder: (context, themeId, themeVariant) {
+        languageNotifier: settings.languageNotifier,
+        builder: (context, themeId, themeVariant, language) {
           return MaterialApp(
             title: 'Nothingness',
             debugShowCheckedModeBanner: false,
             navigatorKey: rootNavigatorKey,
             themeMode: themeVariant.themeMode,
+            locale: language.locale,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: buildAppTheme(id: themeId, brightness: Brightness.light),
             darkTheme: buildAppTheme(id: themeId, brightness: Brightness.dark),
             home: const MediaControllerPage(),
@@ -233,22 +246,26 @@ class _NothingAppState extends State<NothingApp> {
   }
 }
 
-/// Rebuilds the [MaterialApp] when a theme-driving notifier changes.
+/// Rebuilds the [MaterialApp] when a notifier it configures from changes.
 class _ThemeListener extends HookWidget {
   const _ThemeListener({
     required this.themeIdNotifier,
     required this.themeVariantNotifier,
+    required this.languageNotifier,
     required this.builder,
   });
 
   final ValueListenable<ThemeId> themeIdNotifier;
   final ValueListenable<ThemeVariant> themeVariantNotifier;
-  final Widget Function(BuildContext, ThemeId, ThemeVariant) builder;
+  final ValueListenable<AppLanguage> languageNotifier;
+  final Widget Function(BuildContext, ThemeId, ThemeVariant, AppLanguage)
+      builder;
 
   @override
   Widget build(BuildContext context) {
     final themeId = useValueListenable(themeIdNotifier);
     final themeVariant = useValueListenable(themeVariantNotifier);
-    return builder(context, themeId, themeVariant);
+    return builder(
+        context, themeId, themeVariant, useValueListenable(languageNotifier));
   }
 }

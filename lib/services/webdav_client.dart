@@ -6,10 +6,17 @@ import 'package:xml/xml.dart';
 
 import '../models/webdav_source.dart';
 
+enum WebDavFailure { request, notFolder, missingPassword }
+
 class WebDavException implements Exception {
-  const WebDavException(this.message, {this.statusCode});
+  const WebDavException(
+    this.message, {
+    this.statusCode,
+    this.failure = WebDavFailure.request,
+  });
 
   final String message;
+  final WebDavFailure failure;
   final int? statusCode;
 
   @override
@@ -61,7 +68,10 @@ class WebDavClient {
       relativePath,
     );
     if (!listing.isDirectory) {
-      throw const WebDavException('WebDAV path is not a folder.');
+      throw const WebDavException(
+        'WebDAV path is not a folder.',
+        failure: WebDavFailure.notFolder,
+      );
     }
     return listing;
   }

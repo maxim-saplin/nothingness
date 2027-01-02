@@ -113,7 +113,8 @@ class WebDavSyncProgress {
   final int foldersScanned;
   final int tracksIndexed;
   final bool isComplete;
-  final String? error;
+  /// What stopped the indexing; the UI words it.
+  final Object? error;
 }
 
 class WebDavTransferProgress {

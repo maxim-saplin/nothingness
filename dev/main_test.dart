@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'package:nothingness/l10n/l10n.dart';
 import 'package:nothingness/models/screen_config.dart';
 import 'package:nothingness/models/spectrum_settings.dart';
 import 'package:nothingness/screens/void_screen.dart';
@@ -41,6 +42,8 @@ Future<void> main() async {
       value: controller,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: buildAppTheme(id: ThemeId.void_, brightness: Brightness.dark),
         home: Stack(
           children: const [
